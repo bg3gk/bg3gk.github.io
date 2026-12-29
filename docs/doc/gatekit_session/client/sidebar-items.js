@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["array"],"mod":["dialogue"],"struct":["Archetypes","Entity","KeyPosition","Kind","Map","StaleEntity","World"],"trait":["Source"],"type":["Result"]};

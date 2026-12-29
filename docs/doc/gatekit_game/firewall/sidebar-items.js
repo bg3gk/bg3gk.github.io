@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["dispatch","maintain","manage_container","network","retire_network","service_setup","service_status"]};

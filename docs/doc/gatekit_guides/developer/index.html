@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="GateKit developer sessions"><title>gatekit_guides::developer - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module developer</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module developer</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#gatekit-developer-sessions" title="GateKit developer sessions">GateKit developer sessions</a><ul><li><a href="#offline-replay" title="Offline replay">Offline replay</a></li><li><a href="#connect-to-the-game" title="Connect to the game">Connect to the game</a></li><li><a href="#inapi-catalog" title="InAPI catalog">InAPI catalog</a></li><li><a href="#query-the-controlled-character" title="Query the controlled character">Query the controlled character</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>developer</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="gatekit-developer-sessions"><a class="doc-anchor" href="#gatekit-developer-sessions">§</a>GateKit developer sessions</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Choose a task after <a href="#connect-to-the-game">connecting</a>. For a first run
+without BG3, try the <a href="#offline-replay">offline replay</a>.</p>
+<div class="table"><table><thead><tr><th>Task</th><th>Start here</th></tr></thead><tbody>
+<tr><td>Find commands</td><td><a href="#inapi-catalog">Catalog and live help</a> · <a href="#query-the-controlled-character">Controlled character</a></td></tr>
+<tr><td>Observe the world</td><td><a href="../observe/index.html#start-with-a-summary">Summary</a> · <a href="../observe/index.html#follow-a-package-event">Package events</a> · <a href="../observe/index.html#watch-ordinary-hit-points">Health</a></td></tr>
+<tr><td>Confirm an action</td><td><a href="../observe/index.html#open-a-placed-container">Container</a> · <a href="../observe/index.html#answer-an-opportunity-attack">Reaction</a></td></tr>
+<tr><td>Inspect UI and input</td><td><a href="../interaction/index.html#explore-noesis-pages">Noesis</a> · <a href="../interaction/index.html#virtual-input">Virtual input</a></td></tr>
+<tr><td>Run Rust</td><td><a href="../script/index.html#rust-submissions-in-tools">Cells</a> · <a href="../script/index.html#host-owned-rust-tasks">Tasks</a> · <a href="../script/index.html#publish-operations-from-script">Providers</a></td></tr>
+<tr><td>Test a package</td><td><a href="../reload/index.html#run-a-package-experiment">Experiment</a> · <a href="../reload/index.html#reload-in-the-running-profile">Reload</a></td></tr>
+<tr><td>Investigate a change</td><td><a href="../trace/index.html#inspect-equipment">Equipment</a> · <a href="../trace/index.html#capture-from-the-game">Capture</a> · <a href="../trace/index.html#investigate-one-transition">Transitions</a></td></tr>
+</tbody></table>
+</div><h3 id="offline-replay"><a class="doc-anchor" href="#offline-replay">§</a>Offline replay</h3>
+<p>Install GateKit Tools through Manager or extract the ZIP. From its directory, run</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-dev --offline examples/inspect.jsonl</code></pre></div>
+<p>The example selects a sheathed bow, subscribes to the first draw event and
+compares the two snapshots. The last result contains one change to <code>drawn</code>
+from false to true. Each reply carries <code>offline: true</code>. The timestamps
+describe the replay. No session, profile, catalog, SDK or debugger is needed.</p>
+<p>Use one UTF-8 JSON object per line. The file limit is 1 MiB and 4,096 lines,
+with 16 KiB per command. A <code>sample</code> supplies the object kind, ID, generation
+and properties. A new generation invalidates the previous instance. Use
+<code>identity</code>, <code>call</code>, <code>rust</code> and <code>results</code> as in a live session. Live actions,
+reloads and UI access are unavailable. The first invalid command ends
+the replay with a line number.</p>
+<h3 id="connect-to-the-game"><a class="doc-anchor" href="#connect-to-the-game">§</a>Connect to the game</h3>
+<p>Start a private profile with GateKit enabled. Use a test copy of the save.
+The developer switch applies only to this launch. A vanilla launch has no
+Host and rejects the switch.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit run -p Lab --develop --inactive --mute
+gatekit-dev Lab</code></pre></div>
+<p>Run the second command in another terminal after the first SDL event poll.
+For a display name or profile ID, set <code>GATEKIT_HOME</code> in the second terminal
+to the absolute folder containing Manager. When unset, the tool looks
+beside its own executable. An absolute profile path bypasses the catalog.
+Use an ID or full path for duplicate names. The first reply
+identifies the process, creation time, profile, session, renderer, build,
+image hash and paths for scripts, code and catalog staging. A connection pins one instance.
+Closing the tool keeps gameplay independent of the research session.</p>
+<p>For an interactive launch omit <code>--inactive</code> and make the game visible.
+Press <strong>Ctrl+Shift+F12</strong> in the foreground game window. Try
+<code>objects ["item"]</code>. The console accepts committed
+UTF-8 text when SDL text entry is already active. Otherwise the keyboard
+fallback covers printable US ASCII. GateKit leaves the game’s text mode
+unchanged. Hidden and inactive launches disable physical input to the panel.
+The external console supports UTF-8 and multiline source encoded in a
+single JSON line. The external tool is optional.</p>
+<div class="table"><table><thead><tr><th>Keys</th><th>Panel action</th></tr></thead><tbody>
+<tr><td>Ctrl+Tab</td><td>Switch between command and script drafts</td></tr>
+<tr><td>Enter, Shift+Enter</td><td>Execute a command or insert a newline. Enter inserts a newline in scripts.</td></tr>
+<tr><td>Ctrl+Enter, Ctrl+Shift+Enter</td><td>Run the draft or run the saved revision</td></tr>
+<tr><td>Ctrl+P</td><td>Preview Rust against copied observations</td></tr>
+<tr><td>Ctrl+Shift+P, Ctrl+Shift+R</td><td>Preview or run only the selected Rust fragment in either draft</td></tr>
+<tr><td>Ctrl+N, Ctrl+O</td><td>Create a draft or browse profile scripts</td></tr>
+<tr><td>Ctrl+S, Ctrl+Shift+S</td><td>Save or choose a new file name</td></tr>
+<tr><td>Ctrl+I, Ctrl+F</td><td>Inspect a result or find text</td></tr>
+<tr><td>Tab</td><td>Complete the current word or list matches. Click a suggestion to replace the word without running it.</td></tr>
+<tr><td>Ctrl+Up, Ctrl+Down</td><td>Browse command history</td></tr>
+<tr><td>Ctrl+Z, Ctrl+Y</td><td>Undo or redo</td></tr>
+<tr><td>Page Up, Page Down, Ctrl+L</td><td>Scroll the transcript or clear it</td></tr>
+<tr><td>Escape</td><td>Leave the current interaction or close the panel</td></tr>
+</tbody></table>
+</div>
+<p>The selected fragment must stand on its own in the current Rust session.
+Surrounding lines are excluded. An empty selection submits nothing.
+With text highlighted, the toolbar offers <strong>Run selection</strong> and <strong>Preview
+selection</strong>. Ctrl+Enter and Ctrl+P still apply to the whole draft.
+Changing the selection while its preview is in flight discards that preview.
+Running a selection keeps the draft and saved revision intact.</p>
+<p>Console accepts 8 KiB per command. Script accepts 16 KiB of UTF-8 and at
+most 20 KiB after JSON escaping. The live <code>gatekit-dev</code> limit is 64 KiB
+per line including the line ending and 64 KiB per inspector message.</p>
+<p>You can edit while one evaluation runs. Replies go to the submitting
+editor. Losing focus releases input while keeping the panel open.
+Closing it preserves accepted work and session variables.
+See <a href="../host_ui/index.html#verify-a-background-console">background verification</a> to
+check the rendered panel.</p>
+<h4 id="console-state"><a class="doc-anchor" href="#console-state">§</a>Console state</h4>
+<p>Read the current model with <code>{"op":"call","name":"consoleState","args":[]}</code>.
+Use its revision as the first argument of <code>setConsole</code>. For a closed console
+at revision zero, send the following through <code>gatekit-dev</code>.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;setConsole&quot;,&quot;args&quot;:[0,true,&quot;objects [\&quot;item\&quot;]&quot;]}</code></pre></div>
+<p>Wait for the matching <code>consoleChanged</code> receipt and check <code>details.committed</code>.
+Read the model again to inspect <code>open</code>, <code>focused</code>, frame bounds and
+<code>editor.tabs.console.text</code>. The optional last argument replaces the command
+draft without executing it. To close, supply the latest revision and
+<code>false</code> alone. A stale revision rejects the change. Model state cannot
+establish whether a particular game frame contains the rendered pixels.</p>
+<p>To select a tab, replace its buffer or move the selection, pass an object
+instead of a command string. For example, with an open editor at revision 7,
+select the first three bytes of a Rust draft in reverse.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;setConsole&quot;,&quot;args&quot;:[7,true,{&quot;tab&quot;:&quot;script&quot;,&quot;text&quot;:&quot;let n = 42;&quot;,&quot;selection&quot;:[3,0]}]}</code></pre></div>
+<p>Choose <code>script</code> or <code>console</code>. Omit <code>text</code> to keep the buffer. The optional
+pair contains anchor and caret in the resulting text. A script edit requires
+an open editor. Linked scripts are read-only. Edits neither execute code nor
+write files. If the surface fails after a committed edit, the model reports
+<code>open: false</code> at a new revision. Reopen without a draft to inspect the edit.</p>
+<p>Bounds are left, top, width and height in game pixels. Both document
+selections use byte offsets into UTF-8. Line and column start at zero
+and count Unicode scalars within each line. A compact snapshot reserves
+space for the complete command, script and dialog input. Check truncation
+flags on logs, previews, explorer and history. A pending request or modal
+dialog prevents draft replacement. The script tab retains its own undo
+history.</p>
+<p>To press Run or Preview remotely, read the open editor again and verify the
+active tab and its text. Send the current revision and the explicit mode.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;submitConsole&quot;,&quot;args&quot;:[8,&quot;run&quot;]}</code></pre></div>
+<p>Use <code>"preview"</code> to preview. A committed <code>consoleChanged</code> receipt confirms
+submission only. Read <code>consoleState</code> until the editor is idle and inspect
+<code>editor.log</code> or <code>editor.preview</code>. A stale revision cannot run a newer edit.
+Check the current state before retrying any unconfirmed submission.</p>
+<p>For <a href="../host_ui/index.html#inspect-a-conflict">conflict inspection</a>, close the developer
+panel and use the external console for semantic UI queries and actions.</p>
+<h3 id="inapi-catalog"><a class="doc-anchor" href="#inapi-catalog">§</a>InAPI catalog</h3>
+<p>From a checkout with the pinned Rust toolchain and the
+<code>wasm32-unknown-unknown</code> target, run
+<code>cargo run --locked --offline -p gatekit-game --bin gatekit-package -- --inapi-catalog</code>.
+It generates both SDK references and writes one JSON object to stdout.
+Resolve links from Cargo’s target directory. In a packaged kit open
+<code>sdk/inapi.json</code> and resolve links from that file after building the
+<a href="../sdk/index.html">SDK reference</a>.</p>
+<ul>
+<li><code>operations</code> lists built-in developer commands. Match <code>name</code>, <code>kind</code>,
+<code>summary</code>, ordered <code>parameters</code> and <code>output_type</code> to the task.</li>
+<li>Follow each <code>native</code> key in <code>methods.native</code> for prerequisites, examples
+and results. Follow a non-null <code>guest</code> key in <code>methods.wasm</code> for its
+asynchronous Script example. A null key means that the command supplies
+no Script example. Check the method maps for additional Rust calls such
+as <code>guest::HealthWatch::unsubscribe</code>. A method alone gives no command.</li>
+<li>In a connected session start with <code>inapi.help</code> for current registrations.
+A built-in with <code>available: null</code> has yet to check your target.
+If <code>available</code> is false, check <code>reason</code> and the current world. For a
+missing <a href="../observe/index.html#discover-a-package-operation">package operation</a>, ask for the
+package ID explicitly to distinguish a lookup error from an absent row.
+Rediscover after a reload. Help never executes the operation.</li>
+</ul>
+<h3 id="query-the-controlled-character"><a class="doc-anchor" href="#query-the-controlled-character">§</a>Query the controlled character</h3>
+<p>Choose one interface for the <a href="../observe/index.html">world</a> and <a href="../interaction/index.html">UI</a>
+examples. Both use the same built-in operations.</p>
+<ul>
+<li>In Console, enter a command name and an optional JSON argument array.</li>
+<li>In <code>gatekit-dev</code>, send one JSON object per line. Check for <code>error</code>
+before reading <code>result</code>. Keep stdin open for asynchronous work.</li>
+</ul>
+<p>In the panel, follow the command list to the <a href="../files/sdk/rust/inapi.rs">SDK operations</a>.
+Tab completes dotted names. A unique match or an exact InAPI command shows
+its summary. When several commands match, click the name you want.
+Use <strong>Help</strong> beside a completion to read the conditions, errors and
+examples while keeping your draft. On narrow panels use <code>inapi.help</code>.</p>
+<div class="example-wrap"><pre class="language-text"><code>help
+inapi.help
+inapi.help [&quot;summary&quot;]
+inapi.summary
+inapi.help [&quot;party.controlled&quot;]
+inapi.party.controlled</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;help&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;summary&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.summary&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;party.controlled&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.party.controlled&quot;,&quot;args&quot;:[]}</code></pre></div>
+<p>Help works in the main menu and reports <code>NoWorld</code> for operations that
+need a world. Check <a href="#inapi-catalog">availability</a> before using an example.
+Read <code>output_fields</code> for SDK types and <code>json</code> for representation differences.
+Paste <code>console_example</code> into the panel. Where available, <code>script</code> contains
+a complete <a href="../script/index.html#host-owned-rust-tasks">Rust task</a>. Select it in
+<strong>Inspect</strong> and press <strong>Ctrl+C</strong> to copy it into the Rust editor.</p>
+<p>Save the <a href="../observe/index.html#read-the-same-character-after-switching-control">controlled character</a>
+to track the same target after switching control.</p>
+</div></details></section></div></main></body></html>

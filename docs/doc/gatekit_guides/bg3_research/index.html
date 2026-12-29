@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Research BG3 for GateKit"><title>gatekit_guides::bg3_research - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module bg3_research</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module bg3_<wbr>research</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#research-bg3-for-gatekit" title="Research BG3 for GateKit">Research BG3 for GateKit</a><ul><li><a href="#decide-what-to-establish" title="Decide what to establish">Decide what to establish</a></li><li><a href="#use-a-supported-operation" title="Use a supported operation">Use a supported operation</a></li><li><a href="#before-changing-inapi" title="Before changing InAPI">Before changing InAPI</a></li><li><a href="#prepare-the-investigation" title="Prepare the investigation">Prepare the investigation</a></li><li><a href="#choose-evidence" title="Choose evidence">Choose evidence</a></li><li><a href="#test-a-causal-hypothesis-with-tadpole" title="Test a causal hypothesis with Tadpole">Test a causal hypothesis with Tadpole</a></li><li><a href="#iterate-over-engine-code" title="Iterate over engine code">Iterate over engine code</a></li><li><a href="#name-and-document-what-the-evidence-supports" title="Name and document what the evidence supports">Name and document what the evidence supports</a></li><li><a href="#close-the-investigation" title="Close the investigation">Close the investigation</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>bg3_<wbr>research</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="research-bg3-for-gatekit"><a class="doc-anchor" href="#research-bg3-for-gatekit">§</a>Research BG3 for GateKit</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<h3 id="decide-what-to-establish"><a class="doc-anchor" href="#decide-what-to-establish">§</a>Decide what to establish</h3>
+<p>Follow <a href="../agents/index.html#bg3-research">GateKit’s research rules</a> on direct
+invocation and for each research subtask, including delegated work. Using an
+already verified command within its known conditions needs no fresh analysis.
+If the event confirming its effect is unknown, investigate that event before
+relying on the command.</p>
+<p>State the question, the affected scenario and what evidence would answer it.
+For coverage requests, identify the requested functions, branches or data and
+what the reader needs to understand about them.</p>
+<h3 id="use-a-supported-operation"><a class="doc-anchor" href="#use-a-supported-operation">§</a>Use a supported operation</h3>
+<p>Start at <a href="../inapi/index.html">InAPI</a>. Check the interaction and its
+prerequisites against bg3.wiki, the installed build’s resources and active
+overrides. Reuse verified findings under matching conditions. Use Vulkan
+by default and group live DX11 checks at the end.</p>
+<p>For reversible background work, launch with <code>--hidden</code>, then use
+<code>gatekit show -p NAME</code> and <code>gatekit hide -p NAME</code>. Check session, HWND,
+recipient and logical size after a visibility change. Check <code>status</code>
+for native dialogs when startup stalls. For isolation from native
+errors outside SDL control, use a separate <code>--inactive</code> desktop.</p>
+<ol>
+<li>Look up the operation in the <a href="../developer/index.html#inapi-catalog">SDK catalog</a>
+and rustdoc. Ask <code>inapi.help</code> in the running world for current commands,
+extensions, examples and tokens. Check client support and execution phase.
+Some native methods have no console command.</li>
+<li>Read the baseline programmatically. Match the session, world, player,
+control and target instance. Arm an Event or Watch and confirm its
+initial state or registration before dispatching one checked action.</li>
+<li>Match the source notification and read back the effect independently.
+A receipt, repeated query or elapsed time cannot replace a signal.
+Treat gaps and uncertain delivery as unknown. Never replay a possible
+write. Release subscriptions, remove temporary rules and check restoration.</li>
+</ol>
+<p>Follow the <a href="../agents/index.html#working-with-a-running-game">input selection rule</a>.
+When studying bindings, focus or device behavior, use InAPI Input even
+if a semantic command exists. When input or coordinates substitute for a
+missing semantic operation, identify the gap and consider it for InAPI.
+Investigate missing reads or signals behind nonvisual screenshots or
+guessed delays. Keep screenshots for visual checks and gap evidence.</p>
+<h3 id="before-changing-inapi"><a class="doc-anchor" href="#before-changing-inapi">§</a>Before changing InAPI</h3>
+<p>Apply three questions to additions and changes during normal design work.</p>
+<ul>
+<li><strong>Useful?</strong> Which recurring task becomes easier, faster or more reliable? Check
+whether existing operations, a better example or a local script suffice.</li>
+<li><strong>Reusable?</strong> What stays the same for a different target? Prefer composing
+or extending a verified operation. Keep routes, quest choices and mod
+policy in scripts. For example, expose available dialogue answers and
+selection by live identity. Let the caller choose which answer advances a quest.</li>
+<li><strong>Robust under mods?</strong> Identify what overrides can change. Resolve live
+identities and available actions instead of assuming labels, order or
+vanilla layouts. Check a relevant variation and verify the effect. Report
+unavailable or ambiguous targets rather than guessing. State untested limits.</li>
+</ul>
+<p>For UI, world, Osiris and Anubis, aim to discover state, observe changes
+and act through the same primitives across contexts. Use wiki and resource
+evidence to compose a route to a location and story state. Stop once the
+requested case is established. Pursue variants only if they affect the decision.</p>
+<h3 id="prepare-the-investigation"><a class="doc-anchor" href="#prepare-the-investigation">§</a>Prepare the investigation</h3>
+<ol>
+<li>Check <a href="../candlekeep/index.html">Candlekeep</a> first. Read the
+relevant observations, bindings, revisions, limits and competing explanations.
+Identify what is still missing for this build and renderer.</li>
+<li>Read the current <a href="../tadpole/index.html">Tadpole guide</a> and the
+relevant Candlekeep operations. Check available capabilities against the
+tools in use before selecting commands. Use Tadpole by default for memory
+and machine code. Keep research artifacts in the separate research directory.</li>
+<li>Locate the relevant game objects, events, functions or resources. Limit
+observations to the target image or session. If work is split, give each
+researcher the question, scope and skill path. Coordinate one Candlekeep
+writer and one writer per Ghidra project.</li>
+</ol>
+<h3 id="choose-evidence"><a class="doc-anchor" href="#choose-evidence">§</a>Choose evidence</h3>
+<p>Use the <a href="../evidence/index.html#three-different-claims">evidence requirements for location, read and action</a>.
+An address alone establishes neither safe access nor gameplay meaning.
+Static analysis can settle a question about a branch condition. To claim
+that the branch ran in a particular scenario, find matching execution evidence.</p>
+<p>Reuse observations that cover the question. When a trace is needed, choose
+the smallest scope that can distinguish the explanations. Start locally when
+the target is known. Broaden to process-wide tracing when the path is unclear.
+For a diff, compare the same process instance under matched conditions,
+varying the behavior under study. Check filters, gaps and dropped samples
+before drawing conclusions from missing events. Verify the effect of an
+experimental trigger independently.</p>
+<p>For questions settled by resources or other direct evidence, record and
+review the findings without forcing a machine code investigation.</p>
+<h3 id="test-a-causal-hypothesis-with-tadpole"><a class="doc-anchor" href="#test-a-causal-hypothesis-with-tadpole">§</a>Test a causal hypothesis with Tadpole</h3>
+<p>When observation leaves competing explanations, predict how the game should
+respond to changing one field or instruction sequence. Record a matched
+control, confirm the target’s identity and lifetime, save the original bytes
+and plan how to restore the state. Choose the smallest
+<a href="../tadpole/index.html#writes-freezes-and-machine-code">Tadpole intervention</a>
+that distinguishes the predictions.</p>
+<ul>
+<li>Use <code>write</code> to test whether a single change affects the next interaction.
+Supply the original bytes as <code>expected</code>. The comparison and write are
+non-atomic. Read-back verifies the bytes only.</li>
+<li>Use a short <code>freeze</code> when the engine rewrites the field before the
+interaction and the hypothesis depends on holding its value. For an
+event-driven test, use <code>freeze_start</code>, check <code>freeze_status</code> for writes
+and errors, then call <code>freeze_stop</code> before the target can expire. The
+game can change the value between writes. Stopping leaves the bytes in place.</li>
+<li>Use <code>patch_prepare</code> and <code>patch_apply</code> when the question concerns a specific
+instruction sequence and changing data cannot isolate its effect. Check
+control flow and ABI constraints first. Use <code>patch_revert</code> in the same
+persistent session. Closing the session leaves the patch applied.</li>
+</ul>
+<p>For managed freezes and patches, attach with <code>write:true</code> in a persistent
+session. Measure the predicted gameplay effect independently. After stopping
+any freeze, recheck object identity and current bytes before restoring data.
+Investigate unexpected changes instead of overwriting them. Verify restoration
+of both bytes and behavior and record any persistent effects or uncertainty.</p>
+<h3 id="iterate-over-engine-code"><a class="doc-anchor" href="#iterate-over-engine-code">§</a>Iterate over engine code</h3>
+<ol>
+<li>Follow the trace or static references to the relevant instructions.
+Disassemble them and match the executable SHA-256 and entry RVA to the
+catalog. Check live bytes when in-memory changes could affect the result.</li>
+<li>For each function under investigation, read its
+<a href="../tadpole/index.html#inspect-a-function">annotated C pseudocode</a>
+with Tadpole’s <code>inspect-file</code>. Check the catalog revision. Treat reconstructed
+types and control flow as hypotheses. Compare decisive branches, calls
+and field accesses with disassembly and relevant runtime observations.</li>
+<li>Record each coherent group of supported names and comments in Candlekeep.
+If another researcher owns the write, have them commit the group before
+refreshing. Follow the naming rules below.</li>
+<li><strong>After every such group, refresh and reread the affected pseudocode.</strong>
+For catalog-only edits, reuse your unchanged saved listing for the same
+image and entry when supported. Decompile again after changes to analysis,
+signatures or types, or if the listing cannot be validated.</li>
+<li>Check the revision and which annotations actually appeared. Inspect missing
+or ambiguous entries directly in Candlekeep. Preserve ambiguity when
+multiple bindings fit. A failed overlay can leave plain C in the result.</li>
+<li>Reconsider the caller and its branches in light of the new names. Check
+new interpretations against independent evidence. Follow the next relevant
+dependency or collect another trace if execution can resolve the question.
+Repeat until the goal is met or the remaining uncertainty is blocked.</li>
+</ol>
+<h3 id="name-and-document-what-the-evidence-supports"><a class="doc-anchor" href="#name-and-document-what-the-evidence-supports">§</a>Name and document what the evidence supports</h3>
+<p>Give functions, arguments, local variables, fields, types, globals and constants
+meaningful names as their roles become clear, using the available annotation
+support. Refine names as evidence improves. For example, use <code>CheckStateFlags</code>
+when only the flag check is known. Reserve <code>CanEquipItem</code> for a demonstrated
+equipment decision. Record an unnamed finding if no useful name is justified.</p>
+<p>Explain non-obvious conditions, side effects and dependencies in comments.
+Distinguish observations from hypotheses. Preserve corrections, conflicting
+evidence and negative results. Record all substantiated incidental findings,
+but pursue additional dependencies only when they advance the requested goal.
+Link related conclusions to shared evidence once.</p>
+<h3 id="close-the-investigation"><a class="doc-anchor" href="#close-the-investigation">§</a>Close the investigation</h3>
+<p>Stop when the evidence answers the question or an agreed stop applies.
+Try alternatives that could resolve a remaining uncertainty. If blocked,
+report attempts and the next decision to the coordinator or user.</p>
+<p>On both success and blockage, reread the final annotated code where applicable.
+Reconcile conclusions with the original evidence and review the saved records
+under <a href="../agents/index.html#bg3-research">GateKit’s recording rules</a>. Correct
+discrepancies and repeat the refresh cycle for any further annotations.
+Report the answer, supporting evidence, build and renderer, limits, outstanding
+questions and verified Candlekeep IDs. Identify any failed or unverified writes.</p>
+<p>Apply the <a href="../agents/index.html#shared-improvements">standing approval for shared improvements</a>
+as gaps arise in InAPI, Tadpole or Candlekeep. For a separate task, include
+the concrete use case and the smallest check that would demonstrate success.</p>
+</div></details></section></div></main></body></html>

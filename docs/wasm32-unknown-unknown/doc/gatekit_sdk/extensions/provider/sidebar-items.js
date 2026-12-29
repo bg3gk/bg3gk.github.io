@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Plan","Reply"],"fn":["decode_catalog","decode_reply","encode_call"],"macro":[["wasm_provider",1]],"struct":["Context","Emission","Provider"],"type":["Change"]};

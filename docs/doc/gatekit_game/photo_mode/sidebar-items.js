@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CHARACTER","HANDLE","PHOTO_DC","PHOTO_NOTIFY","RESOURCE_MANAGER","SETTINGS","UI_UPDATE","UI_UPDATE_LOCK","UI_VTABLE","VULKAN_SHA256"],"mod":["queue"],"struct":["Observer"],"trait":["ClientView"]};

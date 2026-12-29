@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["GENERATION","OPERATION","PHASE","SERVICE"],"struct":["Observation","Resolution"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DispatchError"],"mod":["composition","contracts","fresh_decompile","input","research","storage","ui"],"struct":["Claim","FixtureVisibility","Host","Receipt","Sample"],"trait":["Visibility"]};

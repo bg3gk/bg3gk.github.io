@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ARCHIVES","RECORD"],"fn":["admitted","bind_archives","configure_startup","locales","patch","stock_images"],"struct":["Base","NativeArchive","NativeView"],"type":["Images"]};

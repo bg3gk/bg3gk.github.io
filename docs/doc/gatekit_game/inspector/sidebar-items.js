@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Channel"],"fn":["connect"],"struct":["Client","Identity"]};

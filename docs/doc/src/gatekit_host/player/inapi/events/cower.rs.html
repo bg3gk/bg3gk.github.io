@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\host\src\player\inapi\events\cower.rs`."><title>cower.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="gatekit_host" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">gatekit_host\player\inapi\events/</div>cower.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Single-reader lease for one NPC. A Story notification invalidates the
+<a href=#2 id=2 data-nosnippet>2</a>//! previous sample. Only the Story owner reads the replacement.
+<a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span><span class="kw">crate</span>::player::{
+<a href=#5 id=5 data-nosnippet>5</a>    Context, LIVE,
+<a href=#6 id=6 data-nosnippet>6</a>    inapi::{character, reaction, routing, server_handles, story},
+<a href=#7 id=7 data-nosnippet>7</a>};
+<a href=#8 id=8 data-nosnippet>8</a><span class="kw">use </span>gatekit_sdk::inapi::{CowerCommand, CowerState, CowerUpdate, Target};
+<a href=#9 id=9 data-nosnippet>9</a><span class="kw">use </span>std::sync::{Mutex, OnceLock, atomic::Ordering::<span class="kw-2">*</span>};
+<a href=#10 id=10 data-nosnippet>10</a>
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">static </span>WATCH: Mutex&lt;<span class="prelude-ty">Option</span>&lt;Watch&gt;&gt; = Mutex::new(<span class="prelude-val">None</span>);
+<a href=#12 id=12 data-nosnippet>12</a><span class="comment">// Only the SDL owner touches the journal. The Story owner takes one
+<a href=#13 id=13 data-nosnippet>13</a>// immutable job and returns a result without holding the reader lock.
+<a href=#14 id=14 data-nosnippet>14</a></span><span class="kw">static </span>JOB: OnceLock&lt;crossbeam_queue::ArrayQueue&lt;Job&gt;&gt; = OnceLock::new();
+<a href=#15 id=15 data-nosnippet>15</a><span class="kw">static </span>READY: AtomicBool = AtomicBool::new(<span class="bool-val">false</span>);
+<a href=#16 id=16 data-nosnippet>16</a><span class="kw">static </span>DIRTY: AtomicBool = AtomicBool::new(<span class="bool-val">false</span>);
+<a href=#17 id=17 data-nosnippet>17</a><span class="kw">static </span>ACTIVE: AtomicBool = AtomicBool::new(<span class="bool-val">false</span>);
+<a href=#18 id=18 data-nosnippet>18</a><span class="kw">static </span>LOST: AtomicBool = AtomicBool::new(<span class="bool-val">false</span>);
+<a href=#19 id=19 data-nosnippet>19</a><span class="kw">static </span>SERIAL: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(<span class="number">0</span>);
+<a href=#20 id=20 data-nosnippet>20</a>
+<a href=#21 id=21 data-nosnippet>21</a><span class="attr">#[cfg(test)]
+<a href=#22 id=22 data-nosnippet>22</a></span><span class="kw">mod </span>tests;
+<a href=#23 id=23 data-nosnippet>23</a>
+<a href=#24 id=24 data-nosnippet>24</a><span class="kw">struct </span>Watch {
+<a href=#25 id=25 data-nosnippet>25</a>    target: Target,
+<a href=#26 id=26 data-nosnippet>26</a>    source: u64,
+<a href=#27 id=27 data-nosnippet>27</a>    package: Box&lt;str&gt;,
+<a href=#28 id=28 data-nosnippet>28</a>    generation: u64,
+<a href=#29 id=29 data-nosnippet>29</a>    handle: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#30 id=30 data-nosnippet>30</a>    running: <span class="prelude-ty">Option</span>&lt;Arc&lt;Exchange&gt;&gt;,
+<a href=#31 id=31 data-nosnippet>31</a>    subscription: ReactionSubscription,
+<a href=#32 id=32 data-nosnippet>32</a>    stream: Stream&lt;CowerState&gt;,
+<a href=#33 id=33 data-nosnippet>33</a>    state: <span class="prelude-ty">Option</span>&lt;CowerState&gt;,
+<a href=#34 id=34 data-nosnippet>34</a>    pending: <span class="prelude-ty">Option</span>&lt;CowerCommand&gt;,
+<a href=#35 id=35 data-nosnippet>35</a>    last: u64,
+<a href=#36 id=36 data-nosnippet>36</a>    suppressed: bool,
+<a href=#37 id=37 data-nosnippet>37</a>    closing: bool,
+<a href=#38 id=38 data-nosnippet>38</a>}
+<a href=#39 id=39 data-nosnippet>39</a>
+<a href=#40 id=40 data-nosnippet>40</a><span class="kw">impl </span>Watch {
+<a href=#41 id=41 data-nosnippet>41</a>    <span class="kw">fn </span>check(<span class="kw-2">&amp;</span><span class="self">self</span>, id: ReactionSubscription) -&gt; <span class="prelude-ty">Result</span>&lt;(), Error&gt; {
+<a href=#42 id=42 data-nosnippet>42</a>        <span class="kw">if </span><span class="self">self</span>.subscription != id || <span class="self">self</span>.closing {
+<a href=#43 id=43 data-nosnippet>43</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Stale);
+<a href=#44 id=44 data-nosnippet>44</a>        }
+<a href=#45 id=45 data-nosnippet>45</a>        <span class="prelude-val">Ok</span>(())
+<a href=#46 id=46 data-nosnippet>46</a>    }
+<a href=#47 id=47 data-nosnippet>47</a>    <span class="kw">fn </span>queue(<span class="kw-2">&amp;mut </span><span class="self">self</span>, owner: <span class="kw-2">&amp;</span>str, command: CowerCommand) -&gt; <span class="prelude-ty">Result</span>&lt;CowerCommand, Error&gt; {
+<a href=#48 id=48 data-nosnippet>48</a>        <span class="kw">if </span>!command.valid() {
+<a href=#49 id=49 data-nosnippet>49</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Invalid);
+<a href=#50 id=50 data-nosnippet>50</a>        }
+<a href=#51 id=51 data-nosnippet>51</a>        <span class="self">self</span>.check(command.cursor.subscription())<span class="question-mark">?</span>;
+<a href=#52 id=52 data-nosnippet>52</a>        <span class="self">self</span>.stream.reader_mut(owner, command.cursor)<span class="question-mark">?</span>;
+<a href=#53 id=53 data-nosnippet>53</a>        <span class="kw">if </span><span class="self">self</span>.pending.is_some() || <span class="self">self</span>.running.is_some() {
+<a href=#54 id=54 data-nosnippet>54</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Busy);
+<a href=#55 id=55 data-nosnippet>55</a>        }
+<a href=#56 id=56 data-nosnippet>56</a>        <span class="kw">let </span>state = <span class="self">self</span>.state.ok_or(Error::Unavailable)<span class="question-mark">?</span>;
+<a href=#57 id=57 data-nosnippet>57</a>        <span class="kw">if </span>command.cursor.position != <span class="self">self</span>.stream.position || command.request &lt;= <span class="self">self</span>.last {
+<a href=#58 id=58 data-nosnippet>58</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Stale);
+<a href=#59 id=59 data-nosnippet>59</a>        }
+<a href=#60 id=60 data-nosnippet>60</a>        <span class="kw">match </span>command.operation {
+<a href=#61 id=61 data-nosnippet>61</a>            <span class="number">0 </span>=&gt; {}
+<a href=#62 id=62 data-nosnippet>62</a>            <span class="number">1 </span><span class="kw">if </span>!<span class="self">self</span>.suppressed
+<a href=#63 id=63 data-nosnippet>63</a>                &amp;&amp; state.no_cower == <span class="number">0
+<a href=#64 id=64 data-nosnippet>64</a>                </span>&amp;&amp; state.cowering == <span class="number">1
+<a href=#65 id=65 data-nosnippet>65</a>                </span>&amp;&amp; state.status == <span class="number">1 </span>=&gt; {}
+<a href=#66 id=66 data-nosnippet>66</a>            <span class="number">2 </span><span class="kw">if </span><span class="self">self</span>.suppressed &amp;&amp; state.no_cower == <span class="number">1 </span>=&gt; {}
+<a href=#67 id=67 data-nosnippet>67</a>            <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Changed),
+<a href=#68 id=68 data-nosnippet>68</a>        }
+<a href=#69 id=69 data-nosnippet>69</a>        <span class="self">self</span>.last = command.request;
+<a href=#70 id=70 data-nosnippet>70</a>        <span class="self">self</span>.pending = <span class="prelude-val">Some</span>(command);
+<a href=#71 id=71 data-nosnippet>71</a>        <span class="prelude-val">Ok</span>(command)
+<a href=#72 id=72 data-nosnippet>72</a>    }
+<a href=#73 id=73 data-nosnippet>73</a>    <span class="kw">fn </span>publish(<span class="kw-2">&amp;mut </span><span class="self">self</span>, result: <span class="prelude-ty">Result</span>&lt;CowerState, Error&gt;, request: u64) {
+<a href=#74 id=74 data-nosnippet>74</a>        <span class="kw">match </span>result {
+<a href=#75 id=75 data-nosnippet>75</a>            <span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>state) =&gt; {
+<a href=#76 id=76 data-nosnippet>76</a>                <span class="kw">if </span>request != <span class="number">0 </span>|| <span class="self">self</span>.state != <span class="prelude-val">Some</span>(state) {
+<a href=#77 id=77 data-nosnippet>77</a>                    <span class="self">self</span>.state = <span class="prelude-val">Some</span>(state);
+<a href=#78 id=78 data-nosnippet>78</a>                    state.request = request;
+<a href=#79 id=79 data-nosnippet>79</a>                    <span class="self">self</span>.stream.push(Change::Changed(state));
+<a href=#80 id=80 data-nosnippet>80</a>                }
+<a href=#81 id=81 data-nosnippet>81</a>            }
+<a href=#82 id=82 data-nosnippet>82</a>            <span class="prelude-val">Err</span>(e) =&gt; {
+<a href=#83 id=83 data-nosnippet>83</a>                <span class="self">self</span>.stream.state = <span class="prelude-val">Err</span>(e);
+<a href=#84 id=84 data-nosnippet>84</a>                <span class="self">self</span>.stream.push(Change::Gap(<span class="prelude-val">Err</span>(e)));
+<a href=#85 id=85 data-nosnippet>85</a>            }
+<a href=#86 id=86 data-nosnippet>86</a>        }
+<a href=#87 id=87 data-nosnippet>87</a>    }
+<a href=#88 id=88 data-nosnippet>88</a>    <span class="kw">fn </span>next(<span class="kw-2">&amp;</span><span class="self">self</span>, owner: <span class="kw-2">&amp;</span>str, cursor: ReactionCursor) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;CowerUpdate&gt;, Error&gt; {
+<a href=#89 id=89 data-nosnippet>89</a>        <span class="self">self</span>.check(cursor.subscription())<span class="question-mark">?</span>;
+<a href=#90 id=90 data-nosnippet>90</a>        <span class="kw">if </span>cursor.position
+<a href=#91 id=91 data-nosnippet>91</a>            &lt; <span class="self">self
+<a href=#92 id=92 data-nosnippet>92</a>                </span>.stream
+<a href=#93 id=93 data-nosnippet>93</a>                .position
+<a href=#94 id=94 data-nosnippet>94</a>                .saturating_sub(<span class="self">self</span>.stream.history.len() <span class="kw">as </span>u64)
+<a href=#95 id=95 data-nosnippet>95</a>        {
+<a href=#96 id=96 data-nosnippet>96</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Changed);
+<a href=#97 id=97 data-nosnippet>97</a>        }
+<a href=#98 id=98 data-nosnippet>98</a>        <span class="kw">match </span><span class="self">self</span>.stream.read(owner, cursor.id, cursor.position)<span class="question-mark">? </span>{
+<a href=#99 id=99 data-nosnippet>99</a>            <span class="prelude-val">None </span>=&gt; <span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>),
+<a href=#100 id=100 data-nosnippet>100</a>            <span class="prelude-val">Some</span>((position, Change::Changed(state))) =&gt; <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(CowerUpdate {
+<a href=#101 id=101 data-nosnippet>101</a>                cursor: ReactionCursor { position, ..cursor },
+<a href=#102 id=102 data-nosnippet>102</a>                state,
+<a href=#103 id=103 data-nosnippet>103</a>            })),
+<a href=#104 id=104 data-nosnippet>104</a>            <span class="prelude-val">Some</span>((<span class="kw">_</span>, Change::Gap(<span class="prelude-val">Err</span>(e)))) =&gt; <span class="prelude-val">Err</span>(e),
+<a href=#105 id=105 data-nosnippet>105</a>            <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(Error::Changed),
+<a href=#106 id=106 data-nosnippet>106</a>        }
+<a href=#107 id=107 data-nosnippet>107</a>    }
+<a href=#108 id=108 data-nosnippet>108</a>}
+<a href=#109 id=109 data-nosnippet>109</a>
+<a href=#110 id=110 data-nosnippet>110</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>begin(owner: <span class="kw-2">&amp;</span>str, target: Target) -&gt; <span class="prelude-ty">Result</span>&lt;ReactionSubscription, Error&gt; {
+<a href=#111 id=111 data-nosnippet>111</a>    <span class="kw">let </span>package = caller(owner, target.world)<span class="question-mark">?</span>;
+<a href=#112 id=112 data-nosnippet>112</a>    character(target, |<span class="kw">_</span>| <span class="prelude-val">Ok</span>(()))<span class="question-mark">?</span>;
+<a href=#113 id=113 data-nosnippet>113</a>    <span class="kw">let </span>source = routing::cower_generation().ok_or(Error::Unavailable)<span class="question-mark">?</span>;
+<a href=#114 id=114 data-nosnippet>114</a>    <span class="kw">let </span>session = reaction::session()<span class="question-mark">?</span>;
+<a href=#115 id=115 data-nosnippet>115</a>    <span class="kw">let </span><span class="kw-2">mut </span>slot = WATCH.try_lock().map_err(|<span class="kw">_</span>| Error::Busy)<span class="question-mark">?</span>;
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">if </span>slot.is_some() {
+<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Busy);
+<a href=#118 id=118 data-nosnippet>118</a>    }
+<a href=#119 id=119 data-nosnippet>119</a>    <span class="kw">let </span><span class="kw-2">mut </span>stream = Stream {
+<a href=#120 id=120 data-nosnippet>120</a>        last_id: SERIAL.load(Relaxed),
+<a href=#121 id=121 data-nosnippet>121</a>        ..Stream::default()
+<a href=#122 id=122 data-nosnippet>122</a>    };
+<a href=#123 id=123 data-nosnippet>123</a>    <span class="kw">let </span>id = stream.register(owner, target.world, session)<span class="question-mark">?</span>;
+<a href=#124 id=124 data-nosnippet>124</a>    SERIAL.store(id, Relaxed);
+<a href=#125 id=125 data-nosnippet>125</a>    <span class="kw">let </span>subscription = ReactionSubscription {
+<a href=#126 id=126 data-nosnippet>126</a>        world: target.world,
+<a href=#127 id=127 data-nosnippet>127</a>        session,
+<a href=#128 id=128 data-nosnippet>128</a>        id,
+<a href=#129 id=129 data-nosnippet>129</a>    };
+<a href=#130 id=130 data-nosnippet>130</a>    <span class="kw-2">*</span>slot = <span class="prelude-val">Some</span>(Watch {
+<a href=#131 id=131 data-nosnippet>131</a>        target,
+<a href=#132 id=132 data-nosnippet>132</a>        source,
+<a href=#133 id=133 data-nosnippet>133</a>        package: owner.into(),
+<a href=#134 id=134 data-nosnippet>134</a>        generation: package.generation(),
+<a href=#135 id=135 data-nosnippet>135</a>        handle: <span class="prelude-val">None</span>,
+<a href=#136 id=136 data-nosnippet>136</a>        running: <span class="prelude-val">None</span>,
+<a href=#137 id=137 data-nosnippet>137</a>        subscription,
+<a href=#138 id=138 data-nosnippet>138</a>        stream,
+<a href=#139 id=139 data-nosnippet>139</a>        state: <span class="prelude-val">None</span>,
+<a href=#140 id=140 data-nosnippet>140</a>        pending: <span class="prelude-val">None</span>,
+<a href=#141 id=141 data-nosnippet>141</a>        last: <span class="number">0</span>,
+<a href=#142 id=142 data-nosnippet>142</a>        suppressed: <span class="bool-val">false</span>,
+<a href=#143 id=143 data-nosnippet>143</a>        closing: <span class="bool-val">false</span>,
+<a href=#144 id=144 data-nosnippet>144</a>    });
+<a href=#145 id=145 data-nosnippet>145</a>    LOST.store(<span class="bool-val">false</span>, Release);
+<a href=#146 id=146 data-nosnippet>146</a>    ACTIVE.store(<span class="bool-val">true</span>, Release);
+<a href=#147 id=147 data-nosnippet>147</a>    DIRTY.store(<span class="bool-val">true</span>, Release);
+<a href=#148 id=148 data-nosnippet>148</a>    <span class="prelude-val">Ok</span>(subscription)
+<a href=#149 id=149 data-nosnippet>149</a>}
+<a href=#150 id=150 data-nosnippet>150</a>
+<a href=#151 id=151 data-nosnippet>151</a><span class="kw">fn </span>with&lt;T&gt;(f: <span class="kw">impl </span>FnOnce(<span class="kw-2">&amp;mut </span>Watch) -&gt; <span class="prelude-ty">Result</span>&lt;T, Error&gt;) -&gt; <span class="prelude-ty">Result</span>&lt;T, Error&gt; {
+<a href=#152 id=152 data-nosnippet>152</a>    <span class="kw">let </span><span class="kw-2">mut </span>slot = WATCH.try_lock().map_err(|<span class="kw">_</span>| Error::Busy)<span class="question-mark">?</span>;
+<a href=#153 id=153 data-nosnippet>153</a>    f(slot.as_mut().ok_or(Error::Stale)<span class="question-mark">?</span>)
+<a href=#154 id=154 data-nosnippet>154</a>}
+<a href=#155 id=155 data-nosnippet>155</a>
+<a href=#156 id=156 data-nosnippet>156</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>command(
+<a href=#157 id=157 data-nosnippet>157</a>    owner: <span class="kw-2">&amp;</span>str,
+<a href=#158 id=158 data-nosnippet>158</a>    command: CowerCommand,
+<a href=#159 id=159 data-nosnippet>159</a>) -&gt; <span class="prelude-ty">Result</span>&lt;CowerCommand, Error&gt; {
+<a href=#160 id=160 data-nosnippet>160</a>    with(|watch| {
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">if </span>caller(owner, command.cursor.world)<span class="question-mark">?</span>.generation() != watch.generation {
+<a href=#162 id=162 data-nosnippet>162</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Stale);
+<a href=#163 id=163 data-nosnippet>163</a>        }
+<a href=#164 id=164 data-nosnippet>164</a>        character(watch.target, |<span class="kw">_</span>| <span class="prelude-val">Ok</span>(()))<span class="question-mark">?</span>;
+<a href=#165 id=165 data-nosnippet>165</a>        <span class="kw">let </span>accepted = watch.queue(owner, command)<span class="question-mark">?</span>;
+<a href=#166 id=166 data-nosnippet>166</a>        DIRTY.store(<span class="bool-val">true</span>, Release);
+<a href=#167 id=167 data-nosnippet>167</a>        <span class="prelude-val">Ok</span>(accepted)
+<a href=#168 id=168 data-nosnippet>168</a>    })
+<a href=#169 id=169 data-nosnippet>169</a>}
+<a href=#170 id=170 data-nosnippet>170</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>next(
+<a href=#171 id=171 data-nosnippet>171</a>    owner: <span class="kw-2">&amp;</span>str,
+<a href=#172 id=172 data-nosnippet>172</a>    cursor: ReactionCursor,
+<a href=#173 id=173 data-nosnippet>173</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;CowerUpdate&gt;, Error&gt; {
+<a href=#174 id=174 data-nosnippet>174</a>    with(|watch| watch.next(owner, cursor))
+<a href=#175 id=175 data-nosnippet>175</a>}
+<a href=#176 id=176 data-nosnippet>176</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>arm(
+<a href=#177 id=177 data-nosnippet>177</a>    owner: <span class="kw-2">&amp;</span>str,
+<a href=#178 id=178 data-nosnippet>178</a>    cursor: ReactionCursor,
+<a href=#179 id=179 data-nosnippet>179</a>    signal: Signal,
+<a href=#180 id=180 data-nosnippet>180</a>) -&gt; <span class="prelude-ty">Result</span>&lt;bool, Error&gt; {
+<a href=#181 id=181 data-nosnippet>181</a>    with(|watch| {
+<a href=#182 id=182 data-nosnippet>182</a>        watch.check(cursor.subscription())<span class="question-mark">?</span>;
+<a href=#183 id=183 data-nosnippet>183</a>        watch.stream.arm(owner, cursor, signal)
+<a href=#184 id=184 data-nosnippet>184</a>    })
+<a href=#185 id=185 data-nosnippet>185</a>}
+<a href=#186 id=186 data-nosnippet>186</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>close(
+<a href=#187 id=187 data-nosnippet>187</a>    owner: <span class="kw-2">&amp;</span>str,
+<a href=#188 id=188 data-nosnippet>188</a>    id: ReactionSubscription,
+<a href=#189 id=189 data-nosnippet>189</a>) -&gt; <span class="prelude-ty">Result</span>&lt;ReactionSubscription, Error&gt; {
+<a href=#190 id=190 data-nosnippet>190</a>    <span class="kw">let </span><span class="kw-2">mut </span>slot = WATCH.try_lock().map_err(|<span class="kw">_</span>| Error::Busy)<span class="question-mark">?</span>;
+<a href=#191 id=191 data-nosnippet>191</a>    <span class="kw">let </span>watch = slot.as_mut().ok_or(Error::Stale)<span class="question-mark">?</span>;
+<a href=#192 id=192 data-nosnippet>192</a>    watch.check(id)<span class="question-mark">?</span>;
+<a href=#193 id=193 data-nosnippet>193</a>    watch.stream.release(owner, id.id)<span class="question-mark">?</span>;
+<a href=#194 id=194 data-nosnippet>194</a>    watch.pending = <span class="prelude-val">None</span>;
+<a href=#195 id=195 data-nosnippet>195</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(job) = <span class="kw-2">&amp;</span>watch.running {
+<a href=#196 id=196 data-nosnippet>196</a>        job.cancelled.store(<span class="bool-val">true</span>, Release)
+<a href=#197 id=197 data-nosnippet>197</a>    }
+<a href=#198 id=198 data-nosnippet>198</a>    <span class="kw">if </span>watch.suppressed || watch.running.is_some() {
+<a href=#199 id=199 data-nosnippet>199</a>        watch.closing = <span class="bool-val">true</span>;
+<a href=#200 id=200 data-nosnippet>200</a>        DIRTY.store(<span class="bool-val">true</span>, Release);
+<a href=#201 id=201 data-nosnippet>201</a>    } <span class="kw">else </span>{
+<a href=#202 id=202 data-nosnippet>202</a>        ACTIVE.store(<span class="bool-val">false</span>, Release);
+<a href=#203 id=203 data-nosnippet>203</a>        <span class="kw-2">*</span>slot = <span class="prelude-val">None</span>;
+<a href=#204 id=204 data-nosnippet>204</a>    }
+<a href=#205 id=205 data-nosnippet>205</a>    <span class="prelude-val">Ok</span>(id)
+<a href=#206 id=206 data-nosnippet>206</a>}
+<a href=#207 id=207 data-nosnippet>207</a>
+<a href=#208 id=208 data-nosnippet>208</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>retire(world: u64) {
+<a href=#209 id=209 data-nosnippet>209</a>    <span class="kw">if let </span><span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>slot) = WATCH.try_lock() {
+<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">if </span>slot.as_ref().is_some_and(|w| w.target.world &lt;= world) {
+<a href=#211 id=211 data-nosnippet>211</a>            remove(<span class="kw-2">&amp;mut </span>slot);
+<a href=#212 id=212 data-nosnippet>212</a>        }
+<a href=#213 id=213 data-nosnippet>213</a>    } <span class="kw">else </span>{
+<a href=#214 id=214 data-nosnippet>214</a>        lost()
+<a href=#215 id=215 data-nosnippet>215</a>    }
+<a href=#216 id=216 data-nosnippet>216</a>}
+<a href=#217 id=217 data-nosnippet>217</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>lost() {
+<a href=#218 id=218 data-nosnippet>218</a>    <span class="kw">if </span>ACTIVE.load(Acquire) {
+<a href=#219 id=219 data-nosnippet>219</a>        LOST.store(<span class="bool-val">true</span>, Release);
+<a href=#220 id=220 data-nosnippet>220</a>        DIRTY.store(<span class="bool-val">true</span>, Release);
+<a href=#221 id=221 data-nosnippet>221</a>    }
+<a href=#222 id=222 data-nosnippet>222</a>}
+<a href=#223 id=223 data-nosnippet>223</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>needs_server() -&gt; bool {
+<a href=#224 id=224 data-nosnippet>224</a>    JOB.get().is_some_and(|q| !q.is_empty())
+<a href=#225 id=225 data-nosnippet>225</a>}
+<a href=#226 id=226 data-nosnippet>226</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player) <span class="kw">fn </span>event(id: u32, args: usize) {
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">if </span>ACTIVE.load(Acquire) &amp;&amp; story::cower::relevant(id, args) {
+<a href=#228 id=228 data-nosnippet>228</a>        DIRTY.store(<span class="bool-val">true</span>, Release)
+<a href=#229 id=229 data-nosnippet>229</a>    }
+<a href=#230 id=230 data-nosnippet>230</a>}
+<a href=#231 id=231 data-nosnippet>231</a>
+<a href=#232 id=232 data-nosnippet>232</a><span class="attr">#[derive(Clone, Copy)]
+<a href=#233 id=233 data-nosnippet>233</a></span><span class="kw">struct </span>Completion {
+<a href=#234 id=234 data-nosnippet>234</a>    result: <span class="prelude-ty">Result</span>&lt;(u64, CowerState), Error&gt;,
+<a href=#235 id=235 data-nosnippet>235</a>    operation: u32,
+<a href=#236 id=236 data-nosnippet>236</a>    request: u64,
+<a href=#237 id=237 data-nosnippet>237</a>}
+<a href=#238 id=238 data-nosnippet>238</a>
+<a href=#239 id=239 data-nosnippet>239</a><span class="kw">impl </span>Watch {
+<a href=#240 id=240 data-nosnippet>240</a>    <span class="comment">// The owner may have cancelled while DIV was running. Keep the
+<a href=#241 id=241 data-nosnippet>241</a>    // obligation to release a confirmed override, never replay a command.
+<a href=#242 id=242 data-nosnippet>242</a>    </span><span class="kw">fn </span>finish(<span class="kw-2">&amp;mut </span><span class="self">self</span>, done: Completion) -&gt; bool {
+<a href=#243 id=243 data-nosnippet>243</a>        <span class="self">self</span>.running = <span class="prelude-val">None</span>;
+<a href=#244 id=244 data-nosnippet>244</a>        <span class="kw">if let </span><span class="prelude-val">Ok</span>((handle, state)) = done.result {
+<a href=#245 id=245 data-nosnippet>245</a>            <span class="self">self</span>.handle = <span class="prelude-val">Some</span>(handle);
+<a href=#246 id=246 data-nosnippet>246</a>            <span class="kw">if </span>done.operation == <span class="number">1 </span>{
+<a href=#247 id=247 data-nosnippet>247</a>                <span class="self">self</span>.suppressed = <span class="bool-val">true</span>;
+<a href=#248 id=248 data-nosnippet>248</a>            }
+<a href=#249 id=249 data-nosnippet>249</a>            <span class="kw">if </span>state.no_cower == <span class="number">0 </span>{
+<a href=#250 id=250 data-nosnippet>250</a>                <span class="self">self</span>.suppressed = <span class="bool-val">false</span>;
+<a href=#251 id=251 data-nosnippet>251</a>            }
+<a href=#252 id=252 data-nosnippet>252</a>        }
+<a href=#253 id=253 data-nosnippet>253</a>        <span class="kw">if </span><span class="self">self</span>.closing {
+<a href=#254 id=254 data-nosnippet>254</a>            <span class="kw">return </span>!<span class="self">self</span>.suppressed || done.operation == <span class="number">2</span>;
+<a href=#255 id=255 data-nosnippet>255</a>        }
+<a href=#256 id=256 data-nosnippet>256</a>        <span class="self">self</span>.publish(done.result.map(|(<span class="kw">_</span>, state)| state), done.request);
+<a href=#257 id=257 data-nosnippet>257</a>        <span class="bool-val">false
+<a href=#258 id=258 data-nosnippet>258</a>    </span>}
+<a href=#259 id=259 data-nosnippet>259</a>}
+<a href=#260 id=260 data-nosnippet>260</a>
+<a href=#261 id=261 data-nosnippet>261</a><span class="kw">fn </span>remove(slot: <span class="kw-2">&amp;mut </span><span class="prelude-ty">Option</span>&lt;Watch&gt;) {
+<a href=#262 id=262 data-nosnippet>262</a>    ACTIVE.store(<span class="bool-val">false</span>, Release);
+<a href=#263 id=263 data-nosnippet>263</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(job) = slot.as_ref().and_then(|w| w.running.as_ref()) {
+<a href=#264 id=264 data-nosnippet>264</a>        job.cancelled.store(<span class="bool-val">true</span>, Release)
+<a href=#265 id=265 data-nosnippet>265</a>    }
+<a href=#266 id=266 data-nosnippet>266</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(q) = JOB.get() {
+<a href=#267 id=267 data-nosnippet>267</a>        q.pop();
+<a href=#268 id=268 data-nosnippet>268</a>    }
+<a href=#269 id=269 data-nosnippet>269</a>    <span class="kw-2">*</span>slot = <span class="prelude-val">None</span>;
+<a href=#270 id=270 data-nosnippet>270</a>}
+<a href=#271 id=271 data-nosnippet>271</a>
+<a href=#272 id=272 data-nosnippet>272</a><span class="attr">#[derive(Default)]
+<a href=#273 id=273 data-nosnippet>273</a></span><span class="kw">struct </span>Exchange {
+<a href=#274 id=274 data-nosnippet>274</a>    cancelled: AtomicBool,
+<a href=#275 id=275 data-nosnippet>275</a>    result: OnceLock&lt;Completion&gt;,
+<a href=#276 id=276 data-nosnippet>276</a>}
+<a href=#277 id=277 data-nosnippet>277</a>
+<a href=#278 id=278 data-nosnippet>278</a><span class="kw">struct </span>Job {
+<a href=#279 id=279 data-nosnippet>279</a>    target: Target,
+<a href=#280 id=280 data-nosnippet>280</a>    prior: <span class="prelude-ty">Option</span>&lt;u64&gt;,
+<a href=#281 id=281 data-nosnippet>281</a>    source: u64,
+<a href=#282 id=282 data-nosnippet>282</a>    package: <span class="kw-2">&amp;</span><span class="lifetime">'static </span>Context,
+<a href=#283 id=283 data-nosnippet>283</a>    revision: u64,
+<a href=#284 id=284 data-nosnippet>284</a>    closing: bool,
+<a href=#285 id=285 data-nosnippet>285</a>    operation: u32,
+<a href=#286 id=286 data-nosnippet>286</a>    request: u64,
+<a href=#287 id=287 data-nosnippet>287</a>    change: <span class="prelude-ty">Option</span>&lt;(bool, CowerState)&gt;,
+<a href=#288 id=288 data-nosnippet>288</a>    exchange: Arc&lt;Exchange&gt;,
+<a href=#289 id=289 data-nosnippet>289</a>}
+<a href=#290 id=290 data-nosnippet>290</a>
+<a href=#291 id=291 data-nosnippet>291</a><span class="comment">// SDL publication runs outside native callbacks. A wake can no longer
+<a href=#292 id=292 data-nosnippet>292</a>// race a Story producer taking the journal for a subsequent notification.
+<a href=#293 id=293 data-nosnippet>293</a></span><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player::inapi) <span class="kw">fn </span>refresh() {
+<a href=#294 id=294 data-nosnippet>294</a>    <span class="kw">if </span>!ACTIVE.load(Acquire) || (!DIRTY.load(Acquire) &amp;&amp; !READY.load(Acquire)) {
+<a href=#295 id=295 data-nosnippet>295</a>        <span class="kw">return</span>;
+<a href=#296 id=296 data-nosnippet>296</a>    }
+<a href=#297 id=297 data-nosnippet>297</a>    <span class="kw">let </span><span class="prelude-val">Ok</span>(<span class="kw-2">mut </span>slot) = WATCH.try_lock() <span class="kw">else </span>{
+<a href=#298 id=298 data-nosnippet>298</a>        <span class="kw">return</span>;
+<a href=#299 id=299 data-nosnippet>299</a>    };
+<a href=#300 id=300 data-nosnippet>300</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(w) = slot.as_mut() <span class="kw">else </span>{ <span class="kw">return </span>};
+<a href=#301 id=301 data-nosnippet>301</a>    <span class="kw">if </span>LOST.load(Acquire) {
+<a href=#302 id=302 data-nosnippet>302</a>        <span class="kw">return </span>remove(<span class="kw-2">&amp;mut </span>slot);
+<a href=#303 id=303 data-nosnippet>303</a>    }
+<a href=#304 id=304 data-nosnippet>304</a>    <span class="kw">if </span>READY.swap(<span class="bool-val">false</span>, AcqRel)
+<a href=#305 id=305 data-nosnippet>305</a>        &amp;&amp; <span class="kw">let </span><span class="prelude-val">Some</span>(done) = w.running.as_ref().and_then(|x| x.result.get()).copied()
+<a href=#306 id=306 data-nosnippet>306</a>        &amp;&amp; w.finish(done)
+<a href=#307 id=307 data-nosnippet>307</a>    {
+<a href=#308 id=308 data-nosnippet>308</a>        <span class="kw">return </span>remove(<span class="kw-2">&amp;mut </span>slot);
+<a href=#309 id=309 data-nosnippet>309</a>    }
+<a href=#310 id=310 data-nosnippet>310</a>    <span class="kw">if </span>w.running.is_some() || !DIRTY.swap(<span class="bool-val">false</span>, AcqRel) {
+<a href=#311 id=311 data-nosnippet>311</a>        <span class="kw">return</span>;
+<a href=#312 id=312 data-nosnippet>312</a>    }
+<a href=#313 id=313 data-nosnippet>313</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(package) = LIVE.get().and_then(|s| {
+<a href=#314 id=314 data-nosnippet>314</a>        s.extension_endpoints()
+<a href=#315 id=315 data-nosnippet>315</a>            .iter()
+<a href=#316 id=316 data-nosnippet>316</a>            .copied()
+<a href=#317 id=317 data-nosnippet>317</a>            .find(|p| p.id == <span class="kw-2">*</span>w.package)
+<a href=#318 id=318 data-nosnippet>318</a>    }) <span class="kw">else </span>{
+<a href=#319 id=319 data-nosnippet>319</a>        <span class="kw">return </span>remove(<span class="kw-2">&amp;mut </span>slot);
+<a href=#320 id=320 data-nosnippet>320</a>    };
+<a href=#321 id=321 data-nosnippet>321</a>    <span class="kw">if </span>!package.active.load(Acquire) || package.generation() != w.generation {
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">if </span>!w.suppressed {
+<a href=#323 id=323 data-nosnippet>323</a>            <span class="kw">return </span>remove(<span class="kw-2">&amp;mut </span>slot);
+<a href=#324 id=324 data-nosnippet>324</a>        }
+<a href=#325 id=325 data-nosnippet>325</a>        w.closing = <span class="bool-val">true</span>;
+<a href=#326 id=326 data-nosnippet>326</a>    }
+<a href=#327 id=327 data-nosnippet>327</a>    <span class="kw">let </span>pending = w.pending.take();
+<a href=#328 id=328 data-nosnippet>328</a>    <span class="kw">let </span>operation = <span class="kw">if </span>w.closing {
+<a href=#329 id=329 data-nosnippet>329</a>        <span class="number">2
+<a href=#330 id=330 data-nosnippet>330</a>    </span>} <span class="kw">else </span>{
+<a href=#331 id=331 data-nosnippet>331</a>        pending.map_or(<span class="number">0</span>, |c| c.operation)
+<a href=#332 id=332 data-nosnippet>332</a>    };
+<a href=#333 id=333 data-nosnippet>333</a>    <span class="kw">let </span>change = <span class="kw">match </span>operation {
+<a href=#334 id=334 data-nosnippet>334</a>        <span class="number">1 </span>| <span class="number">2 </span>=&gt; w.state.map(|s| (operation == <span class="number">1</span>, s)),
+<a href=#335 id=335 data-nosnippet>335</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">None</span>,
+<a href=#336 id=336 data-nosnippet>336</a>    };
+<a href=#337 id=337 data-nosnippet>337</a>    <span class="kw">let </span>exchange = Arc::new(Exchange::default());
+<a href=#338 id=338 data-nosnippet>338</a>    <span class="kw">let </span>job = Job {
+<a href=#339 id=339 data-nosnippet>339</a>        target: w.target,
+<a href=#340 id=340 data-nosnippet>340</a>        prior: w.handle,
+<a href=#341 id=341 data-nosnippet>341</a>        source: w.source,
+<a href=#342 id=342 data-nosnippet>342</a>        package,
+<a href=#343 id=343 data-nosnippet>343</a>        revision: w.generation,
+<a href=#344 id=344 data-nosnippet>344</a>        closing: w.closing,
+<a href=#345 id=345 data-nosnippet>345</a>        operation,
+<a href=#346 id=346 data-nosnippet>346</a>        request: pending.map_or(<span class="number">0</span>, |c| c.request),
+<a href=#347 id=347 data-nosnippet>347</a>        change,
+<a href=#348 id=348 data-nosnippet>348</a>        exchange: exchange.clone(),
+<a href=#349 id=349 data-nosnippet>349</a>    };
+<a href=#350 id=350 data-nosnippet>350</a>    <span class="kw">if </span>JOB
+<a href=#351 id=351 data-nosnippet>351</a>        .get_or_init(|| crossbeam_queue::ArrayQueue::new(<span class="number">1</span>))
+<a href=#352 id=352 data-nosnippet>352</a>        .push(job)
+<a href=#353 id=353 data-nosnippet>353</a>        .is_ok()
+<a href=#354 id=354 data-nosnippet>354</a>    {
+<a href=#355 id=355 data-nosnippet>355</a>        w.running = <span class="prelude-val">Some</span>(exchange);
+<a href=#356 id=356 data-nosnippet>356</a>    } <span class="kw">else </span>{
+<a href=#357 id=357 data-nosnippet>357</a>        w.pending = pending;
+<a href=#358 id=358 data-nosnippet>358</a>        DIRTY.store(<span class="bool-val">true</span>, Release);
+<a href=#359 id=359 data-nosnippet>359</a>    }
+<a href=#360 id=360 data-nosnippet>360</a>}
+<a href=#361 id=361 data-nosnippet>361</a>
+<a href=#362 id=362 data-nosnippet>362</a><span class="kw">pub</span>(<span class="kw">in </span><span class="kw">crate</span>::player::inapi) <span class="kw">fn </span>server(
+<a href=#363 id=363 data-nosnippet>363</a>    session: <span class="kw-2">&amp;</span>story::image::Session,
+<a href=#364 id=364 data-nosnippet>364</a>    generation: u64,
+<a href=#365 id=365 data-nosnippet>365</a>    scope: <span class="prelude-ty">Option</span>&lt;story::Scope&gt;,
+<a href=#366 id=366 data-nosnippet>366</a>    valid: <span class="kw">impl </span>Fn() -&gt; bool,
+<a href=#367 id=367 data-nosnippet>367</a>) {
+<a href=#368 id=368 data-nosnippet>368</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(Job {
+<a href=#369 id=369 data-nosnippet>369</a>        target,
+<a href=#370 id=370 data-nosnippet>370</a>        prior,
+<a href=#371 id=371 data-nosnippet>371</a>        source,
+<a href=#372 id=372 data-nosnippet>372</a>        package,
+<a href=#373 id=373 data-nosnippet>373</a>        revision,
+<a href=#374 id=374 data-nosnippet>374</a>        closing,
+<a href=#375 id=375 data-nosnippet>375</a>        operation,
+<a href=#376 id=376 data-nosnippet>376</a>        request,
+<a href=#377 id=377 data-nosnippet>377</a>        change,
+<a href=#378 id=378 data-nosnippet>378</a>        exchange,
+<a href=#379 id=379 data-nosnippet>379</a>    }) = JOB.get().and_then(|q| q.pop())
+<a href=#380 id=380 data-nosnippet>380</a>    <span class="kw">else </span>{
+<a href=#381 id=381 data-nosnippet>381</a>        <span class="kw">return</span>;
+<a href=#382 id=382 data-nosnippet>382</a>    };
+<a href=#383 id=383 data-nosnippet>383</a>    <span class="kw">let </span>current = || package.active.load(Acquire) &amp;&amp; package.generation() == revision;
+<a href=#384 id=384 data-nosnippet>384</a>    <span class="kw">let </span>check = || !LOST.load(Acquire) &amp;&amp; valid() &amp;&amp; (closing || current());
+<a href=#385 id=385 data-nosnippet>385</a>    <span class="kw">let </span>result = (|| {
+<a href=#386 id=386 data-nosnippet>386</a>        <span class="kw">let </span>scope = scope
+<a href=#387 id=387 data-nosnippet>387</a>            .filter(|<span class="kw">_</span>| source == generation &amp;&amp; check() &amp;&amp; !exchange.cancelled.load(Acquire))
+<a href=#388 id=388 data-nosnippet>388</a>            .ok_or(Error::Stale)<span class="question-mark">?</span>;
+<a href=#389 id=389 data-nosnippet>389</a>        character(target, |<span class="kw">_</span>| <span class="prelude-val">Ok</span>(()))<span class="question-mark">?</span>;
+<a href=#390 id=390 data-nosnippet>390</a>        <span class="kw">let </span>[handle] = server_handles(target.world, [target.uuid], prior.map(|h| [h]))<span class="question-mark">?</span>;
+<a href=#391 id=391 data-nosnippet>391</a>        <span class="kw">if </span>!check() {
+<a href=#392 id=392 data-nosnippet>392</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Stale);
+<a href=#393 id=393 data-nosnippet>393</a>        }
+<a href=#394 id=394 data-nosnippet>394</a>        <span class="kw">let </span>state = story::cower::run(session, scope, target, change, <span class="kw-2">&amp;</span>exchange.cancelled, check)<span class="question-mark">?</span>;
+<a href=#395 id=395 data-nosnippet>395</a>        <span class="kw">if </span>!check() {
+<a href=#396 id=396 data-nosnippet>396</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="kw">if </span>change.is_some() {
+<a href=#397 id=397 data-nosnippet>397</a>                Error::OutcomeUnknown
+<a href=#398 id=398 data-nosnippet>398</a>            } <span class="kw">else </span>{
+<a href=#399 id=399 data-nosnippet>399</a>                Error::Stale
+<a href=#400 id=400 data-nosnippet>400</a>            });
+<a href=#401 id=401 data-nosnippet>401</a>        }
+<a href=#402 id=402 data-nosnippet>402</a>        <span class="prelude-val">Ok</span>((handle, state))
+<a href=#403 id=403 data-nosnippet>403</a>    })();
+<a href=#404 id=404 data-nosnippet>404</a>    <span class="kw">let </span>done = Completion {
+<a href=#405 id=405 data-nosnippet>405</a>        result,
+<a href=#406 id=406 data-nosnippet>406</a>        operation,
+<a href=#407 id=407 data-nosnippet>407</a>        request,
+<a href=#408 id=408 data-nosnippet>408</a>    };
+<a href=#409 id=409 data-nosnippet>409</a>    <span class="kw">let _ </span>= exchange.result.set(done);
+<a href=#410 id=410 data-nosnippet>410</a>    READY.store(<span class="bool-val">true</span>, Release);
+<a href=#411 id=411 data-nosnippet>411</a>}
+</code></pre></div></section></main></body></html>

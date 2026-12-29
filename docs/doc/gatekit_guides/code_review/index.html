@@ -1,0 +1,119 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Review GateKit"><title>gatekit_guides::code_review - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module code_review</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module code_<wbr>review</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#review-gatekit" title="Review GateKit">Review GateKit</a><ul><li><a href="#establish-the-scope" title="Establish the scope">Establish the scope</a></li><li><a href="#check-code-quality-and-maintainability" title="Check code quality and maintainability">Check code quality and maintainability</a></li><li><a href="#challenge-the-architecture" title="Challenge the architecture">Challenge the architecture</a></li><li><a href="#verify-the-relevant-risks" title="Verify the relevant risks">Verify the relevant risks</a></li><li><a href="#report-the-decision" title="Report the decision">Report the decision</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>code_<wbr>review</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="review-gatekit"><a class="doc-anchor" href="#review-gatekit">§</a>Review GateKit</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Follow the <a href="../agents/index.html#code-review">invocation rule</a>. Without
+explicit consent, limit yourself to offering a review when the work is
+ready. A mention of the skill or a request to edit it is not an invocation.</p>
+<p>Read <a href="../agents/index.html">the project rules</a> and the relevant parts of
+<a href="../architecture/index.html">the architecture</a>. Start with the task a
+player, mod author or BG3 researcher needs to complete. Follow it through the
+actual code and its consumers. Leave fixes, design changes
+and publication to separately authorized work.</p>
+<h3 id="establish-the-scope"><a class="doc-anchor" href="#establish-the-scope">§</a>Establish the scope</h3>
+<ul>
+<li><strong>Changes</strong> — identify the requested diff, including relevant untracked files
+for a working tree review. Check callers and tests outside the diff. Separate
+regressions introduced here from pre-existing problems.</li>
+<li><strong>Release</strong> — identify the last published version on this release line and
+the exact candidate, including any local changes used in the build. Review
+the entire interval and affected deliverables. If there is no prior release,
+review the initial shipping scope. Report an unknown baseline as a gap.</li>
+<li><strong>Full audit</strong> — map the requested workspace by user workflows, shared
+contracts and independently shipped targets. Report uncovered areas.</li>
+</ul>
+<p>When independent reviewers are authorized and useful, give each a distinct
+question, requirements, revision and scope. Let them reach their own conclusions.
+Recheck their evidence and merge duplicate reports by root cause.</p>
+<h3 id="check-code-quality-and-maintainability"><a class="doc-anchor" href="#check-code-quality-and-maintainability">§</a>Check code quality and maintainability</h3>
+<p>Look for concrete maintenance costs even when behavior is correct.</p>
+<ul>
+<li>Find dead code, unreachable branches, obsolete compatibility paths, unused
+dependencies and stale tests or fixtures. Before recommending removal, check
+supported builds, external consumers, generated uses and regression coverage.</li>
+<li>Look for duplicated rules or data that must change together. Prefer one
+source of truth. Keep similar code separate when it changes independently.</li>
+<li>Check whether names, function and module boundaries, nesting and control
+flow make it easy to follow a task and see what a change would affect.
+Point to the specific confusion or risk a local refactor would resolve.</li>
+</ul>
+<p>Prefer the smallest change that solves the problem. Challenge speculative
+features, extra layers, configuration and generic abstractions in both the
+code and your own recommendations. Weigh what each proposal simplifies
+against what it adds. Leave clear, working code alone when there is no
+demonstrable gain.</p>
+<h3 id="challenge-the-architecture"><a class="doc-anchor" href="#challenge-the-architecture">§</a>Challenge the architecture</h3>
+<p>Treat the design as the current agreement and a hypothesis about what works.
+Check both whether the implementation follows it and whether the design itself
+keeps GateKit simple, flexible and useful across different BG3 workflows.
+Distinguish a future design target from a promise made by this release.</p>
+<p>Challenge unnecessary process as carefully as unnecessary code. What risk
+does each restriction, approval, report or test address? What would removing
+it miss? Consider the combined cost to users and contributors, including
+lost freedom to experiment. Recommend removing, combining or automating
+redundant steps. Before asking for another test, identify a failure that
+existing coverage would miss. Keep verification proportional to the risk.</p>
+<p>When a boundary makes a real task harder, explicitly consider removing,
+merging, splitting or rewriting entire crates, even if that overturns a core
+decision. Apply the same test to keeping the current design, a smaller fix
+and a radical alternative. If the strongest option requires changing the
+architecture, propose it explicitly, regardless of the scale of the change.</p>
+<p>Explain each proposal in plain language, using the user’s language throughout.</p>
+<ol>
+<li>Who is trying to do what? Show the steps today and what would change.
+Point to evidence of the friction or limitation.</li>
+<li>Which responsibilities, dependencies or shipped files would move or
+disappear? What gets easier, what gets harder and for whom?</li>
+<li>Compare the benefits, risks and transition cost. Account for affected
+profiles, saves, mod compatibility, evidence and independent builds.</li>
+<li>Recommend an option and a concrete test that could change the recommendation.
+State the decision needed from the user. Wait for explicit approval before
+deviating from the design and update it with any approved implementation.</li>
+</ol>
+<p>For example, before proposing to fold Manager into Desktop, trace a mod author
+running the CLI on a machine without desktop build dependencies. Would the
+merge remove duplicated work? Would it pull the UI into the CLI or Workbench?
+Compare an internal module change and check the dependency graphs and actual
+builds. Fewer crates alone do not establish a simpler workflow.</p>
+<h3 id="verify-the-relevant-risks"><a class="doc-anchor" href="#verify-the-relevant-risks">§</a>Verify the relevant risks</h3>
+<ul>
+<li>Trace the successful path and a realistic failure, cancellation or retry.
+Check profile isolation, recovery after interruption, archive paths and
+preservation of user data where applicable.</li>
+<li>For Rust, follow ownership through errors, drops and partial initialization.
+Check the cost and purpose of copies and abstractions before suggesting removal.
+Check unsafe assumptions at callers, ABI layout and unwinding, callback
+lifetime, thread affinity and locks across calls. Check work on game and
+presentation threads. Require measurements for performance claims.</li>
+<li>For engine effects, verify target identity, generation, lifecycle and
+authoritative completion. Look for missing, stale or delayed events.
+Use <a href="../bg3_research/index.html">bg3-research</a> when new game knowledge is needed.</li>
+<li>Check whether tests would catch the failure at the affected boundary. Use
+the <a href="../gatekit/index.html#research-and-rust-api">workspace test instructions</a>
+and focused checks appropriate to the change. Distinguish fixtures from live
+behavior. Explain any material gaps.</li>
+</ul>
+<p>For release reviews, follow the <a href="../scripts/index.html">build and verification guide</a>
+for the shipped <a href="../architecture/index.html#deliverables">deliverables</a>.
+Match artifacts and checksums to the reviewed candidate. Check extracted
+Manager operation without developer tools, example builds against the packaged
+SDK, Tools installation, included notices and unintended dependencies as
+applicable. Recheck affected tests and artifacts after fixes.</p>
+<p>During review and after separately authorized fixes, read the affected guides,
+API hints and examples as a user would. Apply the <a href="../agents/index.html#repository-content">repository content rules</a>.
+Check that instructions match actual behavior, are concise and easy to find,
+and contain no repeated or outdated advice. Follow affected links and verify
+the examples.</p>
+<h3 id="report-the-decision"><a class="doc-anchor" href="#report-the-decision">§</a>Report the decision</h3>
+<p>Lead with confirmed problems in order of impact. For each, give a file and
+line, triggering conditions, observable consequence, evidence, suggested fix
+and a regression check. Test the strongest alternative explanation against
+callers, guards and build settings. Omit unsupported warnings and style
+preferences. For maintenance suggestions, show the cost to contributors
+and how to verify that behavior stays intact. Keep these separate from defects.
+Explain technical terms through their effect on the user.</p>
+<p>For releases, say whether the candidate is ready, blocked by a demonstrated
+problem, or still missing essential verification. Identify the revision,
+checks run, results and remaining uncertainty, even if no defects were found.
+Keep architectural proposals separate. A preferred redesign alone never
+blocks a release. If the current design causes a defect, report the defect
+independently of the proposed solution.</p>
+</div></details></section></div></main></body></html>

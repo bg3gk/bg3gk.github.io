@@ -1,0 +1,9 @@
+(function() {
+    const implementors = Object.fromEntries([["gatekit_game",[["impl FromArgMatches for <a class=\"struct\" href=\"gatekit_game/capture/struct.Gif.html\" title=\"struct gatekit_game::capture::Gif\">Gif</a>",0],["impl FromArgMatches for <a class=\"struct\" href=\"gatekit_game/capture/struct.Options.html\" title=\"struct gatekit_game::capture::Options\">Options</a>",0],["impl FromArgMatches for <a class=\"struct\" href=\"gatekit_game/launch/struct.Options.html\" title=\"struct gatekit_game::launch::Options\">Options</a>",0],["impl FromArgMatches for <a class=\"struct\" href=\"gatekit_game/capture/struct.Series.html\" title=\"struct gatekit_game::capture::Series\">Series</a>",0]]],["gatekit_manager",[["impl FromArgMatches for <a class=\"enum\" href=\"gatekit_manager/layout/enum.Edit.html\" title=\"enum gatekit_manager::layout::Edit\">Edit</a>",0],["impl FromArgMatches for <a class=\"struct\" href=\"gatekit_manager/storage/struct.Request.html\" title=\"struct gatekit_manager::storage::Request\">Request</a>",0],["impl FromArgMatches for <a class=\"struct\" href=\"gatekit_manager/storage/struct.Restore.html\" title=\"struct gatekit_manager::storage::Restore\">Restore</a>",0]]],["gatekit_session",[["impl FromArgMatches for <a class=\"enum\" href=\"gatekit_session/conflicts/enum.Command.html\" title=\"enum gatekit_session::conflicts::Command\">Command</a>",0]]]]);
+    if (window.register_implementors) {
+        window.register_implementors(implementors);
+    } else {
+        window.pending_implementors = implementors;
+    }
+})()
+//{"start":59,"fragment_lengths":[641,503,186]}

@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="GateKit for Baldur’s Gate 3"><title>gatekit_guides::gatekit - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module gatekit</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module gatekit</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#gatekit-for-baldurs-gate-3" title="GateKit for Baldur’s Gate 3">GateKit for Baldur’s Gate 3</a><ul><li><a href="#whats-new-in-010-alpha3" title="What’s new in 0.1.0-alpha.3">What’s new in 0.1.0-alpha.3</a></li><li><a href="#getting-started" title="Getting started">Getting started</a></li><li><a href="#game-and-profiles" title="Game and profiles">Game and profiles</a></li><li><a href="#projects" title="Projects">Projects</a></li><li><a href="#launch-capture-and-automation" title="Launch, capture and automation">Launch, capture and automation</a></li><li><a href="#disk-usage-and-updates" title="Disk usage and updates">Disk usage and updates</a></li><li><a href="#local-documentation" title="Local documentation">Local documentation</a></li><li><a href="#research-and-rust-api" title="Research and Rust API">Research and Rust API</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>gatekit</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="gatekit-for-baldurs-gate-3"><a class="doc-anchor" href="#gatekit-for-baldurs-gate-3">§</a>GateKit for Baldur’s Gate 3</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>GateKit is a modding ecosystem for players, mod authors and game researchers.
+Run isolated profiles, build native and WebAssembly mods in Rust, and inspect
+the running game from one Windows installation.</p>
+<p><strong>Windows x64 · <a href="../files/sdk/rust/reference.rs">Reference Steam build</a> · DX11 and Vulkan</strong></p>
+<p><a href="https://bg3gk.github.io/">Website</a> · <a href="https://bg3gk.github.io/docs/">Documentation</a> · <a href="../inapi/index.html">Try InAPI in a running game</a> · <a href="../scripts/index.html">Build Manager and the SDK</a> · <a href="../architecture/index.html">Architecture</a> · <a href="#local-documentation">Local documentation</a> · <a href="../../../../LICENSE">MIT license</a></p>
+<p>Start with Manager. It includes the desktop app, command line, runtime
+and optional network service. Players do not need the SDK or Tools.
+For development use the matching SDK.</p>
+<h3 id="whats-new-in-010-alpha3"><a class="doc-anchor" href="#whats-new-in-010-alpha3">§</a>What’s new in 0.1.0-alpha.3</h3>
+<p>Use <a href="../inapi/index.html">InAPI</a> to inspect the character you control, subscribe
+to changes and check the effect of an action. In offline tests with one
+local player on Vulkan and DX11, the <a href="../world/index.html#runtime-status-example">Runtime Status example</a>
+received Story events when a temporary status was applied and removed.
+Separate reads confirmed that Intelligence rose from 8 to 10 and returned
+to 8. Other builds, mod combinations and multiplayer sessions remain
+untested for this example.</p>
+<p><strong>Back up before upgrading.</strong> Draft APIs and formats are incompatible
+with earlier alphas. Rebuild native and Wasm mods with the matching SDK.
+Keep the previous installation and back up the complete profile while
+the game is closed. Test this build in a separate folder with a new
+profile and copies of your saves.</p>
+<h3 id="getting-started"><a class="doc-anchor" href="#getting-started">§</a>Getting started</h3>
+<ol>
+<li>Extract the entire Manager ZIP to a writable local NTFS folder, inside or outside the game installation.</li>
+<li>Open <strong>GateKit Manager</strong> and check the detected game using the gear button.</li>
+<li>Select <strong>New profile</strong>. Vanilla omits Host. Import a copy of a save if needed.</li>
+<li>Choose DX11 or Vulkan in <strong>Settings</strong>. Press <strong>Play</strong> and complete setup in a visible window. The game can stay open after Manager closes.</li>
+</ol>
+<ul>
+<li><a href="../packages/index.html#one-queue-per-profile">Shared mod order</a>, <a href="../packages/index.html#ordinary-bg3-mods">BG3 mods</a> and <a href="../packages/index.html#gatekit-packages">GateKit packages</a></li>
+<li><a href="../i18n/index.html">Translation catalogs, overrides and BG3 export</a></li>
+<li><a href="../packages/index.html#saves-and-campaigns">Saves and campaigns</a></li>
+<li><a href="../desktop/index.html">Manager appearance, shortcuts and portable settings</a></li>
+<li><a href="../scripts/index.html">Developer tools and release builds</a>, <a href="../sdk/index.html">SDK</a> and <a href="../packages/index.html#mod-projects">projects</a></li>
+<li><a href="../developer/index.html#inapi-catalog">InAPI catalog and live help</a></li>
+</ul>
+<h4 id="install-a-mod"><a class="doc-anchor" href="#install-a-mod">§</a>Install a mod</h4>
+<p>Use <strong>Mods → Install</strong> in the profile. A managed GKM stays in the profile’s private BG3 Mods folder. You can also copy a GKM there while the profile is stopped. Manager selects new archives automatically, checks dependencies and remembers explicit disablement by package ID. Ordinary PAK imports start disabled. Keep only one active provider of each module.</p>
+<h3 id="game-and-profiles"><a class="doc-anchor" href="#game-and-profiles">§</a>Game and profiles</h3>
+<p>Manager searches Steam and GOG. Select the folder containing <code>bin</code> and <code>Data</code> to override detection. Run <code>gatekit game info</code> to check the current files and see whether isolated launch, Host and project deployment are available. A package with explicit build requirements needs a verified match.</p>
+<p><strong>An unverified build may crash.</strong> Use a disposable Vanilla profile without valuable saves. If the BG3 executables or SDL differ, Manager can attempt an isolated menu launch with the media adapter and the intro enabled. See <a href="../player/index.html#other-builds">other builds</a> for limits.</p>
+<p>Run <code>gatekit.exe</code> from the extracted folder or use its full path. After <a href="#projects">developer setup</a>, open a new terminal to use the short name from any directory.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit game set &#39;D:\Games\Baldurs Gate 3&#39;
+gatekit game info --json
+gatekit profile create equipment
+gatekit profile create &#39;E:\Profiles\compatibility&#39;
+gatekit profile list
+gatekit status -p &#39;E:\Profiles\compatibility&#39;</code></pre></div>
+<p>Use a name, permanent profile ID or absolute local path. A new folder requires an existing parent. Attach an existing Manager profile with <code>gatekit profile attach PATH</code>. Resolve duplicate names by ID or path.</p>
+<ul>
+<li>After an update in the same folder, stop the profile and run <code>gatekit profile refresh equipment</code>.</li>
+<li>If you <a href="../player/index.html#after-moving-bg3">moved BG3</a>, stop the profile and choose <strong>Change game folder</strong> or run <code>gatekit profile relink equipment --game 'E:\Games\Baldurs Gate 3'</code>. Repeat for each affected profile. <code>gatekit game set</code> changes the default for new profiles.</li>
+<li>Manager follows Windows or your app language selection. Check the game’s language with <code>gatekit profile language equipment</code>. After first launch, close BG3 and append a language code to change it. Install the required language archives first.</li>
+<li>Import settings and saves without replacing different files. Use the BG3 data folder for DATA_DIR and a slot folder or its LSV for SLOT_PATH.</li>
+</ul>
+<div class="example-wrap"><pre class="language-text"><code>gatekit profile import equipment --settings &quot;DATA_DIR&quot; --save &quot;SLOT_PATH&quot;</code></pre></div><h4 id="storage-and-isolation"><a class="doc-anchor" href="#storage-and-isolation">§</a>Storage and isolation</h4>
+<p><code>GATEKIT_HOME</code> accepts an absolute path for Settings, Profiles, Cache and Temp. Runtime stays beside the executables. The default home is the Manager folder.</p>
+<p>The creation result identifies the profile (<code>root</code>) and private BG3 data (<code>player</code>). Manager, BG3 and profiles can occupy different drives. Each profile has its own home and game view under <code>AC</code>. Only verified archive data is shared. Leave the original PAKs intact.</p>
+<p>Use only trusted mods. Native code can read and change data accessible to its process and can crash the game. Profile isolation does not prevent access to every external file. In particular, the game may have read access to Steam’s local save mirror. See <a href="../player/index.html">recovery and isolation</a>.</p>
+<h4 id="multiplayer"><a class="doc-anchor" href="#multiplayer">§</a>Multiplayer</h4>
+<p>Install the optional GateKit Network Service once from Manager settings
+or the CLI. Declining the Windows administrator prompt leaves offline play
+available. Stop the game before changing a profile. Both modes default to
+off and can be used together. Changes apply on the next launch.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit network-service install
+gatekit -p equipment network lan-on
+gatekit -p equipment network internet-on
+gatekit -p equipment network status
+gatekit -p equipment network internet-off
+gatekit -p equipment network disable</code></pre></div>
+<p>Compare the requested modes with the authorized modes. A new profile
+may need its first launch to prepare both renderer images. If verification
+fails, BG3 starts offline. Check <code>gatekit network-service status</code> and use
+<code>gatekit -p equipment network repair</code> after restoring the service.
+Internet grants outbound access to BG3 and its loaded mods. Lobby access,
+invitations and joining a campaign also depend on the game and store.</p>
+<p>LAN is off by default. Enabling it grants the game and its loaded mods
+private network access. GateKit allows inbound UDP from the local subnet
+on private networks for the two BG3 executables in this profile only.
+Keep both PCs on a trusted private network. Enable LAN in the host’s BG3
+session settings and join from the Multiplayer LAN tab. For direct IPv4
+connections BG3 defaults to UDP 23253. GateKit prefers this port when
+available. Start the host first if several profiles share the machine.
+Windows policy and other firewall rules can still prevent connections.
+Windows restricts loopback between isolated profiles on one PC.</p>
+<p>Before removing the shared service, disable networking in every profile
+and check other Manager installations on this PC. Explicit maintenance
+with <code>gatekit network-service repair</code> or <code>gatekit network-service remove</code>
+requires administrator approval. Removing Manager files leaves the
+service installed.</p>
+<h4 id="windows-firewall"><a class="doc-anchor" href="#windows-firewall">§</a>Windows Firewall</h4>
+<p>To explicitly block inbound traffic for both private renderers, install
+the network service, disable LAN and launch the profile once. Remove the
+block before enabling LAN. Manager removes the profile’s rules before a
+move or deletion.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit profile firewall equipment setup
+gatekit profile firewall equipment status
+gatekit profile firewall equipment remove</code></pre></div><h3 id="projects"><a class="doc-anchor" href="#projects">§</a>Projects</h3>
+<p>For development, run <code>gatekit setup</code> to install MSVC, Windows SDK, the bundled Rust version, Cargo and the WebAssembly target through WinGet and rustup, then register this copy. Use <code>gatekit path status</code>, <code>add</code> or <code>remove</code> to manage registration separately. Remove the old entry before moving Manager. <code>gatekit doctor --json</code> reports game and Tools readiness separately from <code>development.native_ready</code> and <code>development.wasm_ready</code>. Playing requires no development tools.</p>
+<p>For a project containing only data, copy the <a href="../native_project/index.html">native example</a> to a new directory. Run <code>gatekit validate gatekit.toml</code> and <code>gatekit package --target both</code>. The standalone PAK and GKM appear in <code>dist</code>. A PAK runs with ordinary BG3 when the content supports it. A GKM can also provide GateKit resources, generators and code. See the <a href="../spell_patch/index.html">field patch</a> for an example.</p>
+<p>In an empty directory use <code>gatekit init</code> for a native Rust mod. In an existing checkout start with <code>gatekit build</code>. Use only trusted projects. Cargo can run build scripts.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit build
+gatekit package
+gatekit validate dist/Author_MyPlugin-1.0.0.gkm
+gatekit run -p Study</code></pre></div>
+<p>For an unpublished build, pass <code>--sdk-archive PATH --sha256 HASH</code> to <code>init</code> using the matching local GateKit-SDK.zip. A project with a release pin can fetch that release through its configured repository. Keep the SDK under <code>.gatekit</code> and move it aside before switching versions. An explicit development junction stays in place.</p>
+<p>The <a href="../sdk/index.html">SDK guide</a> covers project files. For a deployment-only project use <code>gatekit init -p Study</code> and <a href="../packages/index.html#mod-projects">map files</a>. With a build project, run and deploy compile, verify, install and enable the mod in the selected profile. Redeployment requires the same managed version.</p>
+<p>Use <code>gatekit tool tadpole --help</code>, <code>gatekit tool candlekeep --help</code>, <code>gatekit tool dev --help</code> or <code>gatekit tool i18n --help</code> after installing Tools.</p>
+<h3 id="launch-capture-and-automation"><a class="doc-anchor" href="#launch-capture-and-automation">§</a>Launch, capture and automation</h3>
+<p>GateKit searches parent directories for the nearest <code>gatekit.toml</code>. Use <code>-p NAME</code> outside a project. Explicitly choosing a different profile skips the discovered project. To deploy to another profile deliberately, pass both <code>--project PATH</code> and <code>-p NAME</code>.</p>
+<p>Each run creates one session. Defaults are DX11, a visible window, the main menu, sound enabled and a skipped intro. Use launch options to override these settings.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit run --renderer vulkan --hidden --mute --save &quot;SLOT_NAME&quot;
+gatekit run --continue --timeout 240
+gatekit run --level GustavX:Basic_Level_A --gamepad
+gatekit run --menu --visible --intro --sound</code></pre></div>
+<ul>
+<li>Use <code>--hidden</code> with <code>show</code> and <code>hide</code> on your desktop. An <code>--inactive</code> research desktop cannot become interactive.</li>
+<li>Supply the exact slot folder for a direct save. <code>--continue</code> chooses the latest dated save. Use <code>--menu --visible</code> for initial prompts or incompatible saves.</li>
+<li><code>run --json</code> reports the confirmed destination in <code>startup_path</code>, <code>level</code> and <code>save</code>. Inspect <code>intro_skipped</code>, <code>loaded</code> and <code>errors</code>. The default 180-second timeout leaves the game under observation. A dialog may prevent normal shutdown.</li>
+<li>See <a href="../capture_color/index.html">Screenshots, image sequences and GIFs</a> for clip settings and color warnings. Check <code>color.source</code> in the shot result or per-frame manifest. A private desktop can provide only a limited window preview when no renderer surface is available. The observer keeps two previews up to 960 × 540 for incident reports.</li>
+</ul>
+<p>For automation add <code>--json</code> and check the exit code. Runtime errors return 1 and argument errors return 2. Read <code>error</code> for details. For <code>doctor</code> also check <code>ready</code> and <code>missing</code>. A <code>muted</code> value of <code>null</code> means GateKit had not detected an audio session when the game became ready.</p>
+<p>For a capture tied to a specific launch, replace <code>SESSION</code> with the session identifier from <code>status</code>. Read <code>path</code> from the successful shot result. Stop the test session when finished.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit run -p Research --hidden --level GustavX:Basic_Level_A --json
+gatekit status -p Research --json
+gatekit shot -p Research --session SESSION --width 960 --json
+gatekit stop -p Research --json</code></pre></div><h3 id="disk-usage-and-updates"><a class="doc-anchor" href="#disk-usage-and-updates">§</a>Disk usage and updates</h3><div class="example-wrap"><pre class="language-text"><code>gatekit profile usage equipment
+gatekit profile retention equipment --sessions 20 --mib 1024
+gatekit profile clean equipment</code></pre></div>
+<p>At launch and during <code>clean</code>, GateKit removes recognized diagnostics from completed sessions beyond the configured limits. The default keeps up to 20 sessions within 1 GiB. <code>clean NAME --all</code> removes all such diagnostics. Normal shots in <code>Captures</code> count toward this limit. Export important evidence outside the profile with <code>--output</code>. Saves, mods and research data are retained.</p>
+<p>Close running sessions before an update. A local ZIP works offline. For online checks, set the public GitHub repository in App settings or with <code>gatekit settings --repository URL</code>. The manager requires a newer stable SemVer release with a matching ZIP asset and SHA-256. Missing information suppresses the update action. A check never installs a release.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit update --check --json
+gatekit update --from .\GateKit-Manager.zip
+gatekit tools install --from .\GateKit-Tools.zip
+gatekit tools verify --json
+gatekit tools remove --confirm</code></pre></div>
+<p>An update waits for the running manager to close. Check <code>Temp/update-result.json</code> for the replacement result. Modified or unrelated files block replacement. To remove the portable application, preserve your profiles and research data before deleting the extracted files.</p>
+<h3 id="local-documentation"><a class="doc-anchor" href="#local-documentation">§</a>Local documentation</h3>
+<p>From the checkout on Windows, use the pinned Rust toolchain with
+<code>wasm32-unknown-unknown</code>, the MSVC build environment and cached dependencies
+(<code>cargo fetch --locked</code> for a new checkout).</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo run --locked --offline -p gatekit-game --bin gatekit-package -- --docs</code></pre></div>
+<p>Open <code>target/manual/doc/gatekit_guides/index.html</code> (replace <code>target</code> if you
+set <code>CARGO_TARGET_DIR</code>). Use rustdoc to search by guide or API name.
+Search for Wasm methods in the Wasm reference. Use your browser’s Find
+command to search the text of an open guide.</p>
+<h4 id="build-the-website"><a class="doc-anchor" href="#build-the-website">§</a>Build the website</h4>
+<p>With the same prerequisites, choose a new directory under an existing
+parent. This builds the landing page and the full reference together.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo run --locked --offline -p gatekit-game --bin gatekit-package -- --site target/gatekit</code></pre></div>
+<p>Open <code>target/gatekit/index.html</code> or serve <code>target/gatekit</code> as the web root.
+Publish its contents, including <code>.nojekyll</code>, to <code>bg3gk/bg3gk.github.io</code>.
+The landing page lives at <code>/</code> and the reference at <code>/docs/</code>.
+Each subproject owns its own path through GitHub Pages.
+Build the matching GatePatch catalog separately from its <code>site</code> directory
+with <code>cargo run --locked</code>. Deploy its <code>public</code> contents at <code>/gatepatch/</code>.
+Check the guides, both API references and the HDR Support article before
+announcing the release.</p>
+<h3 id="research-and-rust-api"><a class="doc-anchor" href="#research-and-rust-api">§</a>Research and Rust API</h3><div class="example-wrap"><pre class="language-text"><code>gatekit tool tadpole doctor
+gatekit tool tadpole processes
+gatekit tool candlekeep --db .\research.sqlite init</code></pre></div>
+<p>The bundle includes <code>docs/Tadpole.md</code>, <code>docs/Candlekeep.md</code>, <code>api.json</code> and <code>include/tadpole.h</code>. See the source guides for <a href="../tadpole/index.html">Tadpole</a> and <a href="../candlekeep/index.html">Candlekeep</a>.</p>
+<p>Use <a href="../files/crates/manager/src/lib.rs">Manager</a> for the same command dispatcher as Desktop. See <code>execute</code> in the <a href="#local-documentation">local API reference</a> for a checked Rust example. Use <a href="../files/crates/game/src/lib.rs">game</a> for lower-level operations.</p>
+<p>For GateKit development run <code>cargo test --locked --workspace --all-targets -- --test-threads=1</code>. See the <a href="../scripts/index.html">release build instructions</a>.</p>
+</div></details></section></div></main></body></html>

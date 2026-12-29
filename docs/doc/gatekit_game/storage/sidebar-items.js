@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SAVE_WARNING"],"enum":["Scope"],"fn":["inspect","list","read","read_checked","recover"],"mod":["restore"]};

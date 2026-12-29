@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Game UI and input"><title>gatekit_guides::ui - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module ui</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module ui</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#game-ui-and-input" title="Game UI and input">Game UI and input</a><ul><li><a href="#read-noesis-pages" title="Read Noesis pages">Read Noesis pages</a></li><li><a href="#read-a-row-outside-the-viewport" title="Read a row outside the viewport">Read a row outside the viewport</a></li><li><a href="#submit-a-ui-action" title="Submit a UI action">Submit a UI action</a></li><li><a href="#reveal-an-inventory-row" title="Reveal an inventory row">Reveal an inventory row</a></li><li><a href="#move-a-stack-within-the-main-inventory" title="Move a stack within the main inventory">Move a stack within the main inventory</a></li><li><a href="#activate-resume" title="Activate Resume">Activate Resume</a></li><li><a href="#select-a-character-panel-tab" title="Select a Character Panel tab">Select a Character Panel tab</a></li><li><a href="#observe-the-main-menu-and-change-an-editor-option" title="Observe the main menu and change an editor option">Observe the main menu and change an editor option</a></li><li><a href="#read-controls-and-restore-a-gameplay-setting" title="Read controls and restore a Gameplay setting">Read controls and restore a Gameplay setting</a></li><li><a href="#hide-and-restore-the-character-panel-decoration" title="Hide and restore the Character Panel decoration">Hide and restore the Character Panel decoration</a></li><li><a href="#send-a-key-and-verify-the-games-response" title="Send a key and verify the game’s response">Send a key and verify the game’s response</a></li><li><a href="#use-the-virtual-mouse" title="Use the virtual mouse">Use the virtual mouse</a></li><li><a href="#use-a-virtual-controller" title="Use a virtual controller">Use a virtual controller</a></li><li><a href="#watch-inventory-focus-and-capture-a-control-frame" title="Watch inventory focus and capture a control frame">Watch inventory focus and capture a control frame</a></li><li><a href="#watch-two-local-journals-and-change-one-tab" title="Watch two local journals and change one tab">Watch two local journals and change one tab</a></li><li><a href="#add-and-remove-an-item-in-barter" title="Add and remove an item in Barter">Add and remove an item in Barter</a></li><li><a href="#follow-a-dialogue-and-request-one-action" title="Follow a dialogue and request one action">Follow a dialogue and request one action</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>ui</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="game-ui-and-input"><a class="doc-anchor" href="#game-ui-and-input">§</a>Game UI and input</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../sdk/index.html">SDK</a> · <a href="../inapi/index.html#share-ui-observations">Watch limits and recovery</a> · <a href="../world/index.html#use-input-from-wasm-at-startup">Session tasks</a></p>
+<h3 id="read-noesis-pages"><a class="doc-anchor" href="#read-noesis-pages">§</a>Read Noesis pages</h3>
+<p>Use <a href="../files/sdk/rust/inapi/ui.rs">game.ui()</a> to query shared visuals in the main
+menu or in a world on the reference Steam build with one offline local user.
+With the keyboard pause menu open, this native example finds <strong>Resume</strong>
+in one request, even when you do not know the route through its parents.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{Error, UiKey};
+
+<span class="kw">fn </span>resume_key(client: gatekit_sdk::Client) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;UiKey&gt;, Error&gt; {
+    <span class="kw">let </span>matches = client.game().ui().find(<span class="string">"GameMenu"</span>, <span class="string">"ResumeButton"</span>, <span class="string">"button"</span>)<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(matches.unique()<span class="question-mark">?</span>.map(|node| node.key))
+}</code></pre></div>
+<p>Pass exact, case-sensitive page, name and role strings of up to 255 UTF-8
+bytes each without NUL. An empty string skips a filter. Supply at least
+a name or role. Leave the role empty to include unclassified visuals.
+Specify a page to narrow the search.
+The search visits up to 512 visual slots including roots, reaches depth
+64 and returns up to eight matches. Hidden elements participate. <code>unique()</code> returns
+<code>Ambiguous</code> for multiple matches and <code>Capacity</code> for incomplete coverage
+with zero or one match. Only a complete search can confirm absence or a
+unique match. In a Wasm task, use
+<code>game.ui().find("GameMenu", "ResumeButton", "button").await?</code>.</p>
+<p>To explore the tree, set <code>let ui = client.game().ui();</code> in native Rust.
+List roots with <code>ui.surfaces()?</code> and direct children with <code>ui.children(key, 0)?</code>.
+Each listing returns up to 64 nodes. For more children, pass the returned
+<code>next</code> offset with the same parent. An incomplete page without <code>next</code>
+leaves missing nodes unknown. Names and offsets can repeat. Keep the
+entire key for <code>ui.read(key)?</code>. A change in the set of roots invalidates
+all keys. On <code>Stale</code>, discard the key and start again.</p>
+<p>On <code>Busy</code>, collect the native query with the same arguments on a later
+callback. Each package generation has one pending visual query. A
+different query replaces it. Never wait in the callback.</p>
+<p>Compare <code>visibility</code> with <code>visible</code> to account for hidden ancestors.
+For the distinction between a default and a local literal, see
+<a href="#hide-and-restore-the-character-panel-decoration">live Visibility</a>.
+An unknown property yields <code>None</code>. Visibility alone cannot establish
+actual pixels or input authority. A virtualized list can have data
+items with no corresponding visual. In the Console, run
+<code>inapi.ui.surfaces</code> and open <code>inapi.help ["ui.children"]</code> to walk the
+tree interactively. In a running world, use
+<code>game.ui().surfaces().await?</code> from a Wasm task.</p>
+<h3 id="read-a-row-outside-the-viewport"><a class="doc-anchor" href="#read-a-row-outside-the-viewport">§</a>Read a row outside the viewport</h3>
+<p>Given the current list owner’s <code>UiKey</code>, pass a zero-based model offset to
+<code>ui.items(owner, 0, offset)</code>. Use the returned collection generation with
+the same owner for subsequent pages. From a native callback, read one row
+again with <code>client.game().ui().item(key)?</code> using the exact <code>UiItemKey</code> from
+<code>batch.items</code>.</p>
+<p>For Wasm, run the task from <code>inapi.help ["ui.item"]</code>. Each query returns
+an independent observation. A single page covers up to 32 model rows.
+Check <code>scope</code> before comparing positions, particularly after filtering.
+Keep the whole row key even when a container is present. It binds the
+model UUID and index to the collection generation and owner. Container
+identity can survive a change of binding. On <code>Stale</code>, discard the key.</p>
+<p>Read <code>visual</code> and <code>viewport</code> together. A <code>Present</code> container may still be
+<code>Outside</code> the scroll viewport, <code>Partial</code> at an edge, or <code>Hidden</code> by its own
+visibility or an ancestor. <code>Inside</code> means its full bounds fit in that
+viewport. Layout cannot establish visible pixels or exclude overlap.
+An unrealized row has <code>Unknown</code> layout, as does a row whose bounds the
+adapter cannot verify.</p>
+<p>Host cross-checks the container generator’s item against the row’s data
+context. It compares arranged sizes in the scroll presenter’s coordinate
+system. This supports translation and positive axis-aligned scaling.
+Unverified geometry, including rotation, yields <code>Unknown</code>.</p>
+<p>The <a href="../files/sdk/rust/inapi/ui/items.rs">SDK row types</a> cover inventory stacks.
+Other schemas need a verified mapping from the collection to row
+identities, fields and bound visuals. Text and child order are insufficient.
+Scrolling also requires evidence of how the list reveals a model object
+and how its viewport clips the container.
+For console queries, see “Read a virtualized list” in <code>docs/INTERACTION.md</code>
+in the optional Tools distribution.</p>
+<h3 id="submit-a-ui-action"><a class="doc-anchor" href="#submit-a-ui-action">§</a>Submit a UI action</h3>
+<p>For reveal, move, Resume and tab selection, save the exact arguments,
+including the controlled character and a fresh <code>ui.key()</code> reservation.
+Use a new key only for a new action. After a lost reply, recover a retained
+ticket with the original arguments in the same session and world.</p>
+<p>Use <code>ui.status(ticket)?</code> in a later native callback or
+<code>ui.wait(ticket).await?</code> in a Wasm task. Never block a game thread.</p>
+<div class="table"><table><thead><tr><th><a href="../files/sdk/rust/inapi/activation.rs">Status</a></th><th>What to check</th></tr></thead><tbody>
+<tr><td><code>Queued</code> or <code>Pending</code></td><td>Host accepted the request or dispatched it, respectively. Wait for the outcome.</td></tr>
+<tr><td><code>Confirmed</code></td><td>Check the specific effect described in each example below.</td></tr>
+<tr><td><code>Rejected</code></td><td>The request failed before dispatch.</td></tr>
+<tr><td><code>Cancelled</code></td><td>Check <code>dispatched</code> after <code>ui.cancel(ticket)</code>. Cancellation withdraws queued work or ends a wait. A dispatched action can still finish.</td></tr>
+<tr><td><code>UnknownCompletion</code></td><td>Never repeat an uncertain action. An unresolved submission blocks further activation until positive evidence arrives or the world ends.</td></tr>
+</tbody></table>
+</div><h3 id="reveal-an-inventory-row"><a class="doc-anchor" href="#reveal-an-inventory-row">§</a>Reveal an inventory row</h3>
+<p>Open the controlled character’s keyboard Character Panel. Use a ListBox
+bound to that character’s inventory slots or a view of them. Its row
+containers must share a visible ScrollContentPresenter. Host checks the
+current player, panel stack, focus and binding again in the UI phase.
+Close any modal window and leave the search field before requesting a scroll.
+Call <code>ui.reveal(row, actor, key)?</code> with the full <code>UiItemKey</code> from <code>ui.items</code>,
+<code>*game.party().controlled()?</code> and the <a href="#submit-a-ui-action">reservation</a>.
+For a Wasm task see <code>inapi.help ["ui.reveal"]</code>.</p>
+<p><code>Confirmed</code> requires the bound container to fit entirely inside the
+list viewport. Check <code>dispatched</code>.
+An already visible row can confirm with zero submissions. A fresh
+<code>ui.item(row)</code> observation can report a different layout after further
+scrolling. A change of filter, binding or owner can invalidate the key.</p>
+<h3 id="move-a-stack-within-the-main-inventory"><a class="doc-anchor" href="#move-a-stack-within-the-main-inventory">§</a>Move a stack within the main inventory</h3>
+<p>Open the controlled character’s Inventory tab in the keyboard Character
+Panel. Use the main inventory’s <code>Source</code> or an unfiltered <code>View</code> that
+contains every source row. The view can have its own ordering.
+Finish any drag, close blocking windows and leave text fields.
+Read <a href="#read-a-row-outside-the-viewport">the list</a>
+and choose one row by UUID. A row can have index 4 and occupy slot 7.
+Use its <code>slot</code> and full <code>count</code> independently of the visual container ID.
+Both slots must be in <code>0..=16</code>. An unknown slot or an incomplete page
+cannot establish vacancy. The action excludes splitting, merging,
+swapping, trading, hotbar changes and transfers between inventories.</p>
+<p>Save the selected row, destination, <code>*game.party().controlled()?</code> and
+<code>game.ui().key()?</code> before calling this native function. In this example
+the caller has checked that slot 16 is empty.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{
+    ACTIVATION_CONFIRMED, ActivationKey, ActivationStatus, ActivationTicket,
+    Controlled, Error, UiItem,
+};
+
+<span class="kw">fn </span>move_to_16(
+    client: gatekit_sdk::Client,
+    row: UiItem,
+    actor: Controlled,
+    key: ActivationKey,
+) -&gt; <span class="prelude-ty">Result</span>&lt;ActivationTicket, Error&gt; {
+    <span class="kw">let </span>from = row.slot.ok_or(Error::Unavailable)<span class="question-mark">?</span>;
+    client.game().ui().move_item(row.key, from, <span class="number">16</span>, row.count, actor, key)
+}
+
+<span class="kw">fn </span>check_move(
+    client: gatekit_sdk::Client,
+    ticket: ActivationTicket,
+) -&gt; <span class="prelude-ty">Result</span>&lt;ActivationStatus, Error&gt; {
+    <span class="kw">let </span>status = client.game().ui().status(ticket)<span class="question-mark">?</span>;
+    <span class="kw">if </span>status.state == ACTIVATION_CONFIRMED &amp;&amp; status.dispatched == <span class="number">1 </span>{
+        client.log(<span class="string">"Stack moved to slot 16"</span>);
+    }
+    <span class="prelude-val">Ok</span>(status)
+}</code></pre></div>
+<p>Call <code>check_move</code> on a later callback. For the full Wasm task see
+<code>inapi.help ["ui.move_item"]</code>. <code>Confirmed</code> requires the client, server and UI to
+agree on ownership and all item positions, including the vacated source
+and occupied destination. Every count must stay unchanged. Host checks
+the UI count against the <code>Stack</code> component on both the client and server.
+If either component is absent, only a count of one is valid.</p>
+<p>Follow the <a href="#submit-a-ui-action">ticket recovery rules</a> after a lost reply.
+To move back after confirmation, read a fresh list, match the original
+UUID and count in slot 16, check that the old slot is empty and use a
+new row key and reservation.</p>
+<h3 id="activate-resume"><a class="doc-anchor" href="#activate-resume">§</a>Activate Resume</h3>
+<p>Open the stock keyboard pause menu from an unobstructed HUD in an
+offline world with one local player. Run this Console task once.
+It uses the same <a href="../files/sdk/rust/inapi/activation.rs">Fair action</a> as a
+native mod. Run <code>inapi.help ["ui.activate"]</code> for a task that also prints
+the original request and ticket for recovery.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let ui = game.ui();
+let hero = game.party().controlled().await?;
+let rows = ui.find(&quot;GameMenu&quot;, &quot;ResumeButton&quot;, &quot;button&quot;).await?;
+let button = rows.unique()?.ok_or(&quot;Resume unavailable&quot;)?.key;
+let key = ui.key().await?;
+let ticket = ui.activate(button, *hero, key).await?;
+let result = ui.wait(ticket).await?;
+emit(result.state_name());</code></pre></div>
+<p>The visual key identifies one button. Player zero on that key means a
+shared observation. Host checks the local player’s control of the chosen
+character separately. The UI owner rechecks the route, the button,
+its ancestors and any blocking window before using the game’s command.</p>
+<p>For <a href="#submit-a-ui-action">native delivery and recovery</a> use
+<code>ui.activate(button, *hero, key)?</code>. Only <code>Confirmed</code> establishes that the
+menu closed, the HUD returned and the keyboard UI left <code>Paused</code> with
+the same controlled hero. Simulation time is outside this observation.</p>
+<h3 id="select-a-character-panel-tab"><a class="doc-anchor" href="#select-a-character-panel-tab">§</a>Select a Character Panel tab</h3>
+<p>Open the Character Panel on Inventory for your controlled character in
+the keyboard layout. Run this Console task once to select Spellbook.
+Use <code>inapi.help ["ui.tabs"]</code> for a read-only example. A native caller
+uses <code>ui.tabs(panel.key)?</code> and collects a pending read on a later callback.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let ui = game.ui();
+let hero = game.party().controlled().await?;
+let pages = ui.surfaces().await?;
+let panel = pages.named(&quot;CharacterPanel&quot;)?.ok_or(&quot;Panel closed&quot;)?;
+let tabs = ui.tabs(panel.key).await?;
+if !tabs.complete { return Err(&quot;Incomplete tab list&quot;.into()); }
+let row = tabs.nodes.iter().find(|row| row.tab.as_ref().is_some_and(|tab| {
+    tab.actor == hero.uuid &amp;&amp; tab.command == &quot;ToggleSpells&quot; &amp;&amp; tab.available &amp;&amp; !tab.selected
+})).ok_or(&quot;Spellbook unavailable&quot;)?;
+let key = ui.key().await?;
+emit(format!(&quot;{:?} {:?} {key:?}&quot;, row.key, *hero));
+let ticket = ui.activate(row.key, *hero, key).await?;
+emit(format!(&quot;{ticket:?}&quot;));
+let result = ui.wait(ticket).await?;
+emit(result.state_name());</code></pre></div>
+<p>The query reads four realized controls, including hidden ones. A missing
+required binding returns <code>Unavailable</code>. Inventory (<code>ToggleInventory</code>),
+Spellbook (<code>ToggleSpells</code>) and Alchemy (<code>ToggleAlchemy</code>) support selection.
+Illithid Powers (<code>ToggleIllithid</code>) is observation-only with <code>available</code>
+set to false. The command describes the option. Use the key returned by
+<code>ui.tabs</code> for selection. A visual search alone cannot establish the binding.
+After <code>ui.tabs</code> binds a row, a search can return the same key while that
+visual and its binding remain current.
+Compare <code>selected</code> with <code>content_visible</code> for the panel character.
+<code>Confirmed</code> requires both on the same panel for the same controlled hero.
+A fresh request for the active tab returns <code>Invalid</code>. Use
+<a href="#submit-a-ui-action">ticket recovery</a> for the original request.</p>
+<h3 id="observe-the-main-menu-and-change-an-editor-option"><a class="doc-anchor" href="#observe-the-main-menu-and-change-an-editor-option">§</a>Observe the main menu and change an editor option</h3>
+<p>Use the <a href="../files/sdk/rust/inapi/creation.rs">native creation API</a> with one offline
+player and the keyboard UI. No controlled hero is required. Subscribe
+with <code>game.creation().watch()?</code> and follow the
+<a href="../inapi/index.html#share-ui-observations">page reader rules</a>.
+<code>game.creation().read()</code> checks the current page independently.</p>
+<p>Check <code>page</code> and <code>group</code> separately from <code>modal</code>. A blocking window can
+appear over the same controls. The shared main menu can report player
+zero. Copy the editor’s player and revision from the latest observation
+delivered to your package. A player number alone cannot identify a page.</p>
+<p>The <a href="../files/sdk/examples/character-creation/lib.rs">Character Creation example</a> starts a worker on
+<code>READY</code>. In Edit Appearance, click the right identity arrow and then the left
+arrow. The worker compares both delivered states with separate reads and
+repeats the same pair once. A hidden identity control offers no commands.</p>
+<p>In character creation, select only a command listed in <code>available</code>.
+For example, pass <code>NextIdentity</code> to the <a href="../files/sdk/rust/inapi/creation.rs">selection example</a>
+when offered. Check <code>status(ticket)</code> on a later callback. <code>Dispatched</code>
+means the command ran. Compare the model value in <code>selected</code> and the
+localized label in <code>displayed</code> with their previous values. Use the new
+revision for <code>PrevIdentity</code> when available and verify both original
+values return. Never repeat a command after an unknown outcome.
+This API does not start a new game or finish character creation.</p>
+<h3 id="read-controls-and-restore-a-gameplay-setting"><a class="doc-anchor" href="#read-controls-and-restore-a-gameplay-setting">§</a>Read controls and restore a Gameplay setting</h3>
+<p>The <a href="../files/sdk/examples/controls/lib.rs">Controls example</a> uses native Rust on the reference
+Steam build with one offline player, a loaded world and the keyboard layout.
+Start with a cleric on the Nautiloid, outside dialogue, with Jump in the
+first common action slot. In Tools send
+<code>{"op":"call","name":"run","args":["gatekit/controls"]}</code>, then
+<a href="../world/index.html#run-a-native-example-by-selector">run each step by selector</a>.</p>
+<ol>
+<li>Show the unfiltered hotbar. Run step 1, hover Jump and run step 1
+again. <code>game.ui().slot(page.key, 0, 0)</code> resolves the selected character,
+bar type and zero-based position. Compare the prototype with the text
+copied from the slot’s own open tooltip. A missing tooltip is normal.
+This query neither shows a popup nor activates the action.</li>
+<li>Open inventory. Run step 2 with an empty filter, type <code>field52</code>, then
+run it again and clear the filter. The example finds the filter container
+and walks its realized children. Exact <code>read</code> distinguishes <code>Some("")</code>
+from <code>Some("field52")</code>. The placeholder is separate. Unsupported controls
+have no field value. TextBox input is limited to 255 UTF-8 bytes.</li>
+<li>Open <strong>Options → Gameplay</strong> and scroll <strong>Follow Flying Creatures</strong>
+fully into view. Run step 3. After the initial observation, toggle it
+once, wait for confirmation in the plugin log and toggle it back.
+Leave the page open without further input. The example repeats the
+round trip through the bound control and releases the subscription.</li>
+</ol>
+<p><code>watch_check</code> delivers an initial observation and changes sampled by Host.
+Changes between samples may merge. The control’s <code>checked</code> can change
+before the setting’s <code>value</code>. Wait for both on the same revision, then
+verify with a separate <code>check</code>. A clipped control may be readable with
+<code>available == false</code>. Submit only the latest delivered observation. A
+dispatch receipt alone leaves the effect uncertain. If interrupted, inspect
+the option and restore its original value before leaving the page.</p>
+<p>Only option 55 supports this toggle. These operations do not edit XAML,
+set arbitrary live properties, type into fields or generate virtual input.
+The watch, toggle and hotbar sample require a native client.</p>
+<h3 id="hide-and-restore-the-character-panel-decoration"><a class="doc-anchor" href="#hide-and-restore-the-character-panel-decoration">§</a>Hide and restore the Character Panel decoration</h3>
+<p>The <a href="../files/sdk/examples/visibility/lib.rs">Visibility example</a> edits the live
+<code>HeaderDecor</code> image under <code>HeaderContents</code>. Use a native client on the reference
+Steam build, Vulkan or DX11, in a loaded world with one offline keyboard
+player. Open the controlled character’s panel and keep the same tab and
+character until restoration. The sheet’s bound <code>CharacterSheetPage</code> is
+read-only. Other elements and properties are unsupported.</p>
+<p>In Tools send <code>{"op":"call","name":"run","args":["gatekit/visibility"]}</code>.
+<a href="../world/index.html#run-a-native-example-by-selector">Run each selector</a> in order,
+waiting for success in the plugin log.</p>
+<ol>
+<li>Inspect the decoration above the panel. Run <strong>N = 2</strong>. The example
+follows unique visual children to the image, compares an initial Watch
+observation with a separate read, then requests <code>Some(UiVisibility::Hidden)</code>.
+Verify that the decoration disappears while the layout stays in place.</li>
+<li>Run <strong>N = 3</strong>. Check that the decoration returns. The example verifies
+the restored values and stops the watch.</li>
+<li>Close and reopen the panel. Run <strong>N = 4</strong>. The example checks that the
+old key and edit are stale and reads the new image by its own key.</li>
+</ol>
+<p>To see an independent change, start a separate trial with <strong>N = 1</strong>
+on the original package. Use a second native package with its own ID running
+the same example. On the first observer’s prompts, run <strong>N = 5</strong> (hide)
+and <strong>N = 6</strong> (restore) on the second package. These steps use direct
+reads. The first package receives both changes through its watch and
+checks that the original revision is stale even after the value returns.
+Run <strong>N = 7</strong> separately to inspect the read-only sheet.</p>
+<p>The <a href="../files/sdk/rust/inapi/property.rs">native property API</a> follows each live
+<code>UiKey</code> independently. <code>watch_property(key)</code> queues the initial state and
+changes on the UI thread. Changes between samples can merge.
+See <a href="../inapi/index.html#share-ui-observations">UI watch limits</a>. Drain with
+<code>next_property(watch)</code> and compare the key, revision and values with
+<code>property(key)</code>. On <code>Busy</code>, collect on a later callback. On a gap
+(<code>Changed</code>), call <code>stop_property(watch)</code> and establish a fresh baseline.</p>
+<p><code>effective</code> is the resolved Visibility of this element alone. On an
+editable row, <code>local</code> distinguishes a literal from an absent override.
+Save the original row. Pass the latest delivered row to
+<code>edit_property(row, value)</code>. An unchanged local value returns <code>Invalid</code>.
+Check <code>property_status(ticket)</code> for dispatch, then verify the new state
+and the screen. To restore, call <code>edit_property(applied, original.local)</code>.
+Passing <code>None</code> clears an override. Replacing it with an explicit
+<code>Some(UiVisibility::Visible)</code> would mask the default. Stopping the watch
+does not undo an edit. On a conflict or uncertain outcome, inspect the
+page again and never retry against another writer’s revision or a new key.</p>
+<h3 id="send-a-key-and-verify-the-games-response"><a class="doc-anchor" href="#send-a-key-and-verify-the-games-response">§</a>Send a key and verify the game’s response</h3>
+<p>Build <a href="../files/sdk/examples/item-labels/lib.rs">Item Labels</a> with
+<code>gatekit --project sdk/examples/item-labels/gatekit.toml package</code>.
+Install the GKM in a modded profile. Use the reference Steam build offline with
+one keyboard player, Left Alt bound to Show World Tooltips and loose
+items near the character. Load a save, leave dialogue and keep the HUD
+open. In the package log look for the same WorldTooltips page with
+NameTxt absent, visible and absent again, followed by <strong>Item Labels Ok(())</strong>.
+The native package runs once without developer mode. A different binding
+or a scene without labels can prevent verification.</p>
+<p>Call <code>client.game().input()</code> after READY. Subscribe with <code>watch</code>, read
+<code>next</code> and check <code>keyboard()</code> independently before submitting. Busy on a
+read means to collect it later. Check the current recipient with
+<code>state.recipient()?</code>. Use <code>state.surface_name()?</code> to identify the active
+widget, including a <code>KeyboardPage::Widget</code> such as GameOptions. Before
+world entry the shared keyboard has local player zero. In a world the
+widget must belong to the controlled local player. Gameplay denotes
+the ordinary keyboard HUD. An active modal can have its own recipient.
+A nonzero <code>state.focus</code> identifies a focused visual within that widget.
+Discard earlier observations after a focus, page, device or world change.
+Competing widgets, a closing page or uncertain focus can block delivery.
+The Manager menu milestone includes the splash screen. Check the
+actual UI and current bindings before choosing a key.</p>
+<p>To <a href="../inapi/index.html#check-the-input-recipient">check the recipient from Tools</a>,
+close Console first. It can block the game keyboard. In Console try
+<code>inapi.help ["input.keyboard"]</code>. In a <a href="../inapi/index.html#observe-a-key-in-a-rust-task">Rust task</a>
+use <code>game.input().keyboard().await?</code>. Installed Wasm tasks use the same methods.</p>
+<p>Use <code>input.tap(state, Key::Space)</code> for one press and release or
+<code>input.hold(state, Key::LeftAlt)</code> for a sustained press. Keep the returned
+ticket. Use <code>Key::from_position</code> with a supported USB keyboard usage
+or use named positions. For Left Shift plus Space, use
+<code>input.shifted(state, Key::Space, false)</code> after checking the binding.
+For multiple modifiers, call
+<code>input.chord(state, &amp;[Key::LeftCtrl, Key::RightShift], Key::Right, false)</code>.
+Distinct modifiers go down in list order, followed by the main key.
+Release runs in reverse order. Set the last argument to true to hold
+the entire chord. An unmapped position or a standard clipboard shortcut
+can be rejected before the first press. For a hold, check
+<code>input.status(ticket)</code> for Held, then
+<code>input.cancel(ticket)</code> and check for Released. Cancellation before
+dispatch rejects a pending press. An abandoned hold expires after 30
+seconds. Delivery alone cannot establish a gameplay effect. Never
+repeat an uncertain action. Use <code>input.stop(watch)</code> when finished.
+Renew the watch <a href="../inapi/index.html#share-ui-observations">after a gap</a> or on
+world entry. Each package can cancel only its own input.</p>
+<p>For a focused world text box, such as the inventory search field, pass
+the latest <code>UiFocus</code> from the same visual to
+<code>input.text(focus, "Яркая звезда над крепостью")</code>. Follow the ticket with
+<code>ui.input_status</code>, then read the exact element’s <code>field</code>. The limit is
+128 UTF-8 bytes. A change of recipient during a partial write can leave
+a prefix in the field. Use a fresh focus observation to send Escape.</p>
+<h3 id="use-the-virtual-mouse"><a class="doc-anchor" href="#use-the-virtual-mouse">§</a>Use the virtual mouse</h3>
+<p>Use the shared menu or one offline keyboard player on the reference
+Steam build. Keep the window visible or launch with
+<code>gatekit run -p PROFILE --hidden --keyboard</code>. For a separate test desktop
+use <code>--inactive</code>. Keep background windows unminimized and
+<a href="../inapi/index.html#check-the-input-recipient">recheck the recipient and size</a>
+after switching visibility. Native and <a href="../world/index.html#use-input-from-wasm-at-startup">Wasm</a>
+packages can run without developer mode.</p>
+<p>After READY, take <code>input = client.game().input()</code>, call
+<code>input.watch_mouse()</code> and keep the returned watch. Collect a baseline
+with <code>input.next_mouse(watch)</code> and compare it with <code>input.mouse()</code>.
+On Busy during a read, yield and collect later. Check the recipient with
+<code>state.surface_name()?</code> and verify the target in the live UI. A mod can
+change the layout without changing the widget name.</p>
+<p><code>state.x</code> and <code>state.y</code> describe a virtual pointer in logical window
+units. The top left is (0, 0) and the bottom right is
+(<code>state.width - 1</code>, <code>state.height - 1</code>). X increases rightward and Y
+downward. For a point in an image of the entire client area, multiply
+each coordinate by the corresponding window dimension and divide by
+the image dimension, rounding down. Use wide arithmetic. Render scale
+and UI scaling can change the relation to a control. Read a fresh state
+and recompute targets after any resize. The virtual position starts at
+(0, 0) and resets on window replacement, resize or physical takeover.</p>
+<p>For example, with a 1920×1080 window and a verified draggable control at
+(400, 300), move it 60 units right and 20 up in one submission.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{MouseAction::<span class="kw-2">*</span>, MouseButton::Left};
+<span class="kw">let </span>ticket = input.send_mouse(state, <span class="kw-2">&amp;</span>[
+    Move(<span class="number">400</span>, <span class="number">300</span>), Down(Left), Relative(<span class="number">60</span>, -<span class="number">20</span>), Up(Left),
+])<span class="question-mark">?</span>;</code></pre></div>
+<p>Send 1 to 16 actions. Every intermediate point must fit inside the
+observed window. Use <code>Move</code> alone for hover, <code>Down(Left), Up(Left)</code> for a
+click or <code>DoubleClick(Left)</code> for two clicks. <code>Wheel(x, y)</code> uses signed
+steps from −120 to 120 per axis. Positive X scrolls right and positive
+Y scrolls up. Check the current bindings and the target’s scroll offset.
+For example, a horizontal list that handles the game’s scroll actions
+can respond to X when the active bindings map <code>mouse:wheel_xpos</code> to
+<code>UIScrollDown</code> and <code>mouse:wheel_xneg</code> to <code>UIScrollUp</code>. A horizontal
+scroll bar alone does not establish that mapping.</p>
+<p>Start with <code>state.buttons == 0</code>. A Down without a matching Up keeps
+that button held. Check <code>input.mouse_status(ticket)</code> for Held and call
+<code>input.cancel_mouse(ticket)</code> to release your buttons. Context loss,
+retirement and the 30 second limit also end holds. Only the submitting
+package can cancel its ticket. Check for Released, collect changes from
+<code>next_mouse</code> and read the game effect separately. Delivery alone cannot
+confirm a drop, click or scroll. Never repeat an uncertain request.</p>
+<p>UI sampling can merge intermediate steps. Use <code>input.stop_mouse(watch)</code>
+when finished. Renew the watch and its baseline on <code>Changed</code> or world
+entry. Discard stale observations after changes to the recipient, focus,
+player or device.</p>
+<h3 id="use-a-virtual-controller"><a class="doc-anchor" href="#use-a-virtual-controller">§</a>Use a virtual controller</h3>
+<p>Use <code>client.game().input()</code>
+in a native package or <code>game.input()</code> in a <a href="../world/index.html#use-input-from-wasm-at-startup">Wasm task</a>.
+Both work without developer mode. The two virtual slots belong to this
+game process. Each connection has one owner. A hidden game can still
+switch to the controller layout. Disconnecting the last controller can
+open a game prompt. If the keyboard recipient is ambiguous, show the
+game for the player to respond.</p>
+<ol>
+<li>Call <code>input.watch_pad(0)</code> for the first slot or <code>input.watch_pad(1)</code>
+for the second. Keep each watch separate. Compare the initial
+<code>input.next_pad(watch)</code> with <code>input.pad(watch.slot)</code>. Yield on Busy.</li>
+<li>For an empty slot (<code>device == 0</code>), submit <code>input.send_pad(state, PadAction::Connect)</code> once. Observe a fresh device identity and
+<code>opened == 1</code> before sending controls. Check the current layout
+(1 keyboard, 2 controller, 0 unknown) and bindings separately.</li>
+<li>A slot, a connection and a local player are different identities.
+An open device alone cannot establish that a second player has joined.
+Treat <code>local == 0</code> as unassigned or unknown. Verify player-specific
+effects against the intended recipient, for example with the
+<a href="#watch-two-local-journals-and-change-one-tab">two local journals</a>.
+Match the desired journal’s local ID with <code>state.local</code> before
+submitting. The Host checks the full observation again at dispatch.
+An input layout change can temporarily make the recipient unavailable.</li>
+</ol>
+<p>To press and release the right shoulder button once, start with a neutral
+controller you own. Pass the latest matched observation as <code>state</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{PadAction, PadButton};
+<span class="kw">let </span>ticket = input.send_pad(state, PadAction::Tap(PadButton::RightShoulder))<span class="question-mark">?</span>;</code></pre></div>
+<p>For holds, use <code>PadAction::Set(sample)</code> with a complete <code>PadSample</code>.
+Combine button masks with <code>|</code>, including the directional pad. Stick axes
+run from −32767 to 32767, positive right and down. Triggers run from 0
+to 32767. Return to neutral with <code>PadAction::Set(PadSample::default())</code>
+against a fresh state or cancel the active ticket with
+<code>input.cancel_pad(ticket)</code>. Replacing the sample supersedes the earlier
+ticket. Holds expire after 30 seconds and release on a change of recipient,
+layout, window or root UI collection. An action can open a new page and
+release its own hold. Inspect the ticket before requesting cancellation.</p>
+<p>Check <code>input.pad_status(ticket)</code> for delivery. A watch may merge short
+transitions. Observe the actual game effect separately and read it back
+before proceeding. Never repeat an action with an unknown outcome.
+On Changed renew the watch. Across world changes discard tickets and
+holds and obtain a new baseline, even when the connection persists.
+Send <code>PadAction::Disconnect</code>, confirm <code>device == 0</code>, then call
+<code>input.stop_pad(watch)</code>. A retired package generation loses its devices.
+Other packages can observe a virtual slot but cannot take over a live
+connection. A request for a previous device returns Stale after replacement.</p>
+<h3 id="watch-inventory-focus-and-capture-a-control-frame"><a class="doc-anchor" href="#watch-inventory-focus-and-capture-a-control-frame">§</a>Watch inventory focus and capture a control frame</h3>
+<p>Build <a href="../files/sdk/examples/focus-frame/lib.rs">Focus Frame</a> from the SDK root with
+<code>gatekit --project sdk/examples/focus-frame/gatekit.toml package</code>.
+Install and enable the GKM in a modded profile. Launch the reference Steam build
+with one offline keyboard player and the stock Character Panel.
+The example uses a 1920×1080 SDR game surface and the default layout.
+It starts on world entry without a developer session.</p>
+<ol>
+<li>Open the controlled character’s inventory with an empty search field.
+Keep the panel open and wait for <strong>Ready for focus</strong> in the package log.</li>
+<li>Click the search field once and leave the keyboard idle. The example
+observes the click, captures the highlighted border, then sends one
+virtual Escape press to BG3. The search field should lose focus while
+the inventory stays open. The list of suggested filters can remain
+visible after focus clears. Click outside the list to dismiss it.</li>
+<li>Check for <strong>Focus Frame result Ok(())</strong>. Compare the watch and direct
+read on each transition. The log records the source frames, timing,
+RGB samples and changed pixel counts for the border and an adjacent
+strip. The example also checks cancellation and stale requests.
+If dispatch wins a cancellation race, it follows the original ticket.</li>
+</ol>
+<p>The <a href="../files/sdk/rust/inapi/input.rs">native API</a> observes <code>PART_FilterSearchBox</code>.
+Find <code>FilteringContainerHolder</code> on <code>CharacterPanel</code> and follow its visible
+children to the text box. Call <code>ui.watch_focus(key)</code> once.
+<code>ui.next_focus(watch)</code> returns the initial observation and changes
+sampled on the UI thread. Changes between samples may merge.
+Follow the <a href="../inapi/index.html#share-ui-observations">reader limits and recovery rules</a>.
+Use <code>ui.focus(key)</code> for a separate read. The shared key has player zero.
+The focus row identifies the local user, controlled character, world,
+input session, device and revision. A different recipient or lost
+context cannot authorize the next press.</p>
+<p>Submit <code>ui.input(row, UiInput::Escape)</code> against the exact focused row.
+Use <code>ui.cancel_input(ticket)</code> to withdraw pending work. Check
+<code>ui.input_status(ticket)</code> for dispatch and verify the new focus separately.
+<code>Dispatched</code> means the same SDL window received both key events at the
+poll boundary. Loss of that window after key-down leaves the outcome
+unknown. The press never changes the system keyboard state.
+Never repeat a submission with an unknown outcome. This keyboard action
+stays inside the game instance. Use semantic actions for gameplay.
+Split-screen testing needs independently verified player and device
+routing. This adapter supports one local user only.</p>
+<p>Keep the watch active and call <code>ui.frame(row, region)</code> with the last
+delivered observation. Specify top-left coordinates and dimensions in
+swapchain pixels. One capture can be outstanding per session. Collect
+with <code>ui.read_frame(ticket)</code> within 1700 ms of submission, or release
+with <code>ui.cancel_frame(ticket)</code>. A successful read consumes the ticket.
+Capture needs a matching renderer publisher and a stable focus revision
+and surface generation. The source is SDR Vulkan format 44 or DXGI
+format 24. Each result contains up to 32 KiB of packed top-down RGB8
+in sRGB, including UI. Check the renderer session, generation, frame,
+dimensions, format and rectangle. The displayed pixels can lag the UI
+observation. Recheck focus before requesting another frame and confirm
+the visible change against the control. Release the watch with
+<code>ui.stop_focus(watch)</code> when finished.</p>
+<h3 id="watch-two-local-journals-and-change-one-tab"><a class="doc-anchor" href="#watch-two-local-journals-and-change-one-tab">§</a>Watch two local journals and change one tab</h3>
+<p>Build <a href="../files/sdk/examples/split-journal/lib.rs">Split Journal</a> from the workspace root with
+<code>gatekit --project sdk/examples/split-journal/gatekit.toml package</code>.
+Install and enable the GKM in a modded profile. Use the reference Steam build,
+the stock controller UI and two controllers in an offline campaign.
+The example starts on world entry without a developer connection.</p>
+<ol>
+<li>Join locally with the second controller. Accept the invitation and
+finish character creation if prompted. Each player must control a
+different character. Open <strong>Quests</strong> in both journals.</li>
+<li>Wait for <strong>Open Inspiration for one player</strong> in the package log.
+On either controller open <strong>Inspiration</strong>. When the log asks that
+player to return, go back to <strong>Quests</strong> on the same controller.
+Leave both journals open and both controllers idle.</li>
+<li>Check for <code>journal no player Err(Ambiguous)</code>. The example checks that
+both journals are unchanged, then selects Inspiration and restores
+Quests for the player identified in step 2. Compare the two
+<code>journal confirmed</code> entries with the preceding watch and read pairs.
+The example also checks the shared page list. It leaves the confirmed
+change visible for two seconds and reads both journals again before
+restoring. The other player’s character and tab must stay unchanged throughout.</li>
+<li>After <strong>Journals restored</strong>, close one journal or disconnect a player.
+Check for <code>journal expired selection Err(Stale)</code> and
+<code>Split Journal result Ok(())</code> after the watch is released.</li>
+</ol>
+<p>Use <code>game.split_screen().watch()</code> and <code>next(watch)</code> to receive the initial
+pair and changes. Compare each delivery with a separate <code>read()</code>.
+A page transition can temporarily make the pair <code>Unavailable</code>. Wait for
+the next observation before using a new revision. Match rows by <code>player</code>
+and recheck <code>local</code> and <code>actor</code>. Neither the controller index nor the
+position on screen identifies a command recipient.</p>
+<p>Pass the observed revision, the nonzero player ID and the desired
+<code>JournalTab</code> to <code>select(SplitAction { revision, player, tab })</code>.
+Check <code>status(ticket)</code> for dispatch and verify the actual change on
+both rows. Never repeat a command after an unknown outcome. Release
+the reader with <code>stop(watch)</code>. The example covers Quests and Inspiration
+in local split screen only. It cannot establish network ownership or
+the state of a closed journal.</p>
+<h3 id="add-and-remove-an-item-in-barter"><a class="doc-anchor" href="#add-and-remove-an-item-in-barter">§</a>Add and remove an item in Barter</h3>
+<p>Use the <a href="../files/sdk/rust/inapi/trade.rs">native trade API</a> in a running offline
+world with one local player and the keyboard UI. Open <strong>Barter</strong> with
+a merchant. Direct Trade is observation only. The API cannot accept a deal.</p>
+<p>Subscribe with <code>game.trade().watch()?</code> and follow the
+<a href="../inapi/index.html#share-ui-observations">page reader rules</a>. Check stock separately
+with <code>game.trade().read()</code> before acting. It can change while both offers
+are empty. Pages exceeding 512 rows return <code>Capacity</code>.</p>
+<p>Control the bargaining character. Other party inventories can appear alongside theirs.
+Compare <code>character</code> and <code>trader</code> with the owner on each row. The inventory
+slot is independent of the displayed order. The row’s <code>price</code> is a quote.
+Read <code>character_total</code> and <code>trader_total</code> to check the actual offers.</p>
+<p>From the latest observation delivered to your package, copy the revision,
+player and a movable row’s item UUID, instance and location into a
+<code>TradeAction</code>. Call <code>submit(action)</code> once. A source of <code>Trader</code> adds
+the item to the trader’s offer. Check <code>status(ticket)</code> separately.
+<code>Dispatched</code> records the command call. Verify the move with the watch
+and a separate read. Use a fresh revision with source <code>TraderOffer</code> to
+return the same item. A stale revision cannot authorize another move.
+Never repeat a request after an unknown outcome.</p>
+<p>The <a href="../files/sdk/examples/trade/lib.rs">Trade example</a> starts with both offers empty.
+Double-click a single item of positive value in the trader’s inventory.
+Choose an item without its own inventory. Wait for the example to report
+the change, then double-click the same item in the trader’s offer. Let it
+repeat the round trip and compare both offers, inventories and gold balances.
+Leave the trade open throughout.</p>
+<h3 id="follow-a-dialogue-and-request-one-action"><a class="doc-anchor" href="#follow-a-dialogue-and-request-one-action">§</a>Follow a dialogue and request one action</h3>
+<p>Use the <a href="../files/sdk/rust/inapi/dialogue.rs">native dialogue API</a> after world entry
+with one offline player and the keyboard UI. Subscribe with
+<code>game.dialogue().watch()?</code> and follow the
+<a href="../inapi/index.html#share-ui-observations">page reader rules</a>. Use
+<code>game.dialogue().read()</code> for a separate observation. Page replacement
+can produce <code>Unavailable</code>. Keep the subscription and wait for a verified
+update before acting.</p>
+<p>Keep the displayed revision with the player’s choice. For example,
+pass <code>DialogueCommand::Skip</code> to skip one line, <code>DialogueCommand::Answer(row.node)</code>
+for a displayed answer or <code>DialogueCommand::Roll(RollAction::Start)</code> to roll.
+Call this function once per explicit request.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{
+    Dialogue, DialogueAction, DialogueCommand, DialogueTicket, Error, Game, RollAction,
+};
+
+<span class="kw">fn </span>request(game: Game, line: <span class="kw-2">&amp;</span>Dialogue, command: DialogueCommand)
+    -&gt; <span class="prelude-ty">Result</span>&lt;DialogueTicket, Error&gt;
+{
+    <span class="kw">let </span>hero = game.party().controlled()<span class="question-mark">?</span>;
+    <span class="kw">if </span>line.actor != hero.target() || line.player != hero.player {
+        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::NotControlled);
+    }
+    <span class="kw">match </span>command {
+        DialogueCommand::Roll(action) <span class="kw">if </span>line.roll
+            &amp;&amp; line.modal == (action == RollAction::Tutorial)
+            &amp;&amp; line.check.as_ref().and_then(|c| c.action) == <span class="prelude-val">Some</span>(action) =&gt; {}
+        <span class="kw">_ if </span>line.modal || line.roll =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Unavailable),
+        DialogueCommand::Skip <span class="kw">if </span>line.can_skip =&gt; {}
+        DialogueCommand::Answer(node) <span class="kw">if </span>line.show_answers
+            &amp;&amp; line.answers.iter().any(|a| a.enabled &amp;&amp; a.node == node) =&gt; {}
+        <span class="kw">_ </span>=&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Unavailable),
+    }
+    game.dialogue().submit(DialogueAction { revision: line.revision, command })
+}</code></pre></div>
+<p>Check <code>game.dialogue().status(ticket)?</code>. <code>Pending</code> means queued or in flight.
+<code>Rejected(error)</code> identifies a refusal. On <code>Unknown</code> or a lost reply,
+do not resubmit. <code>Dispatched</code> records the command call. Before answering
+after a skip, require a new revision for the same actor, player and
+dialogue instance with <code>show_answers</code> and an enabled row. Hidden rows,
+matching text and a reused index cannot authorize selection. For a check,
+compare the subsequent roll’s participant, instance and node with the
+choice. Release the subscription with <code>game.dialogue().stop(watch)?</code> when done.</p>
+<h4 id="follow-a-skill-check"><a class="doc-anchor" href="#follow-a-skill-check">§</a>Follow a skill check</h4>
+<p>Keep the answer’s actor, player, dialogue instance and answer node.
+Pass each delivered observation to this function before presenting the
+current check to the player. <code>roll</code> alone only establishes page presence.
+The localized skill and ability labels are for display.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{ActiveRoll, Dialogue, Error};
+
+<span class="kw">fn </span>check&lt;<span class="lifetime">'a</span>&gt;(choice: <span class="kw-2">&amp;</span>Dialogue, answer: [u8; <span class="number">16</span>], update: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Dialogue)
+    -&gt; <span class="prelude-ty">Result</span>&lt;<span class="kw-2">&amp;</span><span class="lifetime">'a </span>ActiveRoll, Error&gt;
+{
+    <span class="kw">if </span>update.actor != choice.actor || update.player != choice.player
+        || update.instance != choice.instance || update.node != answer
+    {
+        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Stale);
+    }
+    update.check.as_ref().ok_or(Error::Unavailable)
+}</code></pre></div>
+<p>Use <code>check.action</code> to present the available command. With <code>None</code>, keep
+observing. A tutorial can appear <strong>after</strong> the first roll observation.
+When following a first-time check with a tutorial, observe the modal and
+its dismissal before requesting Start. Phase numbers alone grant no action.</p>
+<div class="table"><table><thead><tr><th>Requested <code>RollAction</code></th><th>Required observation</th><th>What to look for on the watch</th></tr></thead><tbody>
+<tr><td><code>Tutorial</code></td><td>Phase 1 with the blocking tutorial</td><td>A later revision with <code>modal == false</code> and <code>Some(RollAction::Start)</code></td></tr>
+<tr><td><code>Start</code></td><td>Phase 1 with Start available</td><td>The game leaves the start phase</td></tr>
+<tr><td><code>Accelerate</code></td><td>Phase 3 with acceleration available</td><td><code>skipped</code> and a result for this same check</td></tr>
+<tr><td><code>Continue</code></td><td>Phase 5 with a result and Continue available</td><td>The next dialogue node for the observed outcome</td></tr>
+</tbody></table>
+</div>
+<p>For an ordinary roll, omit Accelerate. At the beginning of phase 3
+the game can briefly offer Accelerate before disabling the binding.
+For a first-time check watched from the start, wait for the transition
+from no action in phase 3 to Accelerate. If that transition is missed,
+let the roll finish. A stale request must never advance the next phase.</p>
+<p>Read <code>check.result</code> from the watch. Show the game’s <code>total</code> and <code>success</code>
+alongside <code>check.difficulty</code>. A separate <code>read()</code> can confirm the state.
+The keyboard adapter leaves the check unavailable if the result byte
+has its high bit set. Its signed interpretation remains unverified.
+Keep the result on screen until the player chooses Continue. No command
+here requests a reroll or spends Inspiration. On lost confirmation,
+recheck the state without repeating a request or choosing a later action.</p>
+</div></details></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["begin","from_capture","refine","results"],"struct":["Scan","Segment"]};

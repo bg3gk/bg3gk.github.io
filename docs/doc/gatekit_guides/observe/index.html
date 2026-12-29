@@ -1,0 +1,408 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Console queries and world actions"><title>gatekit_guides::observe - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module observe</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module observe</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#console-queries-and-world-actions" title="Console queries and world actions">Console queries and world actions</a><ul><li><a href="#start-with-a-summary" title="Start with a summary">Start with a summary</a></li><li><a href="#inspect-the-controlled-character" title="Inspect the controlled character">Inspect the controlled character</a></li><li><a href="#discover-a-package-operation" title="Discover a package operation">Discover a package operation</a></li><li><a href="#follow-a-package-event" title="Follow a package event">Follow a package event</a></li><li><a href="#read-the-same-character-after-switching-control" title="Read the same character after switching control">Read the same character after switching control</a></li><li><a href="#watch-a-character" title="Watch a character">Watch a character</a></li><li><a href="#find-nearby-characters-and-world-containers" title="Find nearby characters and world containers">Find nearby characters and world containers</a></li><li><a href="#match-a-ticket-to-its-receipt" title="Match a ticket to its receipt">Match a ticket to its receipt</a></li><li><a href="#open-a-placed-container" title="Open a placed container">Open a placed container</a></li><li><a href="#check-which-reaction-controls-are-shown" title="Check which reaction controls are shown">Check which reaction controls are shown</a></li><li><a href="#follow-an-opportunity-attack-question" title="Follow an Opportunity Attack question">Follow an Opportunity Attack question</a></li><li><a href="#answer-an-opportunity-attack" title="Answer an Opportunity Attack">Answer an Opportunity Attack</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>observe</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="console-queries-and-world-actions"><a class="doc-anchor" href="#console-queries-and-world-actions">§</a>Console queries and world actions</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../developer/index.html#connect-to-the-game">Connect</a> · <a href="../developer/index.html#query-the-controlled-character">Console and JSON commands</a> · <a href="../developer/index.html#inapi-catalog">Live help</a></p>
+<h3 id="start-with-a-summary"><a class="doc-anchor" href="#start-with-a-summary">§</a>Start with a summary</h3>
+<p>Run <code>inapi.summary</code>. In Console, an ellipsis marks shortened names or
+omitted values in <code>text</code>. Open <strong>Inspect</strong> for the full result.
+<code>gatekit-dev</code> returns both forms. Check <code>hero</code>, <code>health</code>, <code>position</code>
+and <code>nearby</code> independently for <code>error</code>.</p>
+<div class="table"><table><thead><tr><th>Field</th><th>How to use it</th></tr></thead><tbody>
+<tr><td><code>hero</code></td><td>Copy with <strong>Ctrl+C</strong> into the brackets of <code>inapi.character.snapshot []</code>. Keep <code>player</code> for control checks.</td></tr>
+<tr><td><code>nearby</code></td><td><code>total: 0</code> means an empty search. Check <a href="../world/index.html#read-a-game-summary"><code>truncated</code></a> before inferring absence. Use <code>characters</code> for a <a href="#find-nearby-characters-and-world-containers">batch</a> or <code>containers</code> to <a href="#open-a-placed-container">open a container</a>. Reject zero UUIDs and discard rows on world exit.</td></tr>
+<tr><td><code>sections</code></td><td>Check <code>sections_error</code> for incomplete discovery. On <code>Capacity</code>, <a href="#inspect-the-controlled-character">page through all publications</a>. Check each row for <code>error</code> before reading <code>value</code>.</td></tr>
+</tbody></table>
+</div>
+<p>The summary reads up to four <a href="../extensions/index.html#publish-a-summary-section">published sections</a>
+without calling their publishers. Identify a row by <code>owner</code>, <code>operation</code>
+and contract <code>generation</code>. Interpret <code>value</code> with <code>description</code> and <code>fields</code>.
+Compare revisions only within one world and token. Section tokens,
+revisions, publication ages (<code>age_micros</code>) and 64-bit values are decimal
+strings. Look for <code>"section":"inapi.summary"</code> in <code>inapi.help</code> to find
+the schema and source.</p>
+<h3 id="inspect-the-controlled-character"><a class="doc-anchor" href="#inspect-the-controlled-character">§</a>Inspect the controlled character</h3>
+<p>Copy <code>hero</code> from the summary into <code>inapi.inspect []</code>. Replace the sample
+target below with yours. You can also pass just its world, UUID and
+instance. Keep the same target for the entire inspection.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.inspect [{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.inspect&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]}</code></pre></div>
+<p>Use <strong>Inspect</strong> to open <code>components</code>. Each entry names a result field
+and gives its source, description and layout. An error leaves component
+presence unknown. Follow <code>operations[].details</code> to read the conditions
+for a character operation. The list describes type support. It neither
+checks whether you can act now nor performs any action.</p>
+<p>For a complete list of publications, start on the first inspection page
+even if some rows appeared in the summary. Choose <strong>Next</strong> or press
+<strong>Ctrl+J</strong>. In <code>gatekit-dev</code>, pass <code>hero</code> and the returned <code>next</code> object
+as the two arguments of each subsequent call. Stop when <code>next</code> is null.
+Keep all 64-bit integers as decimal strings.</p>
+<p>Each page samples the hero again. Values can change between pages.
+On <code>Changed</code>, discard the list and start again with the original target.
+On <code>Stale</code>, discard the old target and request another summary.</p>
+<h3 id="discover-a-package-operation"><a class="doc-anchor" href="#discover-a-package-operation">§</a>Discover a package operation</h3>
+<p>When <a href="../developer/index.html#inapi-catalog">live help</a> outgrows one Console entry,
+use its index of details commands or pass a package ID to narrow the list.
+If two generations share a name, specify the generation from the index.
+For example, look up the <a href="../reputation/index.html">Reputation operations</a>.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;gatekit/reputation&quot;]
+inapi.help [&quot;gatekit/reputation/read&quot;,1]
+inapi.help [&quot;gatekit/courier/award&quot;,1]</code></pre></div>
+<p>To inspect just the read operation in <code>gatekit-dev</code>, send</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;gatekit/reputation/read&quot;,1]}</code></pre></div>
+<p>Use the returned <code>console_example</code> or send the <code>gatekit_dev</code> object as
+one line. Both invoke the registration named in the first argument with
+its current token, world and a request object. Substitute live values
+where the example illustrates a target. A token expires on removal.
+Rediscover after changing worlds or sessions. Use exact field names and
+array lengths. Write 64-bit integers as canonical decimal strings and
+smaller integers as JSON numbers. In addition to the <a href="../developer/index.html#connect-to-the-game">command limits</a>,
+developer calls reserve up to 2048 bytes for the worst-case encoded
+response inside a receipt. Use the typed SDK for larger records.</p>
+<p>Both Query and Action run on the client event thread. The immediate
+<code>queued</code> reply acknowledges submission. Match <code>details.ticket</code> to the
+<code>extension</code> event in Console or to <code>result.receipt.details.ticket</code> in
+the <code>gatekit-dev</code> action notice. Check for <code>error</code> before reading <code>output</code>.
+If the provider returns its own ticket, use the provider’s result query
+and a fresh read to confirm the effect.</p>
+<p>A lost reply can follow a committed action. Preserve its request key.
+If a Wasm caller reports <code>OutcomeUnknown</code>, read the original provider’s
+receipt by key in the same world and provider generation. Do not repeat
+the action automatically.</p>
+<p>Transform entries document the snapshot and proposal layout. Only the
+provider can open that point during an action. To contribute a proposal,
+<a href="../script/index.html#join-a-transform-from-script">run a rule in Script</a>.</p>
+<h3 id="follow-a-package-event"><a class="doc-anchor" href="#follow-a-package-event">§</a>Follow a package event</h3>
+<p>With the <a href="../reputation/index.html#observe-writes-and-crossings">Reputation example</a>
+installed, enter a world and get the current character’s <code>uuid</code> and
+<code>instance</code> from the <code>read</code> operation above. Discover the event in Console
+with <code>inapi.help ["gatekit/reputation/written"]</code> or send this line to
+gatekit-dev.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;gatekit/reputation/written&quot;]}</code></pre></div>
+<p>Use <code>console_example</code> or <code>gatekit_dev</code> to follow facts. For a linked
+query, use the examples under <code>watch</code> to follow transitions. In both
+commands replace the sample key with the two live fields. Keep the
+event’s token and world. The watch takes a query scalar field and an
+inclusive minimum. Here <code>"value",20</code> means 20 points or more. For
+64-bit fields use a decimal string for the minimum.</p>
+<div class="table"><table><thead><tr><th>Console</th><th>gatekit-dev</th><th>First result</th><th>Later updates</th></tr></thead><tbody>
+<tr><td><code>inapi.event</code></td><td><code>extensionEvent</code></td><td><code>queued</code>, then <code>Ready</code> at the current tail</td><td><code>Fact</code> with <code>fact</code> and <code>call_id</code></td></tr>
+<tr><td><code>inapi.watch</code></td><td><code>extensionWatch</code></td><td><code>queued</code>, then <code>Snapshot</code> with <code>state</code> and <code>matched</code></td><td><code>Entered</code> and <code>Left</code> with the post-write state and <code>call_id</code></td></tr>
+<tr><td><code>inapi.unevent</code></td><td><code>extensionUnevent</code></td><td>Stops facts</td><td></td></tr>
+<tr><td><code>inapi.unwatch</code></td><td><code>extensionUnwatch</code></td><td>Stops transitions</td><td></td></tr>
+</tbody></table>
+</div>
+<p>Wait for <code>Ready</code> or <code>Snapshot</code> before testing a change. An initially true
+predicate sets <code>matched</code> without an entry. Keep stdin open in <code>gatekit-dev</code>.
+Notifications arrive automatically under <code>result.event</code> and <code>result.update</code>.
+Each frontend can follow one event and one watch independently. Stop
+commands take no arguments. Disconnecting <code>gatekit-dev</code> releases its waits.
+Console subscriptions survive hiding the panel. Its bounded transcript
+reports discarded notices when the display falls behind.</p>
+<p>Each update names its registration, world and exact target under
+<code>subscription</code>. Positions may skip unrelated keys and unchanged predicate
+results. Match updates by <code>call_id</code> across streams. A <code>Gap</code> ends a reader
+that fell behind the 64-write history during setup or overflowed its
+queue of 64 matching writes after setup. Open a new watch to
+recover current state. Missing facts and intermediate transitions remain
+unknown. <code>Ended</code> includes the reason. After replacement or world change,
+rediscover the event and its live key before subscribing again.
+The combined subscription metadata and key must fit 1,536 JSON bytes.
+The developer response limit applies separately to each fact or state.</p>
+<h3 id="read-the-same-character-after-switching-control"><a class="doc-anchor" href="#read-the-same-character-after-switching-control">§</a>Read the same character after switching control</h3>
+<p>Before switching, save the <a href="../developer/index.html#query-the-controlled-character">controlled character</a>
+from Console or the <code>result</code> object in <code>gatekit-dev</code>.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;,&quot;revision&quot;:4,&quot;age_micros&quot;:4453}</code></pre></div>
+<p>Replace the object inside each array below with your saved object or just
+its <code>world</code>, <code>uuid</code> and <code>instance</code> fields. Keep <code>instance</code> as a decimal
+string without a sign or leading zeros. Converting it to a floating-point
+number can change the target. Use the lowercase UUID exactly as returned.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.character.health [{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]
+inapi.character.position [{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]
+inapi.character.snapshot [{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.health&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.position&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.snapshot&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]}</code></pre></div>
+<p>Read <code>current</code> and <code>maximum</code> HP (integers excluding temporary HP),
+position (<code>x</code>, <code>y</code>, <code>z</code> in metres, Y vertical) or both with <code>snapshot</code>.
+Each call compares two fresh client samples without retrying. The read
+is non-atomic. The sample sequence <code>revision</code> can advance on every read.</p>
+<div class="table"><table><thead><tr><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Unavailable</code></td><td>Missing data. A returned zero is a measured value.</td></tr>
+<tr><td><code>Changed</code></td><td>Samples disagree for the same target, for example during movement. No values are returned.</td></tr>
+<tr><td><code>Stale</code></td><td>Identity was lost. Select again. Targets belong to one session and expire on world change, even when reloading the same save.</td></tr>
+</tbody></table>
+</div><h3 id="watch-a-character"><a class="doc-anchor" href="#watch-a-character">§</a>Watch a character</h3>
+<p>Use the saved character for either watch. Switching control leaves both
+attached to that instance. Replace sample targets and keys with your
+own. Preserve <code>session</code>, <code>id</code>, <code>position</code> and <code>instance</code> as decimal strings.</p>
+<ul>
+<li><strong>Manual in Console or <code>gatekit-dev</code></strong> — save the initial <code>Snapshot</code>
+with its <code>subscription</code> and <code>cursor</code>. In the same client, pass the latest
+<code>cursor</code> to <code>try_next</code> for one queued update. A null reply means caught
+up. Keep the cursor. Pass <code>subscription</code> to <code>unsubscribe</code> even after a
+terminal update.</li>
+<li><strong>Automatic in <code>gatekit-dev</code></strong> — keep stdin open. Check <code>result.watching</code>
+and save the initial <code>result.update</code>. Match <code>result.event</code> to the watch.
+A terminal <code>result.error</code> identifies the affected <code>result.subscription</code>
+and can accompany a final <code>result.update</code>. Stop each watch with its
+own unwatch command.</li>
+</ul>
+<p>One automatic health watch and one automatic spatial watch can run
+alongside manual readers and action receipts. Disconnecting releases
+the connection’s readers. Hiding Console keeps its readers.</p>
+<h4 id="watch-ordinary-hit-points"><a class="doc-anchor" href="#watch-ordinary-hit-points">§</a>Watch ordinary hit points</h4>
+<p>Use the <a href="#watch-a-character">saved character and reader keys</a>. Start with
+<code>health.current</code> and <code>health.maximum</code> from the snapshot.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;character.watch_health&quot;]
+inapi.character.watch_health [{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]
+inapi.health.try_next [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;,&quot;position&quot;:&quot;0&quot;}]
+inapi.health.unsubscribe [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.watch_health&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.health.try_next&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;,&quot;position&quot;:&quot;0&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.health.unsubscribe&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div>
+<p>For automatic delivery in <code>gatekit-dev</code>, follow <code>health</code> events.
+Use the second line only to stop.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;healthWatch&quot;,&quot;target&quot;:{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}}
+{&quot;op&quot;:&quot;healthUnwatch&quot;}</code></pre></div>
+<p><code>Changed</code> supplies the new pair. Temporary HP are excluded. Several writes
+may merge before publication. An HP difference alone cannot identify a
+cause. On <code>Gap</code>, replace the previous baseline with the returned health.
+An error inside the update means HP are unknown until recovery. <code>Ended</code>
+or a gap with both health and error null ends observation of this target.
+After a world change, select again and start a new reader. An unverified
+source returns <code>Unavailable</code>.</p>
+<h4 id="watch-characters-around-a-moving-centre"><a class="doc-anchor" href="#watch-characters-around-a-moving-centre">§</a>Watch characters around a moving centre</h4>
+<p>Pass the <code>inapi.party.controlled</code> result and a radius in metres.
+Start with the <code>members</code> from the snapshot. The sphere follows that
+character. Use the <a href="#watch-a-character">same reader throughout</a>.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;world.watch_characters&quot;]
+inapi.world.watch_characters [{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},15]
+inapi.spatial.try_next [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;,&quot;position&quot;:&quot;0&quot;}]
+inapi.spatial.unsubscribe [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.world.watch_characters&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},15]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.spatial.try_next&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;,&quot;position&quot;:&quot;0&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.spatial.unsubscribe&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div>
+<p>For automatic delivery in <code>gatekit-dev</code>, follow <code>spatial</code> events.
+Use the second line only to stop.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;spatialWatch&quot;,&quot;target&quot;:{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},&quot;radius&quot;:15}
+{&quot;op&quot;:&quot;spatialUnwatch&quot;}</code></pre></div>
+<p>Membership follows the <a href="#find-nearby-characters-and-world-containers">nearby search rules</a>, up to 128
+characters. Apply <code>left</code>, <code>removed</code> and <code>entered</code> in a <code>Changed</code> update
+together. Exit rows contain prior positions. Only <code>removed</code> confirms
+destruction. Motion inside the sphere leaves the set unchanged. A crossing
+and return can merge before publication. On <code>Gap</code>, discard old membership.
+Use the replacement <code>members</code>, or treat the set as unknown when
+<code>update.error</code> is present. <code>CenterLost</code> and <code>WorldEnded</code> are terminal.</p>
+<h3 id="find-nearby-characters-and-world-containers"><a class="doc-anchor" href="#find-nearby-characters-and-world-containers">§</a>Find nearby characters and world containers</h3>
+<p>Paste the result of <code>inapi.character.position</code> in place of the example point.
+The radius is in metres. A point always refers to the current level, even
+when copied from a previous world. The search includes the boundary of a
+3D sphere and can include the character at its centre. It uses published
+client positions and excludes entities with no transform, offstage
+entities and inventory members. Unloaded entities are outside its coverage.
+Distance alone establishes neither visibility, path, permission to interact
+nor party membership.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.world.nearby [{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3},15]
+inapi.character.snapshots [[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.world.nearby&quot;,&quot;args&quot;:[{&quot;x&quot;:1,&quot;y&quot;:2,&quot;z&quot;:3},15]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.snapshots&quot;,&quot;args&quot;:[[{&quot;world&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;}]]}</code></pre></div>
+<p>One search returns <code>characters</code> and <code>containers</code> arrays. Each row includes
+<code>world</code>, <code>uuid</code>, <code>instance</code> and <code>x</code>, <code>y</code>, <code>z</code>. Use a character row directly
+with any single-character query. The all-zero UUID signifies no published
+UUID. Property queries require a UUID. Keep the instance string intact and
+discard all rows on world exit.</p>
+<p>For a batch, replace the <strong>inner array</strong> in the second command with the
+entire nearby result or its <code>characters</code> array. In the panel press Ctrl+I,
+select <code>characters</code>, copy with Ctrl+C and leave the explorer before pasting.
+In Tools use the object under <code>result</code> as the only element of <code>args</code>.
+Only characters are sampled. One fresh Host request returns <code>rows</code> in
+input order. Each has a <code>target</code> and either a <code>snapshot</code> or an <code>error</code>.
+Match the target across searches because traversal order can change.
+An empty array gives an empty batch. A saved search from a previous world
+fails with <code>Stale</code>. An explicit array can include a stale target alongside
+valid ones. Check each row, including for <code>Changed</code>.</p>
+<p>In detailed help, <code>output_fields</code> describes the SDK row for a list operation.
+<code>Capacity</code> means the query exceeds the SDK row limit. For requests or
+replies over the <a href="../developer/index.html#connect-to-the-game">client limits</a>,
+reduce the radius or pass a subset of rows. Each call samples the game anew.</p>
+<h3 id="match-a-ticket-to-its-receipt"><a class="doc-anchor" href="#match-a-ticket-to-its-receipt">§</a>Match a ticket to its receipt</h3>
+<p>In <code>gatekit-dev</code>, keep stdin open and register the <strong>returned ticket</strong>
+once. A connection can wait for one ticket of each kind independently.
+A retained ticket can already be complete when you register.</p>
+<div class="table"><table><thead><tr><th>Command</th><th><code>result.event</code></th><th>Ticket fields</th><th>Stop listening</th></tr></thead><tbody>
+<tr><td><code>openWatch</code></td><td><code>open</code></td><td><code>world</code>, <code>id</code></td><td><code>openUnwatch</code></td></tr>
+<tr><td><code>reactionWatch</code></td><td><code>reaction</code></td><td><code>world</code>, <code>session</code>, <code>id</code></td><td><code>reactionUnwatch</code></td></tr>
+<tr><td><code>activationWatch</code></td><td><code>activation</code></td><td><code>world</code>, <code>session</code>, <code>id</code></td><td><code>activationUnwatch</code></td></tr>
+</tbody></table>
+</div>
+<p>Check <code>result.watching</code> and the echoed <code>result.ticket</code>. On the matching
+event, compare every field of <code>result.receipt.ticket</code> and read
+<code>result.receipt.status</code> or <code>result.receipt.error</code>. Disconnecting drops
+all listeners. A stop command drops only its listener and returns
+<code>watching: false</code>. Neither cancels the action.</p>
+<h3 id="open-a-placed-container"><a class="doc-anchor" href="#open-a-placed-container">§</a>Open a placed container</h3>
+<p>Read <code>kind</code> and <code>summary</code> in <code>inapi.help ["character.open_with"]</code>.
+<strong>Fair</strong> means the character can walk to the container and the usual
+game checks, costs and consequences apply. For a Rust task, see
+<a href="../script/index.html#await-a-container-opening">Await a container opening</a>.</p>
+<p>Use the current <code>inapi.party.controlled</code> result including <code>player</code>. In the
+nearby search match the desired nonzero UUID in <code>containers</code> and proceed
+only if exactly one row matches. Replace the example actor and container
+with those results. Keep <code>instance</code>, <code>session</code> and <code>id</code> as decimal strings.</p>
+<p>For safe delivery, first reserve a key with <code>inapi.open.key</code>. This does
+not issue a game command. Substitute the returned key for the third
+argument below. Save the full argument array <strong>before</strong> sending
+<code>inapi.character.open_with</code>. Use the returned ticket for status.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.open.key []
+inapi.character.open_with [{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;uuid&quot;:&quot;11223344-5566-7788-99aa-bbccddeeff00&quot;,&quot;instance&quot;:&quot;108086395351860761&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]
+inapi.open.status [{&quot;world&quot;:1,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.open.key&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.open_with&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;uuid&quot;:&quot;11223344-5566-7788-99aa-bbccddeeff00&quot;,&quot;instance&quot;:&quot;108086395351860761&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.open.status&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div><h4 id="recover-a-missing-open-ticket"><a class="doc-anchor" href="#recover-a-missing-open-ticket">§</a>Recover a missing Open ticket</h4>
+<p>The panel and external clients share the developer session. Reserve a
+separate key for each intention. Installed packages have their own keys.
+If the connection drops, reconnect to the same Host session and world.
+After a lost reply or a <code>Busy</code> error before receiving a ticket, keep the
+key and resend only the saved <code>open_with</code> request. If Host accepted it,
+the same key and choice return the original ticket even after completion.
+Changing actor, player or container on an accepted key gives <code>Conflict</code>.
+Host keeps up to 128 tickets and 128 unused keys. Evicted keys return
+<code>Stale</code>. Discard keys and tickets when the world changes or Host restarts.
+Neither eviction nor a missing reply proves that the action failed.</p>
+<h4 id="verify-the-opening"><a class="doc-anchor" href="#verify-the-opening">§</a>Verify the opening</h4>
+<p>To receive a <a href="#match-a-ticket-to-its-receipt">terminal receipt</a> in
+<code>gatekit-dev</code>, register the Open ticket. A retired ticket can give
+<code>Stale</code> instead of a status.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;openWatch&quot;,&quot;ticket&quot;:{&quot;world&quot;:1,&quot;id&quot;:&quot;1&quot;}}</code></pre></div>
+<p>To stop listening, send</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;openUnwatch&quot;}</code></pre></div>
+<p>The ticket records acceptance. Use <code>inapi.help ["open.status"]</code> to interpret
+the executor response, observed effects and current state. A status read
+after dispatch and completion requests fresh world and UI samples. Inspect
+both sample times on a later read. After an ordinary close, check that
+both fresh <code>world_now</code> and <code>ui_now</code> are false before deliberately opening
+again. A null sample is unknown. The engine supplies no ticket ID for
+distinguishing another interaction by the same pair.</p>
+<h4 id="reopen-or-cancel"><a class="doc-anchor" href="#reopen-or-cancel">§</a>Reopen or cancel</h4>
+<p>For a <strong>new</strong> attempt reserve a new key or use the shorter command below.
+Every <code>inapi.character.open</code> call requests a new action, even for the same
+pair. Never use it or a fresh key to recover a lost reply or an uncertain
+outcome.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.character.open [{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;uuid&quot;:&quot;11223344-5566-7788-99aa-bbccddeeff00&quot;,&quot;instance&quot;:&quot;108086395351860761&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.character.open&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;uuid&quot;:&quot;11223344-5566-7788-99aa-bbccddeeff00&quot;,&quot;instance&quot;:&quot;108086395351860761&quot;}]}</code></pre></div>
+<p>To cancel, supply the original ticket. A dispatched action can still
+take effect. Later evidence can update <code>Cancelled</code> or <code>UnknownCompletion</code>
+tickets without changing the terminal state.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.open.cancel [{&quot;world&quot;:1,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.open.cancel&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div><h3 id="check-which-reaction-controls-are-shown"><a class="doc-anchor" href="#check-which-reaction-controls-are-shown">§</a>Check which reaction controls are shown</h3>
+<p>For one local player offline, enable <strong>Ask</strong> for an armed Opportunity
+Attack. Copy <code>player</code> from <code>inapi.party.controlled</code> in place of <code>1</code>.
+The two reads below leave the question open.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;view&quot;]
+inapi.view [1]
+inapi.combat.reactions []</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;view&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.view&quot;,&quot;args&quot;:[1]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.reactions&quot;,&quot;args&quot;:[]}</code></pre></div>
+<p><code>inapi.view</code> reads the latest observation of the player’s reaction popup.
+The first request starts observation and can return <code>Unavailable</code> until
+Host has checked both the server and the UI. An unknown player or an
+unverifiable source also gives <code>Unavailable</code>. Only a successful response
+with <code>question: "0"</code> establishes that neither control was shown. In that
+case <code>reactor</code> is null. When only decline is shown, <code>option</code> stays <code>"0"</code>.</p>
+<p>Compare <code>player</code> and <code>reactor</code> with the full offer, then <code>world</code>, <code>session</code>
+and <code>question</code> with its <code>choice</code>. When <code>accept</code> is true, also compare
+<code>option</code>. Keep session, question and option as decimal strings. The reads
+can span an update. Discard mismatched pairs. The two visibility flags
+<code>accept</code> and <code>decline</code> do not establish what reached the screen or which
+answers are allowed. Use the <a href="#answer-an-opportunity-attack">full offer</a>
+for cost and answer eligibility.</p>
+<h3 id="follow-an-opportunity-attack-question"><a class="doc-anchor" href="#follow-an-opportunity-attack-question">§</a>Follow an Opportunity Attack question</h3>
+<p>Enable <strong>Ask</strong> for the single armed main-hand option in a running local
+offline world. The <a href="../script/index.html#await-a-reaction">Rust task</a> starts observation and
+waits for its first snapshot. The direct commands below return immediately.
+If Host is still connecting, <code>inapi.combat.subscribe</code> can return
+<code>Unavailable</code> without creating a reader.</p>
+<p>Subscribe before the question or while it is open. Keep
+the same Console or <code>gatekit-dev</code> connection. For each reader, pass its
+returned <code>cursor</code> to <code>next</code> and its <code>subscription</code> to <code>unsubscribe</code>.
+Replace the sample identities and positions below with the returned
+objects. Keep session, id and position as decimal strings.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.combat.subscribe []
+inapi.combat.next [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;,&quot;position&quot;:&quot;0&quot;}]
+inapi.combat.unsubscribe [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.subscribe&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.next&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;,&quot;position&quot;:&quot;0&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.unsubscribe&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div>
+<p>The initial <code>Snapshot</code> captures state and position together. Its <code>offer</code>
+is null if empty. An unavailable source returns an error. Read one queued
+update at a time and advance only with the returned cursor. A null reply
+means caught up. <code>Appeared</code> supplies the offer and <code>Changed</code> replaces it.
+Both use the same fields as a row of <code>inapi.combat.reactions</code>.
+<code>Ended</code> includes the last offer. Host infers these transitions from its
+observations and leaves the cause unknown.</p>
+<p>On <code>Gap</code>, discard earlier state. Use the supplied snapshot or treat state
+as unknown if <code>error</code> is set. Continue with the new cursor. Disconnect
+or a world change retires the affected readers. Stopping delivery leaves
+other readers and answer tickets intact. Use <code>reactionWatch</code> with an
+answer ticket to <a href="#verify-the-answer">check the outcome</a> separately.</p>
+<h3 id="answer-an-opportunity-attack"><a class="doc-anchor" href="#answer-an-opportunity-attack">§</a>Answer an Opportunity Attack</h3>
+<p>For a single local player offline, equip a melee weapon and enable
+<strong>Ask</strong> for Opportunity Attack. This operation covers a single armed
+main-hand option, <code>Interrupt_AttackOfOpportunity</code>. Host reads the option
+and its definition in the running game. A mod can change the applicable
+action or cost while keeping the same Interrupt identifier.
+When an enemy leaves reach, check the current offer. The Console and
+<code>gatekit-dev</code> share the same Host operations and delivery keys.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;combat.reactions&quot;]
+inapi.combat.reactions []
+inapi.combat.key []</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;combat.reactions&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.reactions&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.key&quot;,&quot;args&quot;:[]}</code></pre></div>
+<p>An empty list means no current manual offer. An automatic or disabled
+reaction does not create a manual choice. <code>Unavailable</code> means Host cannot
+verify the source. <code>Ambiguous</code> means no unique choice. Check the player,
+combat, event, reactor and provoker. The server and UI observations can
+arrive separately. A compound question is unsupported.</p>
+<p>Read <code>definition</code> for the Interrupt identifier and <code>action</code> for the expected
+action, or null if unknown. <code>points</code> is the current balance in Reaction
+Points. With <code>cost_state: "ReactionPoints"</code>, <code>cost</code> is a number, including
+zero for a free option. With <code>Unknown</code> or <code>UnsupportedResource</code>, it is null.
+Host withholds an unadjusted price if the character has a resource block,
+consumption multiplier or reduction prevention boost. This conservative
+check also covers conditional boosts and boosts affecting other resources.
+<code>available</code> reports the game’s availability. Check <code>can_accept</code> and
+<code>can_decline</code> independently. A blocked answer has an <code>accept_reason</code> or
+<code>decline_reason</code>. For example, this partial result still permits decline.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;available&quot;:true,&quot;cost_state&quot;:&quot;Unknown&quot;,&quot;cost&quot;:null,&quot;points&quot;:1,
+ &quot;can_accept&quot;:false,&quot;accept_reason&quot;:&quot;UnknownCost&quot;,
+ &quot;can_decline&quot;:true,&quot;decline_reason&quot;:null}</code></pre></div><h4 id="submit-one-answer"><a class="doc-anchor" href="#submit-one-answer">§</a>Submit one answer</h4>
+<p>Copy the complete <code>choice</code> object from the intended row
+and the key from <code>combat.key</code>. Keep all decimal strings intact. Replace the
+sample values below with those two objects. Save the exact command before
+delivery. <strong>Run one answer only.</strong> Both are <strong>Fair</strong>. Host rechecks the
+original question, option and definition, then invokes the game’s normal response.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.combat.accept [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;question&quot;:&quot;1&quot;,&quot;option&quot;:&quot;2&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]
+inapi.combat.decline [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;question&quot;:&quot;1&quot;,&quot;option&quot;:&quot;2&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.accept&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;question&quot;:&quot;1&quot;,&quot;option&quot;:&quot;2&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.decline&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;question&quot;:&quot;1&quot;,&quot;option&quot;:&quot;2&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div>
+<p>The returned ticket records Host acceptance. On a lost reply, repeat the
+saved command with its original key. While retained, it returns the same
+ticket. Changing the answer or option under that key gives <code>Conflict</code>.
+An old question with a new key gives <code>Stale</code> even with a new offer visible.
+Host retains up to 128 unused keys and 128 tickets. Discard keys and
+tickets when the world or session changes.</p>
+<h4 id="verify-the-answer"><a class="doc-anchor" href="#verify-the-answer">§</a>Verify the answer</h4>
+<p>Inspect the <strong>ticket</strong> returned by the answer command. Keep the reserved
+key for recovery.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;combat.status&quot;]
+inapi.combat.status [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.status&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]}</code></pre></div>
+<p>To receive a <a href="#match-a-ticket-to-its-receipt">terminal receipt</a> in
+<code>gatekit-dev</code>, register the answer ticket.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;reactionWatch&quot;,&quot;ticket&quot;:{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}}</code></pre></div>
+<p><code>Queued</code> awaits dispatch. <code>Pending</code> means sent. <code>dispatched</code> counts engine
+submissions and <code>decision</code> is the requested answer. <code>Rejected</code> is a refusal.
+Never send a new request to recover <code>UnknownCompletion</code>.</p>
+<p><code>Confirmed</code> requires resolution, verified balances and continued combat.
+Unknown evidence is null.</p>
+<ul>
+<li><strong>Accept</strong> — check manual use, <code>actual_action</code>, <code>attack_id</code> and the
+outcome. A miss (<code>hit: false</code>) counts. Compare <code>spent</code>, the observed
+decrease from <code>before</code> to <code>after</code>, with <code>expected_cost</code>.</li>
+<li><strong>Decline</strong> — verify no use, no attack and equal balances.
+<code>expected_cost</code> and <code>actual_action</code> are null on a confirmed decline.</li>
+</ul>
+<p>To drop just the subscription, disconnect or send</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;reactionUnwatch&quot;}</code></pre></div>
+<p>To cancel the wait, use the original ticket. Cancellation does not
+decline the reaction or undo a submitted answer. Check <code>dispatched</code>
+even when the state is <code>Cancelled</code>.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.combat.cancel [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.combat.cancel&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]}</code></pre></div></div></details></section></div></main></body></html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Plug-in contracts"><title>gatekit_guides::plugins - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module plugins</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module plugins</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#plug-in-contracts" title="Plug-in contracts">Plug-in contracts</a><ul><li><a href="#abi-2" title="ABI 2">ABI 2</a></li><li><a href="#typed-services" title="Typed services">Typed services</a></li><li><a href="#rust-guests" title="Rust guests">Rust guests</a></li><li><a href="#engine-providers" title="Engine providers">Engine providers</a></li><li><a href="#observe-a-shared-ui" title="Observe a shared UI">Observe a shared UI</a></li><li><a href="#replacing-rust-guests" title="Replacing Rust guests">Replacing Rust guests</a></li><li><a href="#localization" title="Localization">Localization</a></li><li><a href="#native-capture" title="Native capture">Native capture</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>plugins</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="plug-in-contracts"><a class="doc-anchor" href="#plug-in-contracts">§</a>Plug-in contracts</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../sdk/index.html">SDK</a> · <a href="../projects/index.html">Build a mod</a> · <a href="../extensions/index.html">InAPI extensions</a></p>
+<h3 id="abi-2"><a class="doc-anchor" href="#abi-2">§</a>ABI 2</h3>
+<p>Export an undecorated <code>GateKitPluginInit</code> using the Windows x64 C calling
+convention. Follow <a href="../files/sdk/include/gatekit.h">gatekit.h</a> and the <a href="../files/sdk/rust/lib.rs">Rust SDK</a>.
+Check table size before field access. Reject incompatible major versions.
+Keep exceptions, panics and Rust-owned objects inside your boundary.
+Host cannot recover from a native memory fault.</p>
+<div class="table"><table><thead><tr><th>Lifetime</th><th>Rules</th></tr></thead><tbody>
+<tr><td>Process</td><td>Host owns the immutable API table. Keep the context opaque. Never free Host memory. Stop calling services on initialization failure or completed shutdown.</td></tr>
+<tr><td>Call</td><td>Borrow inputs only until return. Use unterminated UTF-8 text and paths. Log up to 8192 bytes per message. Probe reads with zero capacity, handle <code>SIZE_MAX</code> as unavailable, then read into your buffer and check the length. See the header for storage write results.</td></tr>
+<tr><td>Profile</td><td>Enumerate resources from zero in profile content order. Keep <code>PACKAGE_ROOT</code> read-only. Use <a href="../world/index.html#storage-examples">Storage</a> for personal settings. Never infer the profile from the working directory.</td></tr>
+</tbody></table>
+</div>
+<ol>
+<li><strong>Initialize</strong> on the client event thread in dependency order. Return zero
+to commit. On failure clean up before returning nonzero. Host cancels
+subscriptions and excludes dependents.</li>
+<li><strong>Subscribe</strong> to persistent events including <code>SHUTDOWN</code> in your initializer.
+Registration in a generation-zero event also lasts until replacement,
+cancellation or shutdown. World events and in-world key presses create
+subscriptions that expire on <code>WORLD_LEAVE</code>.</li>
+<li><strong>Handle events</strong> in dependency order. Host releases subscription and
+storage locks before each callback. Borrow events only until return.
+Change subscriptions from your initializer or event-thread callback.
+Each package has one handler per event. Replacement or cancellation
+(null callback) takes effect on the next delivery.</li>
+<li><strong>Check readiness.</strong> Successful activation emits <code>READY</code>. With <code>CAN_INPUT</code>,
+<code>KEY_DOWN</code> excludes repeats and packs the SDL keycode in the low 32 bits
+and modifiers in the high 32. Schedule UI changes on the game UI thread.</li>
+<li><strong>Shut down</strong> in reverse order on normal SDL exit or startup cancellation.
+Registration or startup failure can trigger <code>SHUTDOWN</code> before <code>READY</code>.
+Host defers delivery until binding transitions and cleanup attempts finish.
+Worker completion needs another event-thread entry. Release only unreachable
+resources. A shutdown notification cannot prove binding removal or engine
+completion. Exit can preempt the last callback. Restart to replace a DLL.</li>
+</ol>
+<p>From an x64 MSVC developer prompt run
+<code>cargo test --locked --offline -p gatekit-sdk --test abi -- --include-ignored</code>.
+The <a href="../files/sdk/rust/tests/abi.rs">ABI tests</a> compare constants, fields and callback
+signatures, parse C17 and C++20 syntax and compare MSVC sizes and offsets
+with Rust. The package validator checks the plugin export separately.</p>
+<h3 id="typed-services"><a class="doc-anchor" href="#typed-services">§</a>Typed services</h3>
+<p>Only a native entry can export a provider-initiated batch service. Native
+and Wasm consumers can import it. For caller-initiated reads and changes
+use <a href="../extensions/index.html">InAPI extensions</a>.</p>
+<ol>
+<li>Declare the package-qualified ID, generation, side and Host delivery phase
+once in <a href="../files/sdk/examples/first/lamp.rs">lamp.rs</a>. Change generation for incompatible
+layouts, semantics, units, authority or phase. The provider defines response
+semantics. Compatible releases can keep their generation.</li>
+<li><code>service!</code> creates fixed records and checked little-endian codecs without
+padding for <code>u8</code>, <code>i16</code>, <code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code>, finite <code>f32</code> and fixed
+arrays. Share the declaration. The <a href="../files/sdk/examples/first/build.rs">build script</a>
+writes <code>service.h</code>, <code>service.md</code> and <code>exports.toml</code> under Cargo’s <code>OUT_DIR</code>.
+Use a separate directory per service.</li>
+<li><a href="../files/sdk/examples/first/lib.rs">First Light</a> passes <code>export_service!(lamp)</code> to
+<code>provide</code>. <a href="../files/sdk/examples/second/lib.rs">Observer</a> passes
+<code>import_service!(lamp, "Startup brightness")</code> and <code>handler!</code> to <code>respond</code>.
+These require <code>Exported</code> and <code>Imported</code> respectively. Reserve <code>lamp::SERVICE</code>
+for record generation and queries such as <code>revision</code>. Handle missing
+imports explicitly with <code>import_service!(optional lamp, "Startup brightness")</code>.</li>
+<li><code>submit!</code> copies up to 16 batches per provider per drain in the declared
+phase. Host invokes responders after the callback returns. Failed replies
+contribute no records. Each request or combined response allows 64 KiB.
+Call <code>results!</code> with the ticket in <code>RESOLVED.value</code> before that callback returns.</li>
+</ol>
+<p>Used references embed metadata in the DLL’s read-only <code>.gkops</code> section.
+The package reader merges it with explicit manifest references. Inspect
+dependencies without loading the DLL with
+<code>gatekit -p NAME --json packages operations gatekit/first/lamp.adjust</code>.</p>
+<h3 id="rust-guests"><a class="doc-anchor" href="#rust-guests">§</a>Rust guests</h3>
+<p>Use a <a href="../world/index.html#use-input-from-wasm-at-startup">session task</a> for input
+from startup or a <a href="../world/index.html#run-a-wasm-task-on-world-entry">world task</a>
+for character access. For synchronous batches use a handler.</p>
+<p><a href="../files/sdk/examples/guest/lib.rs">Lamp Guest</a> imports the same declaration as Observer.
+Install <code>wasm32-unknown-unknown</code> for the pinned toolchain. From the
+extracted SDK root run</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo build --manifest-path sdk/examples/guest/Cargo.toml --target wasm32-unknown-unknown --release --locked --offline</code></pre></div>
+<ol>
+<li>Create <code>sdk/examples/guest/package</code>. Copy
+<code>wasm32-unknown-unknown/release/lamp_guest.wasm</code> from the Cargo target
+directory into that folder as <code>GateKit_LampGuest.wasm</code>.</li>
+<li>Run <code>gatekit --project sdk/examples/guest/gatekit.toml package</code> and
+enable the GKM alongside <a href="../projects/index.html#first-build">First Light</a>.</li>
+<li>Look for <code>Suggested brightness 0.25</code> in First Light’s log. If Observer
+is active, First Light also logs its suggestion of 0.75.</li>
+</ol>
+<p>Build a Rust <code>cdylib</code> with <code>wasm_guest!()</code> and a typed handler for each operation. Use <code>wasm_handler!(lamp, dim)</code> for a required operation or <code>wasm_handler!(optional lamp, "Startup brightness", dim)</code> for an optional feature. The validator reads the operation, generation and optional feature directly from the compiled exports. Guests have no WASI or other imports.</p>
+<p>Host gives each batch handler a separate instance with a 64 KiB scratch
+region. Instances divide the module’s 4 MiB linear memory and 4,096 table
+elements equally. Each can have one table. The initial allocation,
+including the Rust stack, must fit its share. Wasmi checks growth and
+allows one million fuel units per invocation.</p>
+<p>A trap or a reply of the wrong size discards the handler’s batch and
+retires that handler for this generation. Other handlers keep their state.
+Native providers can check <code>Client::revision</code> before using cached work.</p>
+<p>For a <code>fit</code> operation, <code>Client::transform</code> decodes one batch per contributor in delivery order. If a correctly sized batch contains an invalid record, the SDK discards that contributor’s entire batch for this call. The handler stays active. An empty reply set yields an empty vector. If every batch fails decoding or the batch boundaries are ambiguous, the call returns <code>None</code>.</p>
+<p>For native <code>fit</code>, register <code>client.respond(service, gatekit_sdk::replaceable_handler!(placement, adjust))</code> during initialization. The macro declares a synchronous, stateless function with the service’s record layout. Host checks that declaration against the registered operation before activation. Return a complete response for every input, including explicit no-change values. A callback error discards that contributor’s whole batch. Keep the function bounded, avoid I/O and never call another transform from it. Native code runs in the game process and has no Wasm execution budget or fault isolation.</p>
+<h3 id="engine-providers"><a class="doc-anchor" href="#engine-providers">§</a>Engine providers</h3>
+<p>Declare <code>engine_provider = true</code>, specific game builds and a native client entry. <a href="../files/sdk/rust/bindings.rs">Binding declarations</a> describe the physical range, representation and lifetime. Use <code>Binding::module</code> with a verified image digest and offset. For a component, use the canonical storage identity, world and instance generation. Advance the generation when storage is reused. Keep game pointers private.</p>
+<p>During initialization call <code>replace_bindings(0, &amp;claims)</code> with all initial claims. Retain the returned revision for the next replacement at a quiescent boundary. Supply the complete next set each time. Identical compatible observations can share one adapter. Exclusive or overlapping incompatible claims fail. Only the selected adapter can call <code>notify</code>. Host delivers the copied identity to observers after the original callback. A retired generation loses queued observations.</p>
+<p>Handle ATTACH, VERIFY, DETACH and VERIFY_GONE. Check ownership even
+during startup rollback. Never overwrite a successor. Report REJECTED
+only for a clean refusal that leaves the previous configuration valid.
+VERIFY_GONE requires verified restoration or confirmed expiry of the
+original instance. Report UNCERTAIN if cleanup cannot be verified.
+UNCERTAIN requires a restart before further changes to the registry.</p>
+<p>Use <a href="../binding_check/index.html">Binding Check</a> with the Host tests for shared observers, conflicting claims and adapter transfer on a synthetic component.</p>
+<h4 id="when-one-request-spans-several-callbacks"><a class="doc-anchor" href="#when-one-request-spans-several-callbacks">§</a>When one request spans several callbacks</h4>
+<p>Suppose a UI adapter accepts request 7, returns and later receives a
+reply. The request is still active between callbacks. If exit starts in
+that gap, refuse request 8 while preserving the reply route and state
+for request 7. A late reply can finish 7 once. Ignore duplicates.
+Never wait on the game, UI or render thread.</p>
+<p>If the adapter cannot finish or confirm cancellation before removal,
+declare every required module entry with <code>Binding::retain_on_exit()</code>.
+This implies exclusive access. Hosts without the option
+reject the declaration. Startup rollback and live removal still use
+DETACH and VERIFY_GONE. Only final shutdown sends CLOSE_ON_EXIT to
+these entries. Close admission across the group on the first call,
+serialized with admission and READY. Check each entry as Host visits it.</p>
+<div class="table"><table><thead><tr><th>CLOSE_ON_EXIT result</th><th>Adapter guarantee</th><th>Host check</th></tr></thead><tbody>
+<tr><td>RETAINED</td><td>Admission is closed. The adapter owns the installed entry and preserves the code, data and resources for accepted work through process exit.</td><td>VERIFY returns OK.</td></tr>
+<tr><td>OK</td><td>The adapter removed its entry. If exit preceded READY, prevent activation and follow this path.</td><td>VERIFY_GONE returns OK.</td></tr>
+<tr><td>Any other response or failed check</td><td>Cleanup is unconfirmed.</td><td>Report failure without retrying removal.</td></tr>
+</tbody></table>
+</div>
+<p>Host cannot inspect private work or guarantee completion before exit.
+Keep late callbacks independent of Host services, other sources being
+removed and resources released by SHUTDOWN. Retention grants no permission
+to unload, replace or register the entry again.</p>
+<p>For a live replacement, recheck the request and generation on a late
+reply. Never pass old work to the replacement or retry an action whose
+outcome is unknown. A mapped DLL alone preserves neither the entry
+route nor the request state. If safe retirement cannot be established,
+stop replacing and restart the game. See <a href="../world/index.html#open-a-world-container">Open a world container</a>
+for the distinction between cancelling a wait and undoing an action.</p>
+<h4 id="writing-dynamic-component-fields"><a class="doc-anchor" href="#writing-dynamic-component-fields">§</a>Writing dynamic component fields</h4>
+<p>Use the <a href="../files/sdk/rust/fields.rs">native fields API</a> for exclusive writes inside a
+managed component callback. Verify the live adapter, then call
+<code>client.enter_binding(key, revision, phase, epoch)</code> and hold the returned
+guard on that thread until the handler returns. A module binding or a
+secondary observer cannot enter this scope. A refused entry must skip
+writes and preserve any outstanding restoration until a valid phase.
+If shutdown interrupts the callback, discard late results. Allow in-flight
+calls to finish and drop existing guards and leases without starting any
+new work. A phase guard always leaves on the entering thread. After
+revocation this only clears local bookkeeping. A late release of a revoked
+lease has no effect on game objects or a subsequent owner’s reservation.</p>
+<p>Submit a <code>FieldSet</code> to <code>client.claim_fields</code>. Agree on the lowercase ASCII
+family name, salted entity ID, subkey and byte offsets with other providers
+of that resource. The family is 1–128 bytes and may also use digits, dots,
+underscores and hyphens. The subkey distinguishes slots within the same
+entity. Use <code>client.field_storage(family, entity, subkey)</code> for the matching
+<code>Binding::component</code> storage ID in this session. Neither package names nor
+local model tokens separate overlapping ranges.</p>
+<p>A set contains 1–8 disjoint ranges and 1–8 allowed key and phase pairs,
+including the current callback. All callbacks must be active in the same
+world. A conflict in any range rejects the complete set. Hold the lease
+through restoration and keep a copy of its token with any queued work.
+Before applying or restoring, verify the engine object, its generation
+and the current value, then check <code>client.fields_current(token, instance)</code>.
+An unchanged address alone cannot establish ownership.</p>
+<p>Replacing any referenced callback invalidates the entire lease. Unrelated
+registration changes preserve it. Dropping the lease releases all ranges
+and invalidates outstanding tokens. Host never writes a saved value back
+on behalf of a provider. Native providers must coordinate updates at a
+quiescent boundary and handle external edits independently.</p>
+<p>For <a href="../files/sdk/rust/equipment.rs">equipment visibility</a>, the provider supplies one observation per slot. A resolution carries a choice and an opaque receipt. Drawn items stay under game control. Report the attempted application and a separate read through <code>gatekit/equipment.receipt</code> for each nonzero receipt. A slot read alone cannot establish what appeared on screen.</p>
+<p>An observation batch may be partial. When a slot disappears or the provider stops observing a view, send <code>Withdrawal::from(&amp;previous)</code> through <code>gatekit/equipment.withdraw</code>. Keep the exact world, subject, item, generation, slot, view and camera until acknowledged. An old withdrawal cannot expire a replacement on the same slot.</p>
+<h3 id="observe-a-shared-ui"><a class="doc-anchor" href="#observe-a-shared-ui">§</a>Observe a shared UI</h3>
+<p>Native engine providers register
+<code>client.provide(gatekit_sdk::export_service!(gatekit_sdk::ui::observe))</code>.</p>
+<ol>
+<li>In an existing safe UI callback, use <a href="../files/sdk/rust/ui.rs">ui::requested</a> with
+the previous request number, initially zero. It checks developer access.
+Without a new request leave the UI untouched.</li>
+<li>Copy up to 256 controls in one traversal. Assign unique nonzero IDs
+within the sample and a parent ID, zero for roots. Preserve IDs for
+matching controls across samples. Names can repeat and indices can
+shift. Assign a new ID when identity is uncertain.</li>
+<li>Use <code>ui::observe::Control::new</code> with a nonempty role (up to 32 UTF-8
+bytes), a key (up to 96 bytes) and independently observed visibility.
+Exclude control characters, game pointers and user-entered text.</li>
+<li>Call <code>ui::publish</code> with the complete batch or one
+<code>ui::observe::Control::missing(sample)</code> when unavailable. Record the
+request number even if queue admission fails.</li>
+</ol>
+<p>Consumers must check the provider, generation and sample. Shared samples
+cannot designate a local player, select an input mode or invoke an action.</p>
+<h3 id="replacing-rust-guests"><a class="doc-anchor" href="#replacing-rust-guests">§</a>Replacing Rust guests</h3>
+<p>Keep the installed package unchanged. In a development session stage a complete package under <code>GateKit/Player/Reload/&lt;publisher&gt;/&lt;package&gt;/</code> in the selected profile. For Lamp Guest use <code>GateKit/Player/Reload/gatekit/lamp-guest/</code>. Keep the identity, entry path, schema, dependencies, operation contracts, static assets and other metadata unchanged. A new version must satisfy all active dependents.</p>
+<p>Host verifies a snapshot of the staged files and prepares fresh instances off the event thread. At publication a busy handler, stale revision or failed preparation leaves the previous set active. A successful batch replaces every selected generation together. Instance globals start fresh. Restarting uses the installed packages again.</p>
+<p>For an InAPI provider keep the complete service schemas unchanged,
+including field names, types, examples and linked queries. An equal byte
+count does not establish compatibility. Stage the rebuilt GKM as the
+only file in the package’s reload directory. If staging a loose package,
+regenerate or omit <code>index.cbor</code> after changing the entry. A stale index
+fails validation before the guest can be prepared.</p>
+<p>For translations, stage a complete copy under <code>GateKit/Player/ReloadCatalog/&lt;publisher&gt;/&lt;package&gt;/</code> and edit only the catalogs. Successful publication triggers <code>CATALOG_CHANGED</code>.</p>
+<h4 id="reload-a-group-of-resource-edits"><a class="doc-anchor" href="#reload-a-group-of-resource-edits">§</a>Reload a group of resource edits</h4>
+<p>In a <code>--develop</code> session, place the rebuilt data-only GKM by itself in
+<code>GateKit/Player/Reload/&lt;publisher&gt;/&lt;package&gt;/</code> inside the selected profile.
+The equivalent complete staging folder with <code>manifest.toml</code> and <code>index.cbor</code>
+also works. Keep the manifest, variant, schemas, requirements and physical
+assets unchanged. Use the developer command <code>reload</code> with a package ID for
+one edit. Omit the ID to publish all staged data and Rust guests together.
+Restart for native resources, changes to Prepare inputs or generator owners.</p>
+<p>Subscribe to <code>RESOURCES_CHANGED</code> during initialization and call
+<code>Client::resolved</code> at <code>READY</code>. During <code>RESOURCE_PREPARE</code>, read the proposed
+records, validate a private candidate and call <code>Client::acknowledge_resources</code>
+before returning. Every changed schema needs a reader. A rejected preparation
+leaves the previous generation active. Discard the candidate on
+<code>RESOURCE_ABORT</code>. Publish the candidate on <code>RESOURCE_COMMIT</code> and acknowledge
+again after the swap. Match both notifications by generation. The
+<a href="../files/sdk/rust/resources.rs">resource client</a> rejects late or duplicate receipts.</p>
+<p>The worker releases staging handles after verification. A successful receipt
+confirms the consumer swap. Existing readers can finish with the old data,
+and engine effects have separate completion signals. If a commit receipt is
+missing, Host reports the published revision and the unconfirmed consumer.
+Reload the same group to request a fresh confirmation. Restarting returns
+to the installed packages.</p>
+<h4 id="replace-a-native-responder"><a class="doc-anchor" href="#replace-a-native-responder">§</a>Replace a native responder</h4>
+<p>In a <code>--develop</code> session, a plugin can replace a stateless handler while keeping its registrations and other handlers active. Declare exactly one replaceable handler in the installed package with <code>replaceable_handler!(lamp, adjust)</code>. Build the candidate as a separate Rust cdylib with <code>native_responder!(lamp, adjust)</code> and the same service declaration. The <a href="../files/sdk/rust/exchange/unit.rs">descriptor</a> includes the operation, generation, phase, ABI and both record layouts.</p>
+<p>Stage the file as <code>GateKit/Player/Reload/&lt;publisher&gt;/&lt;package&gt;/&lt;sha256&gt;.dll</code> in the selected profile. Use the lowercase SHA-256 of the finished DLL. Send <code>reloadResponder</code> through the developer console with the package ID and digest. Check the matching commit receipt and a new response before relying on the edit. Use <code>installed</code> in place of the digest to restore the original handler. Each distinct loaded image stays mapped until process exit.</p>
+<p>Host rejects a swap while the responder is executing. Keep the handler
+synchronous and pure. The installed plugin owns tasks and registrations.
+Each file is limited to 32 MiB. The process can retain up to 32 distinct
+responder images totalling at most 128 MiB by PE image size. A loaded
+image counts even if its entry point is missing.</p>
+<h3 id="localization"><a class="doc-anchor" href="#localization">§</a>Localization</h3>
+<p>Declare <code>locales = "Locales"</code> under <code>[package.resources]</code> as in
+<a href="../files/sdk/examples/resources/gatekit.toml">Arcana</a>. Its <a href="../files/sdk/examples/resources/package/Locales/en.json">English contract</a>
+defines a native handle and a named template. Compare the bundled Russian
+translation with <a href="../files/sdk/examples/overrides/package/Locales/ru.json">another package’s override</a>.
+These catalog examples need no DLL.</p>
+<p>Use <code>mod.title</code> and <code>mod.description</code> for both the package card and the
+in-game UI. Manager follows the application language. The runtime follows
+the game language. Keep translation keys in setting descriptors for group
+titles, choice labels and help text. Resolve them when the UI opens.</p>
+<p>See <code>sdk/Localization.md</code> in the extracted SDK for the translator walkthrough,
+15 game language tags, plural rules, grammatical variants and XML or LOCA
+export. Tools includes <code>gatekit-i18n.exe</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::Client;
+
+<span class="kw">fn </span>labels(client: Client) -&gt; <span class="prelude-ty">Option</span>&lt;(String, String)&gt; {
+    <span class="kw">let </span>title = client.i18n(<span class="string">"mod.title"</span>)<span class="question-mark">?</span>;
+    <span class="kw">let </span>status = client.format(<span class="string">"spells.learned"</span>, <span class="kw-2">&amp;</span>[(<span class="string">"character"</span>, <span class="string">"Tav"</span>.into()), (<span class="string">"spell"</span>, <span class="string">"Fireball"</span>.into())])<span class="question-mark">?</span>;
+    <span class="prelude-val">Some</span>((title, status))
+}</code></pre></div>
+<p>Local keys use dotted paths. Cross-package keys include the owner ID, as in <code>gatekit/arcana/mod.title</code>. To try a <a href="../files/sdk/examples/translation/gatekit.toml">translation-only package</a>, enable it after the <a href="../files/sdk/examples/resources/gatekit.toml">sample spell list</a> and select Russian. Compare <code>mod.title</code> and <code>spells.title</code> with the original catalog. Other keys keep their original definitions.</p>
+<p>To generate Rust accessors with Tools, run <code>gatekit-i18n bindings gatekit/arcana=sdk/examples/resources/package/Locales --output messages.rs</code>. Import <code>messages::Messages</code> and call <code>client.text_spells_learned("Tav", "Fireball")</code>.</p>
+<p>Use <code>client.locale()</code> for the BCP 47 language tag and <code>client.handle(key)</code> for a key declared in the English <code>exports</code> table. <code>client.game_text(handle)</code> returns the available native text with its positional parameters intact. It checks the prepared profile output, including resolved native overrides, then the stock archives. An English-only override leaves an existing stock translation in the active language intact. The first query outside the prepared output indexes the stock archives once per process. Request stock strings during initialization. Late changes made by other runtimes can differ from the prepared result.</p>
+<p>For grammatical variants, pass speaker and listener after the arguments with <code>client.format_variant</code> or after the handle with <code>client.game_variant</code>. Rust uses <code>Gender::Male</code>, <code>Gender::Female</code> and <code>Gender::Neutral</code>. The stock index uses the default form. Explicit variants are available from GateKit catalogs.</p>
+<p>For grammar beyond ICU cardinal rules, declare <code>locale_formatters = "Grammar.wasm"</code> alongside <code>locales</code>. Register each catalog formatter with <code>wasm_formatter!("equipment.summary", summary)</code>. The <a href="../files/sdk/rust/formatter.rs">formatter API</a> accepts only the contributing definition’s named arguments, language and grammatical pair. See <code>Localization.md</code> for a complete callback. Translation packs supply their own private module.</p>
+<p>Use <code>client.handle("gatekit/arcana/spells.learned")</code> when authoring a native reference. A call to <code>game_text</code> with that handle returns the template. BG3’s widget or Stats record must still provide the positional values.</p>
+<h4 id="native-service"><a class="doc-anchor" href="#native-service">§</a>Native service</h4>
+<p>Check <code>GK_CAN_LOCALIZE</code> and the size of <code>GateKitApi</code> before calling <code>localize</code>. The catalog is ready during initialization. Subscribe there to <code>GK_CATALOG_CHANGED</code> to observe the committed initial snapshot before READY and subsequent successful replacements. Event value is the increasing catalog revision. Query again inside the callback and update mounted controls on the UI thread. The game language stays fixed during the process.</p>
+<div class="table"><table><thead><tr><th>Operation</th><th>Key</th><th>Parameters</th></tr></thead><tbody>
+<tr><td>GK_LOCALE</td><td>Empty</td><td>None</td></tr>
+<tr><td>GK_MESSAGE</td><td>Local or qualified key</td><td>Up to 64 distinct names</td></tr>
+<tr><td>GK_HANDLE</td><td>Exported key</td><td>None</td></tr>
+<tr><td>GK_GAME_TEXT</td><td>Native handle</td><td>None</td></tr>
+</tbody></table>
+</div>
+<p>Combine GK_MESSAGE or GK_GAME_TEXT with a speaker flag and a listener flag using bitwise OR. Each omitted flag defaults to male. Set every <code>GateKitParameter.size</code> to the exact structure size. Supply a nonempty UTF-8 name. GK_TEXT uses the text pointer and length. GK_INTEGER uses signed 64-bit two’s complement in <code>bits</code>, GK_NUMBER uses finite IEEE 754 binary64 bits and GK_BOOLEAN uses 0 or 1. Clear unused fields. Keys, names and individual text arguments accept up to 8192 bytes each.</p>
+<p>The caller owns the result buffer. The return value is the required UTF-8 length in bytes with no terminator. An undersized buffer stays untouched. Retry with the required capacity and check the new length. SIZE_MAX means invalid input or unavailable data. A missing message returns the path after exhausting fallback languages and emits a bounded diagnostic.</p>
+<h3 id="native-capture"><a class="doc-anchor" href="#native-capture">§</a>Native capture</h3>
+<p>The optional <a href="../files/sdk/capture/lib.rs">gatekit-capture</a> Rust crate links into the
+consumer. It adds no Host imports. Use <code>surface::Format</code> for the declared
+format and color space of a single presentation surface. Use <code>convert</code> only
+for a private copy of red-first HDR10 pixels. It preserves alpha and row
+padding. Linear window captures use <code>encode_linear</code> after white normalization.</p>
+<p>The Windows x64 <code>scene</code> feature checks the active scene and compositor
+for a temporary BG3 capture on the reference Steam build. Call it only inside
+the verified renderer command after matching the executable digest. The
+caller owns device, resource, generation, request and destination checks.
+An absent signal leaves the transfer unknown. Never apply this scene check
+to the full window. The <code>fixtures</code> feature is for tests only.</p>
+</div></details></section></div></main></body></html>

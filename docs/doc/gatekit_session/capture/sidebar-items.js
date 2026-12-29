@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DEFAULT_DURATION","MAX_SAMPLES","PREVIEW_PERIOD","WINDOW_LIMIT"],"enum":["Request"],"fn":["counter_stamp","counter_time","gif_interval","now_ms","planned_samples"],"mod":["transport"],"struct":["Schedule","Selection","Size","Ticket"]};

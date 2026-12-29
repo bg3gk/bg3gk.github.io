@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Physical formats"><title>gatekit_guides::physical_formats - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module physical_formats</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module physical_<wbr>formats</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#physical-formats" title="Physical formats">Physical formats</a><ul><li><a href="#packages" title="Packages">Packages</a></li><li><a href="#storage" title="Storage">Storage</a></li><li><a href="#resources-and-prepare" title="Resources and Prepare">Resources and Prepare</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>physical_<wbr>formats</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="physical-formats"><a class="doc-anchor" href="#physical-formats">§</a>Physical formats</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>The <a href="../architecture/index.html">architecture</a> defines identity, order, ownership and
+lifetime. Keep GateKit formats unversioned until the first stable release
+is published. Do not emit draft version numbers or support earlier drafts.
+Retain mandatory ZIP and LSPK fields. Validate lengths and arithmetic
+before allocation, conversion or access. Enforce actual output budgets
+while decoding. Record content digests independently of the final file
+digest. Never embed a digest in its own input.</p>
+<h3 id="packages"><a class="doc-anchor" href="#packages">§</a>Packages</h3>
+<p>A GKM is one single-disk ZIP with one final central directory. Local
+headers start at zero or after a 40-byte LSPK v18 header when projecting
+native content. All outer offsets are absolute from file start. Compute
+positions before writing. Locate the directory from the end records,
+validate its count, extent and unique entries, and reconcile local
+headers, CRC32, sizes, methods and names. Write sizes and CRC in headers
+without data descriptors. Reject ambiguous layouts and unsafe paths.</p>
+<p>Use ZIP64 at each corresponding 0xffff or 0xffffffff sentinel, including
+equality. Set version needed to 45 for ZIP64. Extra field 0x0001 contains
+only substituted little-endian u64 values in uncompressed size, stored
+size, local header offset order. Omit the offset in local headers. Write
+ZIP64 EOCD and locator before classic EOCD when required.</p>
+<p>Generate manifest.toml and index.cbor from the project. Keep service
+members out of the engine namespace. Distinguish ZIP names, resource roles
+and full game paths. Use Store for shared byte ranges. Small independent
+members without direct mapping may use Store or Deflate. Do not require
+64 KiB alignment. Range APIs take u64 offset and length. Check offset
+against source size before checking length against size minus offset.</p>
+<h4 id="native-projection"><a class="doc-anchor" href="#native-projection">§</a>Native projection</h4>
+<p>Use little-endian LSPK v18. The table offset at +8 (u64) and size at +16
+(u32) identify exactly the Store body of index.lspk. Flags at +20 and
+priority at +21 are bytes. Part count at +38 is u16 one. Select flags by
+verified consumer route, including flag 2 for direct Bink playback.
+Validate physical availability and retain the backing generation for the
+consumer’s lifetime.</p>
+<p>The table has u32 count and u32 packed length followed by an LZ4 block
+expanding to exactly count × 272 bytes. Cap both the stored table including
+its prefix and the decoded rows at 64 MiB each. Allow 1 through 246,723
+rows under this reader policy.</p>
+<div class="table"><table><thead><tr><th>Row offset</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>0</td><td>Unambiguous UTF-8 path of at most 255 bytes and NUL in 256 bytes</td></tr>
+<tr><td>256</td><td>u48 absolute offset excluding deletion marker 0xbeefdeadbeef</td></tr>
+<tr><td>262</td><td>Part byte zero</td></tr>
+<tr><td>263</td><td>Flags byte</td></tr>
+<tr><td>264</td><td>u32 stored size</td></tr>
+<tr><td>268</td><td>u32 original size, zero for direct Store</td></tr>
+</tbody></table>
+</div>
+<p>ZIP64 does not widen native fields. Match each projected row to its
+declared path, role and precise half-open interval in the intended Store
+body. Reject unexpected aliases, overlaps, references into headers,
+tables or service members, and mismatched lengths or methods.</p>
+<p>The sole nesting exception is one unchanged content.pak in Store. Verify
+the complete single-part non-solid v18 package and its internal ranges
+first. Add the body base to each offset with checked arithmetic. Recheck
+representation, reserved values, boundaries and overlaps. Reversing this
+translation must recover the entire original row including its method.
+Reject direct projection of solid or multipart input. Preserve originals
+and report the cost of any separately supported rebuild.</p>
+<h3 id="storage"><a class="doc-anchor" href="#storage">§</a>Storage</h3>
+<p>Write one binary ScratchBuffer field Payload in region GateKit of
+Globals.lsf inside the LSV. GKSV uses little-endian integers outside
+CBOR.</p>
+<div class="table"><table><thead><tr><th>Byte offset</th><th>Value</th></tr></thead><tbody>
+<tr><td>0</td><td>ASCII GKSV</td></tr>
+<tr><td>4</td><td>Four reserved zero bytes</td></tr>
+<tr><td>8</td><td>u64 total bytes including trailer</td></tr>
+<tr><td>16</td><td>u64 snapshot byte length</td></tr>
+<tr><td>24</td><td>u32 frame count</td></tr>
+<tr><td>28</td><td>Exactly the declared snapshot bytes</td></tr>
+<tr><td>After snapshot</td><td>Exactly the declared number of consecutive frames</td></tr>
+<tr><td>Total minus 32</td><td>Raw SHA-256 of all preceding envelope bytes</td></tr>
+</tbody></table>
+</div>
+<p>Each frame begins with its total u64 length including header and a u32
+metadata length, followed by metadata and raw owner bytes. Require unique
+(owner, key) pairs. Metadata contains owner, key, visibility, schema_id,
+schema_digest, encoding, length and sha256, the lowercase hexadecimal
+SHA-256 of the owner bytes. Preserve complete unknown frames byte for byte.</p>
+<p>Use deterministic CBOR for snapshot, metadata and resource operations.
+Use definite lengths, shortest number and length encodings, and text map
+keys ordered by encoded length then encoded bytes. Reject duplicate keys.
+Owner bytes follow their own encoding.</p>
+<p>Capture actual activation separately from records, including ordered native
+modules and packages, versions, fingerprints, options, decision inputs and
+results, schemas, image and build. Exclude local paths, package bodies and
+personal Profile and Campaign data. Follow <a href="../storage/index.html">storage limits</a>.
+Check magic, reserved bytes, sizes, budgets, integrity, frame boundaries, uniqueness and
+known schemas. Distinguish absent, unsupported and corrupt data. Preserve
+the source on failure and prevent automatic reset.</p>
+<p>Bind the visitor to the slot and world generation. Protect the previous
+revision through verification of the newly published archive and its
+contents. Visitor return alone cannot commit a save. A derived external
+index may use the final LSV digest after publication.</p>
+<h3 id="resources-and-prepare"><a class="doc-anchor" href="#resources-and-prepare">§</a>Resources and Prepare</h3>
+<p>Encode operations with explicit action and type tags, record and schema
+IDs, path segments, original value where applicable, build identity and
+ordinal within that build. Preserve omission, reset, deletion and explicit
+values including false, zero and empty strings. Resolve self-referential
+Stats using against the previous definition. Track other parents as
+dependencies and invalidate affected descendants. Reapply a decision
+only on a unique match of field, contributors and value semantics across
+builds. Ordinals are local to a build.</p>
+<p>Validate declared reads, imports and dependency graph before execution.
+Reject cycles. Bound compilation, memory, fuel, inputs and outputs per
+guest and across the graph. Execute isolated Rust Wasm guests in dependency
+order. Contributions retain the owner’s position in content order.</p>
+<p>Compute SHA-256 over an ordered sequence of fields each prefixed by its
+u64 little-endian byte length. Include contract and schema digests, input
+and guest digests, order, choices, variant and target build. Exclude clocks
+and temporary paths. Validate all references, formats, sizes and integrity
+before publication. Recheck generation and key under the exclusive lease.
+Publish an immutable group by atomically replacing one reference on the
+destination volume through Manager’s recoverable transaction. Verify
+routing and consumer adoption independently of publication.</p>
+</div></details></section></div></main></body></html>

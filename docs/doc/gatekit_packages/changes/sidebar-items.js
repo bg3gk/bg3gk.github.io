@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Kind","Operation","Target"],"fn":["compatible","inputs","is_asset","kind","parse","valid_uuid"],"struct":["Change"]};

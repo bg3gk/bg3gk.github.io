@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BG3_LANGUAGES","SOURCE_LIMIT"],"enum":["Gender","ParameterType"],"fn":["bg3_language","locale_files","locale_for_game","native_entries","stable_handle","validate_card"],"mod":["loca","xml"],"struct":["Catalog","Contribution","Entry","Export","FormatRequest","LiteralPreview","Source","Variant"],"trait":["Formatter"]};

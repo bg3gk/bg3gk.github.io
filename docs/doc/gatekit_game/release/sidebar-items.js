@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["apply_bundle","apply_checked","archive_version","bundle_info","checked_revision","cleanup","github","https","inspect_bundle","recover_bundle","replace_manager"],"struct":["Progress","UpdateOwner"]};

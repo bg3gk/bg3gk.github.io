@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Host and SDK contracts"><title>gatekit_guides::runtime - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module runtime</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module runtime</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#host-and-sdk-contracts" title="Host and SDK contracts">Host and SDK contracts</a><ul><li><a href="#runtime-and-sdk" title="Runtime and SDK">Runtime and SDK</a></li><li><a href="#composition-and-conflicts" title="Composition and conflicts">Composition and conflicts</a></li><li><a href="#interaction-and-diagnostics" title="Interaction and diagnostics">Interaction and diagnostics</a></li><li><a href="#inapi-adapters" title="InAPI adapters">InAPI adapters</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>runtime</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="host-and-sdk-contracts"><a class="doc-anchor" href="#host-and-sdk-contracts">§</a>Host and SDK contracts</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>These requirements govern execution inside BG3. See the <a href="../architecture/index.html">architecture</a>
+for process boundaries and the <a href="../sdk/index.html">SDK</a> for supported calls.</p>
+<h3 id="runtime-and-sdk"><a class="doc-anchor" href="#runtime-and-sdk">§</a>Runtime and SDK</h3>
+<p>A Rust operation is a query, event or effect. Specify side, phase, identity,
+units and failures for every caller, from the console to a published mod.
+An internal function needs no operation ID.</p>
+<h4 id="registration-lifetime"><a class="doc-anchor" href="#registration-lifetime">§</a>Registration lifetime</h4>
+<p>Host owns registration lifetimes, even after a guest trap. Keep a subscription
+for the activation or a shorter scope. Dropping it requests cancellation.
+Drain in-flight calls before releasing code. Revalidate weak handles when
+deferred work completes.</p>
+<p>Track an accepted native request across gaps between callbacks. Close
+admission for the entire operation before breaking any dependency.
+At final exit distinguish verified removal, <a href="../plugins/index.html#when-one-request-spans-several-callbacks">confirmed retention</a>
+through process exit and unknown cleanup. Retention proves neither request
+completion nor safe unload. Startup rollback and <a href="../evidence/index.html#replace-one-generation">live replacement</a>
+still require verified removal of retired entries.</p>
+<h4 id="share-only-what-needs-a-boundary"><a class="doc-anchor" href="#share-only-what-needs-a-boundary">§</a>Share only what needs a boundary</h4><div class="table"><table><thead><tr><th>Audience</th><th>Author writes</th><th>Build supplies</th></tr></thead><tbody>
+<tr><td>Same module or crate</td><td>Rust types, functions and tests</td><td>Normal Rust linkage</td></tr>
+<tr><td>Another package</td><td>One service declaration in an importable Rust crate</td><td>Checked codecs, entry points, required and optional imports, documentation and diagnostics</td></tr>
+<tr><td>Multiple implementations of the same game behavior</td><td>A shared contract whose meaning survives a different adapter</td><td>The same machinery under a common ID</td></tr>
+</tbody></table>
+</div>
+<p>A mod defines what an operation means. GateKit delivers it during the
+declared phase.
+Authors can keep native bindings private or export pure computations.</p>
+<p>Only identifiers, owned state and encoded data cross boundaries. Generate
+owned records from <a href="../files/sdk/rust/services.rs">service declarations</a> with the
+<a href="../files/sdk/rust/services/generate.rs">SDK generator</a>. Keep macros small and
+policy in functions to limit recompilation.</p>
+<h4 id="choose-execution-by-cost-and-lifetime"><a class="doc-anchor" href="#choose-execution-by-cost-and-lifetime">§</a>Choose execution by cost and lifetime</h4><div class="table"><table><thead><tr><th>Target</th><th>Good fit</th><th>Boundary</th></tr></thead><tbody>
+<tr><td>Rust → Wasm, Wasmi by default</td><td>Console expressions, reloadable rules, translations, stateful UI logic</td><td>Validated values, explicit host operations, isolated memory and bounded work</td></tr>
+<tr><td>Native Rust</td><td>Engine callbacks, GPU work, large geometry jobs, direct low-level access</td><td>Same process as BG3. A fault can terminate the game.</td></tr>
+<tr><td>External Rust</td><td>Compilation, indexing, heavy analysis, replay and packaging</td><td>Asynchronous session messages or offline files</td></tr>
+</tbody></table>
+</div>
+<p>Target <code>wasm32-unknown-unknown</code> without ambient WASI, filesystem, network
+or engine pointers. Compare activation cost, batch time, frame tails and
+memory before switching engines.</p>
+<ul>
+<li>Give each guest generation its own store. Check signatures, memory, table and buffer limits at load and growth. Meter <a href="https://docs.rs/wasmi/latest/wasmi/struct.Config.html#method.consume_fuel">fuel</a>, host calls, queue depth and copied bytes independently. A trap discards pending outputs and isolates the faulty handler. Preserve committed state and unrelated services.</li>
+<li>Use ordinary Rust calls within a build. Across independently built native libraries use a small sized, versioned ABI with explicit calling convention, fixed representations, lengths, allocation owners and error returns. Generate declarations from Rust. Keep references, futures, closures, trait objects, destructors and unwinding on their originating side. See <a href="https://doc.rust-lang.org/reference/type-layout.html">Rust layout guarantees</a>.</li>
+<li>Preserve signed and unsigned 64-bit values exactly. Distinguish absence, unsupported data, partial observation and a valid empty result. Test adjacent identifiers above 2^53, integer extremes, malformed batches and stale handles.</li>
+</ul>
+<h4 id="dispatch"><a class="doc-anchor" href="#dispatch">§</a>Dispatch</h4>
+<ol>
+<li>Resolve only used operations. <code>require</code> makes absence a dependency failure. Optional acquisition returns an availability result. Dynamic lookup gets a runtime check. Preserve the identity of the caller through service calls.</li>
+<li>Install one implementation per operation and context. A missing or ambiguous implementation cannot receive calls. Stage subscriptions before activation. Reject synchronous cycles and invoke package code outside Host locks.</li>
+<li>Borrow engine data only on its owning thread and phase. Deliver one immutable batch per compatible observation. A synchronous fit must finish in that phase. A deferred effect returns a ticket. Defer reentrant subscription changes until the next valid boundary.</li>
+<li><a href="#composition-and-conflicts">Resolve contributions</a>, recheck authority and generations, then submit. Dispatch never waits for a tool or worker that needs the game thread.</li>
+</ol>
+<p>Change the contract generation when units, authority, order, phase, lifetime or completion semantics change even if the fields still match. A relocated function with equivalent verified behavior needs only a new binding. Package version, state schema, ABI, contract generation and executable identity evolve independently. Retire incompatible prototypes directly.</p>
+<h3 id="composition-and-conflicts"><a class="doc-anchor" href="#composition-and-conflicts">§</a>Composition and conflicts</h3>
+<p>A player should be able to keep a dye, choose a helmet rule for dialogue and leave the rest of both mods active. Resolve the smallest disputed property. Preserve the input, contributors, decision, submission and observed outcome.</p>
+<h4 id="four-independent-decisions"><a class="doc-anchor" href="#four-independent-decisions">§</a>Four independent decisions</h4><div class="table"><table><thead><tr><th>Question</th><th>Rule</th><th>Precedent</th></tr></thead><tbody>
+<tr><td>Which packages start?</td><td>Resolve required dependencies before optional ordering hints. Reverse the order on shutdown.</td><td><a href="https://loot.readthedocs.io/en/latest/app/sorting.html">LOOT</a></td></tr>
+<tr><td>What reaches the private game view?</td><td>Apply ordered edits against identified inputs. Show the affected record and field.</td><td><a href="https://tes5edit.github.io/docs/5-conflict-detection-and-resolution.html">xEdit</a>, <a href="https://github.com/psiberx/cp2077-tweak-xl/wiki/YAML-Tweaks">TweakXL</a></td></tr>
+<tr><td>When can code act?</td><td>Share compatible event sources. Keep preparation, observation and mutation phases explicit.</td><td><a href="https://docs.fabricmc.net/develop/events/">Fabric</a>, <a href="https://lua-api.factorio.com/latest/auxiliary/data-lifecycle.html">Factorio</a></td></tr>
+<tr><td>What wins at runtime?</td><td>Use the property’s composition rule. Ordering alone can leave the last writer in control.</td><td><a href="https://harmony.pardeike.net/articles/priorities.html">Harmony priorities</a></td></tr>
+</tbody></table>
+</div><h4 id="prepare-content"><a class="doc-anchor" href="#prepare-content">§</a>Prepare content</h4>
+<p><strong>Build</strong> reads unpacked projects from <code>Data</code>. Use type-defined directories,
+explicit overrides and diagnostics for ambiguous matches. Separate asset
+conversion from compression. A record has a type and stable human-readable
+ID distinct from scoped native keys, labels and paths. Numeric indices
+belong to a retained catalog generation. Only the type owner defines
+its schema. Consumers declare the type and required contract. Allow
+index inspection and lossless file extraction without a schema. Require
+structured editable round trips with matching field and patch semantics
+when the schema is available.</p>
+<p><strong>Prepare</strong> follows the <a href="../physical_formats/index.html#resources-and-prepare">publication contract</a>.
+Each generator reads resolved inputs. Compose by type, keeping provenance
+down to individual operations. Later replacements win each field unless
+a valid player choice overrides them. Show results in package and conflict
+views.</p>
+<p><strong>Runtime</strong> adapters handle discovery, lookup and range reads for each
+consumer. Track prepared, routed and adopted generations separately.
+Stage related changes together and retain the previous generation on
+failure. Support hot reload where verified. Otherwise report the required
+reload boundary or an unknown outcome. Verify release before retirement.
+Keep mutable state in <a href="../installation/index.html#persistence-and-authority">Storage</a>.</p>
+<p>Resolve aliases, selectors, anchors and linked records against one input revision. Use the <a href="../files/crates/game/src/content/changes.rs">content resolver</a>. <code>Set</code> replaces a field, <code>Add</code> deduplicates, <code>Append</code> can repeat, <code>Remove</code> removes matches. A relative insertion needs a unique anchor. Show when a later whole-record replacement discards an earlier field edit.</p>
+<p>Two mods can extend the same spell list. Coalesce the same spell ID, retain distinct members and check linked choices and progression counts. Two different implementations of one spell need an explicit rule. Never infer equivalence from the display name. Generate a derived patch against the selected inputs where useful, as in <a href="https://mutagen-modding.github.io/Synthesis/">Synthesis</a>. Invalidate it on input changes. Preserve originals and report collisions in opaque formats.</p>
+<h4 id="protect-physical-resources"><a class="doc-anchor" href="#protect-physical-resources">§</a>Protect physical resources</h4>
+<p>Host checks a static claim against the exact image, module, relative interval, representation and access. For a dynamic claim include storage identity, world, instance generation, field interval and allowed phase. Separate names do not separate overlapping bytes. Reuse of an address, entity or slot never transfers ownership.</p>
+<p>Share equivalent observations through one sampling point. Refuse incompatible overlapping modifications before installation. Permit independent fields unless a joint invariant forbids it. Unregistered native activity remains unattributed. Moving a package in the load order cannot make conflicting native changes safe.</p>
+<h4 id="resolve-meaning"><a class="doc-anchor" href="#resolve-meaning">§</a>Resolve meaning</h4>
+<p>Different sites can affect the same visible object. Group proposals by operation and the relevant world, actor, item, model, view, camera, property and phase. Evaluate every contributor on the same original snapshot.</p>
+<div class="table"><table><thead><tr><th>Intent</th><th>Resolution</th></tr></thead><tbody>
+<tr><td>Abstain or inherit</td><td>Leave the choice to other contributors and BG3.</td></tr>
+<tr><td>Equal requests</td><td>Share one result and keep each owner’s lifetime.</td></tr>
+<tr><td>Opposing exclusive requests</td><td>Apply a matching profile rule or compatibility package. Otherwise retain or restore the verified baseline.</td></tr>
+<tr><td>Numeric correction</td><td>Specify origin, frame, units, order, rounding and cumulative bounds. Reject an invalid correction in full.</td></tr>
+<tr><td>Membership or veto</td><td>Deduplicate identical changes. Require a rule for add versus remove. Resolve authorized vetoes once.</td></tr>
+</tbody></table>
+</div>
+<p>A shield offset changes the obstacle for a hand crossbow. Apply it before clearance. Two translations in a fixed frame may add. A rotation and a translation in a moving frame require a defined order. Refit from the original each time so ten retries of 5 mm still produce 5 mm.</p>
+<p>For a <a href="https://github.com/Zehtukae/combat-extender/blob/4c864f0301ab030d65b34c110233f7f77258003a/CombatExtender/Mods/CombatExtender/ScriptExtender/Lua/BootstrapServer.lua#L1179-L1205">Combat Extender</a> style armour rule, key the contribution by combat instance, participant and rule owner. Re-entry by the same participant must not stack a second bonus. A hot edit replaces the owned contribution. A different encounter gets a fresh lifetime. Check the visible Armour Class and its return to baseline, including a concurrent bonus from another owner.</p>
+<p>The inspector can preview the same resolver on a copy. Save a preference for the affected packages, selector, property and rule revision in the selected profile. Revalidate after change. Removing a dialogue visibility override leaves independent placement and dye decisions intact.</p>
+<h4 id="outcomes-and-recovery"><a class="doc-anchor" href="#outcomes-and-recovery">§</a>Outcomes and recovery</h4>
+<p>A ticket records acceptance. Track the decision, dispatch, acknowledgement and independent observation separately. Include participant generations, target revision, phase, binding revision and rule. A lost acknowledgement can mean the effect already happened. Suspend unsafe retries.</p>
+<p>If a mod hides a helmet and BG3 subsequently writes the same value, comparing the Boolean cannot prove ownership. Release only the final applicable lease and only against the same instance, generation and expected revision. Preserve external changes. Report uncertain recovery.</p>
+<p>Exercise <a href="../files/crates/host/tests/ownership.rs">ownership</a> with aliases, opposite discovery orders, identical and conflicting requests, replacement objects, stale preferences, a refused commit and same-value external writes. Replaying recorded inputs must explain the original decision without loading a mod.</p>
+<h3 id="interaction-and-diagnostics"><a class="doc-anchor" href="#interaction-and-diagnostics">§</a>Interaction and diagnostics</h3>
+<p>Share session identity, queries, actions and outcomes across <a href="https://gpui.rs/">GPUI</a>
+desktop and embedded views, console and external tools. Native game controls use
+the same model through an adapter. BG3 owns its event loop and window.</p>
+<p>Host bounds input to the game image. A worker prepares scenes independently of
+game and presentation threads. Renderer adapters own swap chains, device resources
+and synchronization and composite completed regions before presentation. Verify
+queuing, presentation and visible pixels separately.</p>
+<p>Keep the console open on focus loss but release input. Recompute bounds and
+coordinates on resize. Expose the same model to code, reject stale edits and
+separate editing from execution.</p>
+<h4 id="ui-and-input"><a class="doc-anchor" href="#ui-and-input">§</a>UI and input</h4>
+<p>A mod can describe its settings in Rust and leave focus, device routing and presentation to the host. A custom surface can reuse the same actions. Compare <a href="https://github.com/AtilioA/BG3-MCM/blob/main/wiki.md">BG3 MCM</a> for mod-owned settings and change events.</p>
+<p>A <a href="../host_ui/index.html">surface</a> identifies its owner, local player, mode, generation, revision and authority. Publish stable keys, roles, text, bounds with units, supported actions and known visibility. Shared observations can lack a player or input authority. A dialogue answer in a view model can be hidden while speech continues.</p>
+<p>Query by role and key. Reject ambiguous or disabled targets. Stage commands until the submission succeeds. Dispatch on the owning UI thread against the current surface and player. Observe the actual result. Expire replies after mode changes, replacement or closure. A dispatched action without acknowledgement blocks an unsafe repeat.</p>
+<p>Keep physical and virtual input contributions distinct. Route holds by owner and local player. Release them on expiry, context loss or retirement. A held shortcut fires once per edge. Reentrant input waits for the next eligible dispatch. Verify a controller switch against the actual layout and focus. Test split screen, simultaneous holds, disconnect, modal dialogs and inactive play without disturbing other applications or the physical pointer.</p>
+<h4 id="localization"><a class="doc-anchor" href="#localization">§</a>Localization</h4>
+<p>Keep ordinary messages in inspectable UTF-8 data. Put executable grammar and UI logic in Rust. Define keys, named argument types and BG3 export metadata once in the owning catalog. Generate Rust accessors and translator diagnostics. A translation can change the word order without editing the caller.</p>
+<p>Use ICU4X rules for the language of the selected definition. A translated leaf can use a bounded Rust guest formatter with declared arguments. Never run a package to preview its metadata. Escape substituted text for the destination, preserve game markup and validate nested references, recursion and output size.</p>
+<p>Resolve each leaf independently. Try the exact tag, applicable script and language, then English. Honor explicit Chinese scripts and <a href="../i18n/index.html">regional fallback</a>. Within a language use the last valid layer in content order. An empty string is intentional. A missing definition or failing formatter falls back with diagnostics. Replace a catalog atomically after validation and refresh open views. Preserve game handle versions, speaker and listener variants and XML/LOCA round trips. Export only explicitly materialized content. Distinguish a live SDK text update from rebuilding an engine archive.</p>
+<h4 id="inspect-a-decision"><a class="doc-anchor" href="#inspect-a-decision">§</a>Inspect a decision</h4>
+<p>A player sees the affected item, contributor and recovery choice. An author can expand the <a href="#outcomes-and-recovery">receipt</a> to see proposals, winners, rejected requests and missing observations. A developer can follow the same identity into a bounded investigation. Preserve age, coverage and uncertainty. Export only selected paths, frames and sensitive evidence. Replay pure logic on copied inputs without executing downloaded native libraries.</p>
+<h4 id="capture-the-intended-frame"><a class="doc-anchor" href="#capture-the-intended-frame">§</a>Capture the intended frame</h4>
+<p>Use one <a href="../capture_color/index.html">capture service</a> for user shots, series, GIFs, tests and incident previews. Keep color switches and source selection internal. Default to the final BG3 surface with UI, sRGB PNG for stills, and a five-second 10 Hz GIF within 1280 × 720 without upscaling. Support JPEG and combined series plus GIF.</p>
+<ul>
+<li>Bind the request to session, trigger, layer, phase and surface generation. Separate acceptance, actual acquisition and file publication. Record source frame, QPC, known tick, composition, color transform and gaps. A fresh black frame is valid.</li>
+<li>Prefer verified DX11 or Vulkan output. Permit a verified client-window fallback for an ordinary preview. Decline an unproven event, layer or color-critical comparison. Never capture another window or desktop. Preserve an unmodified control.</li>
+<li>Share acquisitions, cap staging and worker queues, and prioritize explicit requests. Keep waits, conversion, encoding, hashing and file I/O off the presentation thread. Retire GPU resources only on completion or verified teardown. Preserve <a href="https://docs.vulkan.org/guide/latest/swapchain_semaphore_reuse.html">Vulkan presentation synchronization</a>.</li>
+<li>Follow the <a href="../capture/index.html">capture study</a> for formats and transforms. Process linear light once, preserve SDR white and publish tagged output atomically in the profile. Report discontinuities on resize, HDR change or device loss. Keep actual elapsed time across GIF gaps.</li>
+</ul>
+<h4 id="capture-acceptance"><a class="doc-anchor" href="#capture-acceptance">§</a>Capture acceptance</h4>
+<p>Check reference ramps, channel order, alpha, stride, HDR and SDR, mixed DPI, orientation, both renderers, 1080p and 4K. Use distinct game, UI, overlay and foreign-window markers. Verify event alignment, profile isolation and timing from decoded lossless frames. Include fades, camera cuts, cancellation, saturation and resize. Simulated configurations remain labeled.</p>
+<p>A native crash can prevent a fresh capture. Keep an optional bounded CPU preview and the previous complete publication. The external reporter verifies session, lengths, digest, module identities and age. Distinguish exception evidence, process exit and missing evidence.</p>
+<h4 id="performance-and-author-effort"><a class="doc-anchor" href="#performance-and-author-effort">§</a>Performance and author effort</h4>
+<p>Targets require measurement. Compare matching clean, media-only, idle Host, instrumented and full-mod runs. Warm up and alternate at least five matched pairs per renderer and route. Report CPU and GPU p50/p95/p99, stalls, RAM, VRAM, startup, reload and dropped samples. An inactive window alone cannot establish frame cost.</p>
+<div class="table"><table><thead><tr><th>Mode</th><th>Target</th></tr></thead><tbody>
+<tr><td>Normal play</td><td>≤0.3 ms added p95 CPU per frame and ≤64 MiB Host memory excluding package state</td></tr>
+<tr><td>Inspector</td><td>≤1 ms added p95 CPU at 10 Hz</td></tr>
+<tr><td>Deep tracing and incidents</td><td>≤256 MiB trace buffers per session. ≤2 MiB per CPU preview slot, age ≤1 second p95 in active play</td></tr>
+<tr><td>1080p still</td><td>≤0.5 ms added p95 render CPU, copy within two frames, durable PNG within 500 ms p95</td></tr>
+<tr><td>Series</td><td>Same render budget on sampled frames. Check 50 fresh 720p GIF samples and all 16 samples at 4K over four seconds at 4 Hz</td></tr>
+</tbody></table>
+</div>
+<p>Measure the steps to try a private query, share it, diagnose a missing import and recover a failed <a href="../evidence/index.html#live-development">hot replacement</a>. Count manual declarations and restarts as well as time.</p>
+<h3 id="inapi-adapters"><a class="doc-anchor" href="#inapi-adapters">§</a>InAPI adapters</h3><h4 id="loaded-combat-definitions"><a class="doc-anchor" href="#loaded-combat-definitions">§</a>Loaded combat definitions</h4>
+<p>InAPI selects a verified executable before reading a world. The
+<a href="../files/crates/host/src/player/inapi/components.rs">component bindings</a> check
+the live slot, size and stride. The <a href="../files/crates/host/src/player/inapi/stats.rs">Stats reader</a>
+resolves a loaded interrupt by its ECS FixedString key, checks the prototype
+identity and copies costs and conditional properties during the server sample.
+Resolve references again on the next sample. A profile’s package list cannot
+establish which definition is active. Only the unique index into a key
+array can be reused, after comparing every key and the requested ID.
+Read the current value table and its contents even on a match.</p>
+<p><a href="../files/crates/host/src/player/inapi/story.rs">Story</a> validates the mapping and
+owner, copies names and participants from transient arguments and checks
+the signatures needed by Open and combat separately. Both share one set
+of installed hooks. The <a href="../files/crates/host/src/player/inapi/routing.rs">router</a>
+selects a consumer before forwarding Story calls and checks the owner and
+phase before servicing server or UI work. The <a href="../files/crates/host/src/player/inapi/reaction.rs">reaction handler</a>
+joins a single server option to a client UI row by event and participants.
+It interprets the supported conditions for the controlled actor. A changed
+offer invalidates earlier choices. The displayed option, the ability to
+accept and the ability to decline are separate observations. A missing
+price can prevent acceptance while leaving decline available.</p>
+<p>After dispatch the handler checks the manual interrupt, actual spell,
+attacker, target, Story action ID and result independently of the observed
+resource change and combat continuation. A miss can complete an attack.
+An outstanding ticket never authorizes another dispatch.</p>
+<h4 id="inapi-event-delivery"><a class="doc-anchor" href="#inapi-event-delivery">§</a>InAPI event delivery</h4>
+<p>Each source orders its own observations. A <a href="../files/crates/host/src/player/inapi/events.rs">bounded history</a>
+holds owned changes shared by all readers. Registration and publication
+use the same critical section so the initial snapshot includes all changes
+through its cursor. Read the next position from history without entering
+the engine. An overrun returns the latest snapshot with a gap. An
+unavailable observation breaks continuity until a fresh snapshot arrives.</p>
+<p>For <a href="../inapi/index.html#share-ui-observations">UI watches</a>, the UI owner
+samples each requested live key once per pass. Readers queue references
+to the same snapshots. An overrun ends continuity for that reader and
+requires a new subscription. Keep pending reads with their original
+key and receipts with their owner generation. Dispatch only against a
+fresh observation of the submitted revision. Independent observations
+share the same physical input recipient.</p>
+<p>For a <a href="../files/sdk/rust/extensions/streams.rs">package event</a>, the
+registration owns 64 immutable writes across all routing keys. The
+provider commits one typed fact and, for a linked Query, the state after
+that write. The session owner serializes Query snapshots with writes.
+An observer evaluates its predicate on each matching state. Native
+futures share the one-shot wake path. Each developer reader receives
+bounded references to the same entries so a concurrent drain never
+contends with the producer for the registration. Lost history ends the
+reader. Explicitly subscribe again for a baseline. No snapshot recovers
+missed facts or intermediate predicate changes.</p>
+<p>A <a href="../files/sdk/rust/extensions/provider.rs">Wasm provider</a> shares one instance
+among its publications. Independent callbacks retain separate instances.
+Host reads the catalog through the guest buffer before activation. A
+transformed action returns a snapshot, releases the guest and receives
+one decision on resumption in the same session transition. The SDK makes
+preparation read-only. The provider rechecks its inputs before mutation.
+Host validates the entire reply before appending a fact. A fault or failed
+append retires the group and ends its readers because its memory may
+already have changed. Reload checks every schema, replaces all tokens and
+starts fresh state. No guest memory or receipt survives replacement.</p>
+<p>A <a href="../files/sdk/rust/extensions/consumer.rs">Wasm caller</a> can publish an action
+that yields one lookup or call at a time. Host releases the instance
+before dispatching to another package and resumes the caller with an
+owned response or error. The caller’s package identity follows the request.
+Replacing a caller cannot undo a provider’s write. A Transform participant
+has a separate instance and receives only the call identity and prepared
+snapshot. It contributes to the same decision as native participants.</p>
+<p>For a manual Opportunity Attack, an async subscription reserves its reader
+before asking the server for the current question. The initial snapshot
+can contain an offer even when Story delivered the notification before
+registration. An empty snapshot requires a verified empty server list.
+A popup still being constructed cannot supply a snapshot. Story wakes
+the sampler for subsequent questions. A revised option keeps its question,
+and server removal ends the offer without proving who answered. Use the
+action ticket for independent confirmation.
+See <a href="../files/sdk/examples/reaction-stream/lib.rs">the SDK example</a> and
+<a href="../developer/index.html">developer commands</a>.</p>
+<p>The <a href="../files/crates/host/src/player/inapi/health_source.rs">health adapter</a>
+marks full handles at client replication boundaries for ordinary current
+and maximum HP. The SDL owner checks the original world and identity,
+then publishes the latest confirmed pair once per marked target. Component
+removal calls for a salt check before reporting permanent loss.</p>
+<p>Both journals check the cursor and arm a one-shot signal in one critical
+section. A numeric token identifies a native wait. The owner resolves the
+live package generation before dispatch and the <a href="../files/sdk/rust/inapi/wait.rs">SDK</a>
+keeps the Rust waker local. A signal makes a journal read eligible.
+Only a decoded update advances the cursor.</p>
+</div></details></section></div></main></body></html>

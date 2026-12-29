@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Rust cell compiler"><title>gatekit_guides::cells - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module cells</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module cells</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#rust-cell-compiler" title="Rust cell compiler">Rust cell compiler</a><ul><li><a href="#build-and-test" title="Build and test">Build and test</a></li><li><a href="#host-tasks" title="Host tasks">Host tasks</a></li><li><a href="#publish-a-provider" title="Publish a provider">Publish a provider</a></li><li><a href="#contribute-to-a-transform" title="Contribute to a Transform">Contribute to a Transform</a></li><li><a href="#ordinary-cell-state-and-lifetime" title="Ordinary cell state and lifetime">Ordinary cell state and lifetime</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>cells</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="rust-cell-compiler"><a class="doc-anchor" href="#rust-cell-compiler">§</a>Rust cell compiler</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>See the <a href="../script/index.html#rust-submissions-in-tools">JSON line protocol</a>. A cell accepts a Rust expression, a function
+definition or one owned binding. For example, use <code>let before = obs;</code> to
+retain a snapshot and <code>before["events"] != obs["events"]</code> to compare it
+with the next observation. Use <code>let mut</code> to allow updates. For strings use
+<code>String</code> instead of a borrowed <code>&amp;str</code>.</p>
+<h3 id="build-and-test"><a class="doc-anchor" href="#build-and-test">§</a>Build and test</h3>
+<p>Run the following command from the repository root with the pinned Rust
+toolchain and its <code>wasm32-unknown-unknown</code> target installed.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo build --locked --offline --manifest-path crates/cell/Cargo.toml --target wasm32-unknown-unknown --release --message-format=json</code></pre></div>
+<p>Collect the target <code>.rlib</code> filenames reported by Cargo’s <code>compiler-artifact</code>
+messages in a single directory. Keep their original names, including
+<code>libgatekit_cell.rlib</code>. Set <code>GATEKIT_CELL_LIB</code> to that directory for local
+tests. Use a separate directory for a different build. Active sessions
+hold the selected libraries open for reading on Windows.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --locked --offline --manifest-path crates/cell/Cargo.toml
+cargo test --locked --offline -p gatekit-workbench --bin gatekit-dev -- --include-ignored --test-threads=1 --nocapture</code></pre></div>
+<p>The guide test previews the <a href="../script/index.html#host-owned-rust-tasks">live examples</a>
+and every <code>script</code> offered by <code>inapi.help</code> using the packaged libraries.
+The task test compiles a preview, reuses its bytes for activation, edits
+the formula and feeds both Wasm modules a snapshot and two crossings.
+It checks the editor line number for an invalid replacement. The test
+uses synthetic deliveries and does not require a running game.</p>
+<p>The provider test compiles the complete <a href="../files/sdk/examples/reputation/console.txt">reputation script</a>.
+It checks that preview returns declarations without sending Wasm, a wrong
+owner or compile error sends nothing and an edited starting score changes
+the transferred bytes without changing operation IDs.</p>
+<p>The Transform test compiles the <a href="../files/sdk/examples/reputation/transform.txt">rule</a>
+and one edit. It checks that a switched header or invalid Rust sends
+nothing and the edit targets the same contract with an exact task key.</p>
+<p>The long test compiles 64 independent definitions and verifies their
+values, the bounded code cache and repeated handler delivery. It reports
+elapsed submission times on this machine. These exclude transport and
+game costs. The linked-script test compiles a file larger than the panel
+editor limit. Both preview and run must reach its last expression. Only
+the explicit run may change the stored value.</p>
+<h3 id="host-tasks"><a class="doc-anchor" href="#host-tasks">§</a>Host tasks</h3>
+<p>Submit a <code>:task</code> line followed by an async Rust body, or use
+<code>:replace ID GENERATION</code> with the exact pair shown by <code>tasks</code>. A preview
+compiles without instantiating the module. The first generated line replaces
+the command header so compiler diagnostics retain editor line numbers.
+The compiler accepts up to 16 KiB including the header. Task history records
+compilation success. Check Host results separately for activation and
+execution errors.</p>
+<p>The generated <code>async fn run(start: Value) -&gt; Result&lt;(), String&gt;</code> binds
+<code>game</code> to the task transport and ends with <code>Ok(())</code>. In a running world,
+<code>let hero = game.party().controlled().await?;</code> selects the current
+character. Await <code>hero.health()</code>, <code>hero.position()</code> or <code>hero.snapshot()</code>
+for typed observations. Await <code>hero.watch_health()</code> to register a reader,
+call <code>initial()</code> for its baseline and await <code>next()</code> for an update.
+The prelude includes <code>HealthEvent</code>, <code>HealthUpdate</code>, <code>HitPoints</code>,
+<code>OpenKey</code>, <code>OpenTicket</code>, <code>OpenStatus</code>, <code>ReactionEvent</code>, <code>ReactionUpdate</code>,
+<code>ReactionKey</code>, <code>ReactionRequest</code>, <code>ReactionTicket</code>, <code>ReactionStatus</code>,
+<code>ACCEPT</code>, <code>DECLINE</code>, <code>ANSWER_ALLOWED</code>,
+<code>REACTION_CONFIRMED</code>, <code>YES</code>, <code>NO</code>, <code>UNKNOWN</code> and <code>InApiError</code>.
+A gap invalidates the prior baseline. On <code>NoWorld</code>,
+await <code>world()</code> and acquire a fresh character before subscribing again.</p>
+<p>For a <a href="../script/index.html#await-a-container-opening">Fair Open task</a>,
+use the <code>script</code> from <code>inapi.help ["character.open_with"]</code>.
+The script matches a single nearby container, emits a reservation,
+submits the choice once and awaits delivery with <code>game.open_wait(ticket)</code>.
+An outstanding action belongs to Host. Dropping the task releases its
+receiver and leaves a dispatched command in progress.</p>
+<p>For <a href="../script/index.html#await-a-reaction">manual reactions</a>,
+use <code>game.combat().subscribe().await?</code> before or during the question.
+This starts observation and waits for a verified snapshot. While
+<code>tasks</code> shows <code>AwaitSnapshot</code>, no position is available yet. Read
+<code>stream.initial()</code> on success to check for an already open question.
+The script can read changes with <code>stream.next().await?</code> after waiting
+for an answer with <code>game.combat().wait(ticket).await?</code>. Unsubscribing
+releases the reader independently of the ticket.</p>
+<p>The <a href="../files/sdk/rust/inapi/guest.rs">SDK guest transport</a>
+keeps the bindings independent of the editor. The same SDK declarations
+supply methods, examples and operation descriptions. Use these steps
+for a new read with the same target and sampling rules as <code>position</code>.</p>
+<ol>
+<li>Define the SDK result record and operation key. Declare the method
+with <a href="../files/sdk/rust/inapi.rs"><code>character_query!</code></a> and
+include its descriptor in <code>OPERATIONS</code>. The declaration supplies the
+native and asynchronous methods and a runnable script.</li>
+<li>Implement the checked read in the owning adapter and connect it to
+<a href="../files/crates/host/src/player/inapi.rs"><code>Query::character</code></a>. Both
+consumers use that dispatch.</li>
+<li>Test the returned record, stale targets and unavailable data. The
+editor discovers methods from operations with scripts and the guide
+test compiles them. The compiler supplies one context for all reads.</li>
+</ol>
+<p>Use <code>emit</code> for output and <code>?</code> to end the task on error. The startup
+value contains the world and an optional controlled target. Package
+extensions use <code>Value</code>, <code>json!</code> and the <code>event</code>, <code>watch</code>, <code>next</code> and
+<code>world</code> helpers. These waits return <code>Result&lt;Value, String&gt;</code>. Handle
+<code>WorldLeft</code> before waiting for the next world. Registering a new
+health or reaction watch or waiting for the next world releases the current reader.</p>
+<p>One task owns one future and one sequential InAPI wait. Host resumes the
+same guest on delivery. Local values survive across waits and Tools can
+disconnect. Ordinary cell variables and handlers live in Tools and are
+unavailable inside a task. A burst of immediate built-in requests is
+limited to 16, including buffered HP updates. A parked wait resumes with a fresh
+allowance on notification. Each poll can emit up to 2,048 UTF-8 bytes,
+including line separators. Larger results fail the task. The transfer
+buffer is 64 KiB. The import-free Wasm module must fit in 1 MiB.</p>
+<h3 id="publish-a-provider"><a class="doc-anchor" href="#publish-a-provider">§</a>Publish a provider</h3>
+<p>Open the Script tab and paste the <a href="../files/sdk/examples/reputation/console.txt">complete example</a>.
+The first line is <code>:provider gatekit/reputation</code>. Use your own
+<code>publisher/name</code> when writing a new provider. It must match the owner of
+every operation in the script. The remaining lines define a Rust crate.
+The compiler replaces the header with <code>extern crate gatekit_sdk;</code> using
+the same libraries as async tasks. The SDK’s <code>wasm_provider!</code> macro
+generates the Wasm entry and offline declarations.</p>
+<p>Preview and Run compile in Tools. Both check the binary declarations
+without invoking the provider. Preview returns <code>export_count</code> and the first
+16 <code>exports</code> in operation order. Only Run sends the module to Host, bound to
+the active Tools lease and world. Host validates the module again, invokes
+the factory and checks its catalog before publishing anything. Live help
+comes from that catalog. The provider may declare its own transform point.
+Keep the provider free of imports. Submit a participant separately.</p>
+<p>To replace a provider, append its exact task ID and generation to the
+header, for example <code>:provider gatekit/reputation 9 3</code>. Use <code>tasks</code> to get
+the current pair and <code>cancel-task 9 3</code> to stop that generation instead.
+See the <a href="../reputation/index.html">exercise</a>
+for calls, subscriptions and corrections. Providers share the 16 KiB
+source and 1 MiB module limits with tasks. Supply only trusted local Rust.
+The compiler can read local files. Game-side execution is import-free and
+does not need a running compiler.</p>
+<h3 id="contribute-to-a-transform"><a class="doc-anchor" href="#contribute-to-a-transform">§</a>Contribute to a Transform</h3>
+<p>Use <code>:transform sample/rule</code> followed by a complete Rust crate with a
+single <code>wasm_transform!</code> callback. Choose a unique owner for the rule.
+Use the provider’s contract unchanged, including the operation name
+and generation. See the <a href="../files/sdk/examples/reputation/transform.txt">editable rule</a>.
+The same source and module limits apply as for providers.</p>
+<p>Preview reports the declared <code>operation</code> and contract <code>generation</code>.
+Only Run checks that the callback is enabled and matches a live point.
+The result and <code>tasks</code> identify the rule by <code>transform</code>, its target by
+<code>operation</code> and the task by <code>id</code> and <code>generation</code>. For an edit append
+the current task pair to the header, for example <code>:transform sample/rule 9 3</code>.
+Use <code>cancel-task 9 3</code> to withdraw that generation. Disconnecting Tools
+leaves the current rule in Host. A new provider registration or world
+requires a fresh rule. The synchronous callback receives a snapshot and
+returns a proposal. It cannot wait for an async task or call the game.</p>
+<h3 id="ordinary-cell-state-and-lifetime"><a class="doc-anchor" href="#ordinary-cell-state-and-lifetime">§</a>Ordinary cell state and lifetime</h3>
+<p>Only submit trusted local Rust. Compilation uses the developer’s normal
+file access. Wasm execution has no imports. Each call gets fresh memory,
+a 32 MiB memory limit and a fuel budget. The observation, committed state
+and complete transfer limits are 256 KiB, 512 KiB and 1 MiB respectively.
+Values must round-trip through JSON with the same Rust type. Use explicit
+numeric types when an initializer’s return type may change. An inferred
+binding keeps the initializer for type checking without running it again.</p>
+<p>Each session accepts 64 variables, 64 functions and 16 event names. Use
+<code>:history</code> for the last 64 submissions, <code>:stats</code> for compilation counters
+and <code>:reset</code> to discard definitions, values and subscriptions. Reset
+preserves history and the delivery cursor. Function replacement prepares
+dependent handlers before publishing the new scope. A handler can update
+bindings in its scope without overwriting later declarations.</p>
+<p>The eight most recently used modules and task artifacts share a cache.
+Active cell subscriptions also keep their own code alive. A module owns
+its Wasmi engine so eviction
+and the last handler release its translated functions together. The
+compiler retires its private incremental cache before the next build when
+the cache exceeds 128 MiB and removes its scratch directory at shutdown.
+Tools stops a rustc build after 60 seconds. It retains at most 64 KiB
+of compiler diagnostics and returns up to 4,096 characters to the editor.</p>
+</div></details></section></div></main></body></html>

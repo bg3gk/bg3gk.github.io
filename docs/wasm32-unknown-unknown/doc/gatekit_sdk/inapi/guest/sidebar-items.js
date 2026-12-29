@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["emit"],"struct":["Character","Combat","Game","HealthWatch","Input","Party","Reaction","ReactionStream","SessionGame","Ui","World"],"trait":["Transport"],"type":["WorldGame"]};

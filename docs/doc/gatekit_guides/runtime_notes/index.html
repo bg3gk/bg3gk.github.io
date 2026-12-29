@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="BG3 runtime notes"><title>gatekit_guides::runtime_notes - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module runtime_notes</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module runtime_<wbr>notes</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#bg3-runtime-notes" title="BG3 runtime notes">BG3 runtime notes</a><ul><li><a href="#physical-profile-startup" title="Physical profile startup">Physical profile startup</a></li><li><a href="#reproduce-the-system-observations" title="Reproduce the system observations">Reproduce the system observations</a></li><li><a href="#client-equipment-on-two-actors" title="Client equipment on two actors">Client equipment on two actors</a></li><li><a href="#inactive-window-clock" title="Inactive window clock">Inactive window clock</a></li><li><a href="#dx11-application-hdr-state" title="DX11 application HDR state">DX11 application HDR state</a></li><li><a href="#save-and-world-identity" title="Save and world identity">Save and world identity</a></li><li><a href="#story-dispatch" title="Story dispatch">Story dispatch</a></li><li><a href="#ui-identity-and-text" title="UI identity and text">UI identity and text</a></li><li><a href="#ui-and-input-on-steam-25605617" title="UI and input on Steam 25605617">UI and input on Steam 25605617</a></li><li><a href="#serialized-behaviour-on-steam-25605617" title="Serialized behaviour on Steam 25605617">Serialized behaviour on Steam 25605617</a></li><li><a href="#toolkit-19988805" title="Toolkit 19988805">Toolkit 19988805</a></li><li><a href="#macos-symbol-identities" title="macOS symbol identities">macOS symbol identities</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>runtime_<wbr>notes</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="bg3-runtime-notes"><a class="doc-anchor" href="#bg3-runtime-notes">§</a>BG3 runtime notes</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Match the full <a href="../files/crates/candlekeep/data/catalog.jsonl">catalog</a> SHA-256. Run
+<code>candlekeep --db CATALOG show ck:ID</code> for the binding, evidence and
+exclusions. RVAs and offsets are hexadecimal. Paired RVAs list DX11
+first, then Vulkan. Unless stated otherwise the build is Steam 27290467.</p>
+<h3 id="physical-profile-startup"><a class="doc-anchor" href="#physical-profile-startup">§</a>Physical profile startup</h3>
+<p><code>GetFileAttributesW</code> checks extended-length absolute paths before
+directory creation. The call sites are 40E656F / 411CB1F, 40E919D /
+411F77D and 40E9CAF / 412028F. On DX11 a denied query for an existing
+ancestor of Home can lead to a creation attempt and FileSystem error.</p>
+<p>An empty <code>ModCrashSanityCheck</code> can suppress selected modules before
+server startup. In Vulkan the directory check at 411F5D0 sets a flag
+at 411F6DD consumed at 3BC9E7F for Continue and explicit slots. Reading
+a mod PAK and <code>Public/profile8.lsf</code> can precede a rewrite of
+<code>Public/modsettings.lsx</code> retaining only GustavX. Check the loaded list.</p>
+<h3 id="reproduce-the-system-observations"><a class="doc-anchor" href="#reproduce-the-system-observations">§</a>Reproduce the system observations</h3>
+<p>For <code>ck:155–158</code>, resolve the current ID in the named system registration.
+The client world directory pointer is at +30 and its count at +3C.
+Each F8-byte row holds the instance at +0, ID at +8 and update at +18.
+Compare RCX to the instance and RDX to the world. The next frame was
+40184C9 / 401B8E9. Visibility can run separately from the other systems.</p>
+<h3 id="client-equipment-on-two-actors"><a class="doc-anchor" href="#client-equipment-on-two-actors">§</a>Client equipment on two actors</h3>
+<p>Use <a href="../paired_gear/index.html">paired gear</a> with <code>ck:206–211</code>.
+In Basic_Level_A a Dagger moved from <code>Dummy_Sheath → Dummy_Sheath_Hip_L</code>
+to <code>Dummy_Attachment → Dummy_R_Hand</code> (bones 1 → 26 and 2 → 68).
+Resolve the full part handle and rig again after each switch. An address
+can recur with a different skeleton. Check cinematic copies separately
+using <code>findings bg3.equipment.cinematic.ranged-main-hand</code>. Never force
+publication through <code>VisualsDesiredStateComponent</code>.</p>
+<p>Compare shield motion in its own anchor frame. On Astarion rig
+<code>58047479-d2b9-3711-5748-71c5490bc083</code> with shield
+<code>c8f65c0d-2cb5-42e4-b84a-7bbe5804e888</code> a stowed main hand crossbow
+drifted 75.568 mm between neutral controls on Vulkan.</p>
+<h3 id="inactive-window-clock"><a class="doc-anchor" href="#inactive-window-clock">§</a>Inactive window clock</h3>
+<p>At <code>ck:159–160</code> compare the counter delta to elapsed engine time within
+one generation. This measures application updates. A minimized Vulkan
+window can withdraw its surface. Recheck presentation separately.</p>
+<h3 id="dx11-application-hdr-state"><a class="doc-anchor" href="#dx11-application-hdr-state">§</a>DX11 application HDR state</h3>
+<p>For <code>ck:161–165</code> compare the <a href="../capture/index.html#ten-bit-dx11-control">DXGI control</a>
+with module SHA-256
+<code>a094cbad0f30802eff05fca7299e704d7dc7b54b1696eb0a504b9312598a1cd3</code>.
+On that DLL, Present, ResizeBuffers and SetColorSpace1 have RVAs
+81F0, 37700 and 48180. BG3’s caller counter at owner +4280 can advance
+even when Frame returns without presenting.</p>
+<p>From the call at 4092D28 check interface <code>3d585d5a-bd4a-489e-b1f4-3dbcb6452ffb</code>.
+The HRESULT checks at 409272E, 409274C and 409276E correspond to method
+offsets 128, 130 and 140. Check the support bit at 4092732. Failure
+clears BL at 4092772. The 28 metadata bytes at owner +43BC can persist
+in SDR. Neither format 24 nor the metadata proves active HDR.</p>
+<h3 id="save-and-world-identity"><a class="doc-anchor" href="#save-and-world-identity">§</a>Save and world identity</h3><div class="table"><table><thead><tr><th>Site</th><th>DX11 RVA</th><th>Vulkan RVA</th></tr></thead><tbody>
+<tr><td>Client state name switch</td><td>180B990</td><td>180C6A0</td></tr>
+<tr><td>Server state name switch</td><td>2A7A1C8</td><td>2A7A0D8</td></tr>
+<tr><td>Client Save state Enter</td><td>4252EC0</td><td>4289730</td></tr>
+<tr><td>Client Save ownership check</td><td>4253645</td><td>4289EB5</td></tr>
+<tr><td>Save message table</td><td>5552D20</td><td>5567930</td></tr>
+<tr><td>Save completion</td><td>17D4120</td><td>17D5190</td></tr>
+<tr><td>Completion ownership check</td><td>17D4142</td><td>17D51B2</td></tr>
+<tr><td>Save index append</td><td>17D8C2A</td><td>17D9C7A</td></tr>
+</tbody></table>
+</div>
+<p>For <code>ck:166–181</code>, the state pointer stores end at server 2A37F47 /
+2A37E57 and client 17EF016 / 17EFBB6. The original RunningListener
+bytes are <code>83 7a 04 12 0f 94 c0 88 81 30 01 00 00 b0 01 c3</code>. Both
+quickload and leaving for the menu can begin with 18 → 22.
+Check the client state’s machine back-reference at +8 and ID at +10.
+The client world has an active byte at +191 and storage at +210.
+The Running entry store at +192 need not persist.</p>
+<p>The message receiver table is at 56A8400 / 56BD060. Check the actual
+peer array and slot +8. For message 9D, R9+98 is zero at save stage 0
+and matches SaveTime at stages 1 and 3. On load it matches at stages 0
+and 3. The terminal byte at +150 is 1 on save and 0 on load.</p>
+<p>The loaded record at <code>ck:26</code> +100 can still describe the old slot after
+a new save. Its string length and capacity at +10 and +14 count bytes.
+Time is at +68. Resolve manager +154 and +158 through <code>ck:152</code> to
+GameSessionID and GameID. Compare client +D4 and the archive metadata.
+Numeric keys can recur across processes. On Vulkan the new save’s
+R9+84 and +88 matched the index before the loaded record changed.
+Check manager +70 (pointer), +78 (capacity), +7C (count) and stride 128.
+Capacity below 16 bytes selects inline slot text. On successful completion
+the manager clears +F8 for load or +F9 for save and sets +FD. The appended
+record’s +120 byte can be clear in a reconstructed index after restart.</p>
+<h3 id="story-dispatch"><a class="doc-anchor" href="#story-dispatch">§</a>Story dispatch</h3>
+<p>Use the <a href="../story_probe/index.html">Story Probe</a> for
+<code>ck:182–205</code>. On menu load a mapping without gameplay events can precede
+the mapping with LevelGameplayStarted. Verify the current row’s name,
+handle, arity and output ownership. Never free a borrowed string result.
+<code>TeleportTo</code> (80001019) and <code>GetDistanceTo</code>
+(8000110A) share a virtual table despite their different signatures.
+In local split screen the server check excludes phases 0, 1 and 4.
+It cannot identify player count or a remote role.</p>
+<div class="table"><table><thead><tr><th>Executable site</th><th>DX11 RVA</th><th>Vulkan RVA</th></tr></thead><tbody>
+<tr><td>GetFunctionMappings wrapper</td><td>3820D00</td><td>3820C30</td></tr>
+<tr><td>Mapping consumer target</td><td>38205A0</td><td>38204D0</td></tr>
+<tr><td>FreeFunctionMappings call / import</td><td>3820F1F / 524B9C8</td><td>3820E4F / 52629C0</td></tr>
+<tr><td>RegisterDIVFunctions call / import</td><td>3821B89 / 524BA48</td><td>3821AB9 / 5262A40</td></tr>
+<tr><td>DIV handle encoding</td><td>3824800</td><td>3824730</td></tr>
+<tr><td>Call argument conversion / dispatch</td><td>38248E1 / 3824917</td><td>3824811 / 3824847</td></tr>
+<tr><td>Query tail target</td><td>3824150</td><td>3824080</td></tr>
+<tr><td>Event queue dispatch</td><td>3825540</td><td>3825470</td></tr>
+<tr><td>Alternate ResetEventParaScratch call</td><td>2AAAD1E</td><td>2AAAC2E</td></tr>
+<tr><td>Server pointer load</td><td>5CD1CE</td><td>5CE13E</td></tr>
+</tbody></table>
+</div>
+<p>RegisterDIVFunctions receives [R12+10] in RCX and the callback block
+in RDX. The handle is <code>0x80000000 | (ordinal &lt;&lt; 3) | kind</code> with kinds
+1, 2 and 3 for calls, queries and events. The query tail extracts
+<code>(EDX &gt;&gt; 3) &amp; 0x1FFFFFF</code>. The event count at queue +1C belongs to
+the queue at wrapper +C0. The reset tail stack continues through
+2FFE75C / 2FFE5BC and 2A380F5 / 2A38005.</p>
+<p>On both images LevelLoaded occurred at server status 11. SavegameLoaded
+and LevelGameplayStarted occurred at 13. The latter carried tags 4 and 1
+with bytes 1 and 0 at argument +12. On Vulkan, events 8000219B, 80000793
+and 800007BB had first tag 6. Events 800021F3 and 80002203 had 5.
+All had +12 set. Query handles 8000179A, 80000B4A, 80000C5A,
+80000D42, 80000D4A and 80000C0A had first tag 5 and +12 clear.
+The declaration alone does not establish a runtime argument’s tag.</p>
+<h4 id="osiris-descriptors"><a class="doc-anchor" href="#osiris-descriptors">§</a>Osiris descriptors</h4>
+<p>In Osiris.dll, GetOsirisObject (48DD0) and GetAllocator (48DE0) load
+903B0 and 903B8. NoStoryLoaded (42A10) checks the dword at <code>[90390]+3FF0</code>
+and pointer at <code>[owner+8]+10</code> for zero. GetFunctionMappings writes name,
+handle, arity and type pointer at 3E6CF, 3E6D6 or 3E6F4, 3E70F and
+3E734 respectively. Tags are copied at 3E766. FreeFunctionMappings
+at 3E3C0 ends the borrowed row lifetime.</p>
+<p>The callback load and call sites are 31636 and 31643 for slot 88C78,
+54617 and 54621 for 88C80. The command caller releases its chain at
+3164B. For query strings check the output bitmap at 54650–5466A,
+types 4 and 5 at 54679–54696, payload read at 546C7 and destruction
+at 5499B–549E4. See <code>ck:193–195</code> for the intervening copy.</p>
+<p>The constructor at 50C40 clears link, payload, tag and ownership.
+SetType (50C20) stores DX and clears the payload. AllocateExternalEventString
+(502B0) stores a pointer at +8 and sets +12. Destruction frees linked
+successors through 6910. A borrowed GetRegion output reaching the allocator
+at 50CAE indicates lost ownership. The invalid free at 50CB1 involved
+DX11 4170783 and 4175721. Check cleanup on owned test descriptors only.</p>
+<h4 id="osiris-query-conversion"><a class="doc-anchor" href="#osiris-query-conversion">§</a>Osiris query conversion</h4>
+<p>The function table is at 88CA8 and the node database at 91420 (alias
+91540). Check the one-based ID bounds at AB2F–AB5F and 4523E–452B7.
+At 3E6AD follow tree entry +40 to function type +24, signature +18
+and name at signature +8. At 3E747–3E773 check the circular parameter
+list’s previous links at +8 and tags at +10.</p>
+<p>The query table’s +20 method at 54820 keeps node, tuple and adapter ID
+in R15, R12 and ESI. At 54879 and 5487C it forms <code>8 * (ESI - 1)</code>.
+The call at 5489C to 5B690 uses adapter +18, tuple capacity +84,
+variable index at element +A and validity bit 8 at +B. The definition
+table’s +20 method is BD80.</p>
+<p>In Basic_Level_A the three-argument identity adapters have column bytes
+<code>00 01 02 FF 00</code> and <code>00 01 02 00 00</code>. Only the first three contribute.
+Check the 0xB8-byte row, reverse pairs at node +1A/+1B and empty constants.
+The loop at 5B6C2–5B6CA reads columns at 5B6E4 and advances through
+the signature at 5BAF6–5BB14.</p>
+<p>At 548A1 R14 receives the intermediate list. At 54961–54969 the
+conversion through 3D5D0 follows +0 links to the sentinel at [R14+8]
+and reads typed values at +10. At 3D68B and 3D69E a tuple tag at +8
+becomes a descriptor tag at +10. Check type resolution at 3D699.
+String lookup at 3D703–3D727 uses the low 21 bits and 32-byte entries.
+The copy at 3D733 precedes linking at 3D767.</p>
+<p>For <code>ck:205, 212–213</code> follow the linked descriptors. At the pre-call
+site the intermediate at R14 pointed to Osiris+77EE8 with head R14+20.
+The Vulkan list had tags 11, 6, 5. On DX11 the first link jumped to
+RDX+40 and the next left the captured range. At 543D1 the method saves
+the head. Check the suffix at 75BE8, kind at 544D6, conversion at 544FA
+through 3CB50 and lookup through 91540. The dword saved at 54456 is
+compared at 54550 and restored at 5455A. AL is read at 5497B. Confirm
+dialog events separately.</p>
+<h4 id="dialog-signatures"><a class="doc-anchor" href="#dialog-signatures">§</a>Dialog signatures</h4>
+<p>Check these handles and ordered argument tags in the active mapping.
+The two Volo resources in <code>ck:187</code> are
+<code>f754e023-af3e-9ee6-d345-f7f88e7be0c8</code> and
+<code>ba7c506d-c743-5dc9-7d98-eeea7b4ef2a2</code>.</p>
+<div class="table"><table><thead><tr><th>Operation</th><th>Handle</th><th>Tags</th></tr></thead><tbody>
+<tr><td>SpeakerGetDialog</td><td>8000277A</td><td>5, 1, 11, 1</td></tr>
+<tr><td>DialogIsAutomated</td><td>80002782</td><td>11, 1</td></tr>
+<tr><td>DialogSpeakerHasLines</td><td>8000278A</td><td>11, 1, 1</td></tr>
+<tr><td>GetHasDefaultDialog</td><td>80002832</td><td>6, 1</td></tr>
+<tr><td>GetDefaultDialog</td><td>8000283A</td><td>6, 11</td></tr>
+<tr><td>DialogStartRequested</td><td>80000FAB</td><td>5, 5</td></tr>
+<tr><td>DialogStarted</td><td>80000F4B</td><td>11, 1</td></tr>
+<tr><td>DialogEnded</td><td>80000F7B</td><td>11, 1</td></tr>
+<tr><td>GetFlag</td><td>80000F1A</td><td>16, 5, 1</td></tr>
+<tr><td>GetFlagName</td><td>80000F3A</td><td>16, 4</td></tr>
+</tbody></table>
+</div><h3 id="ui-identity-and-text"><a class="doc-anchor" href="#ui-identity-and-text">§</a>UI identity and text</h3>
+<p>At <code>ck:203–204</code> verify the signed recursion count at RBX +0C and
+pointer-sized thread ID at +10 on every call. The instrumented return
+starts with <code>90 48 8b cb ff 15</code>. Use the original image for call bytes.
+For <code>ck:214–243</code> match the selected actor’s salted handle and dialog
+instance to the story speakers. ContinueAnswer can point to the sole
+enabled entry during speech with ShowAnswers false. In Russian,
+BodyText for Volo nodes <code>b960876e</code> and <code>bb90f8f8</code> had 97 and 11 UTF-8
+bytes. For the Nautiloid nursery include italic tags but exclude numbering
+and the separately rendered Investigation prefix.</p>
+<p>In Game.pak (<code>2c26183717b4511dadc00e07906932720b4f813c6a412fb4ea408cb02a08ec11</code>),
+<code>CharacterSheetTemplates_k.xaml</code> passes level and class at line 3186,
+level and race at 4289 to <code>hd678d4eeg181fg499dg9e81g2146ab24e03a</code>.
+<code>SaveLoad.xaml</code> line 493 and <code>SaveLoad_c.xaml</code> line 224 pass caption
+<code>hbbc4fb50ga17ag467dgb3b8g8db652071022</code> then version to
+<code>hf5795482g056ag446fgb664gfe2b0007058e</code>. Inspect the actual widget
+independently of the translated template.</p>
+<h3 id="ui-and-input-on-steam-25605617"><a class="doc-anchor" href="#ui-and-input-on-steam-25605617">§</a>UI and input on Steam 25605617</h3>
+<p>The DX11 and Vulkan PE headers start at decimal offsets 528 and 496.
+Check <code>ck:244–253</code> for root and dispatch sites. Both images contain 82
+direct references to the 21-byte <code>Noesis::Visual::GetView</code> accessor,
+including GetKeyboard, GetMouse, CaptureMouse and ReleaseMouseCapture.
+The same visual returned the same non-null view to GetMouse and GetKeyboard
+on <code>WT/High/WT_0</code>. The splash Panel caches <code>IsEnabled</code> in bit 14 at +118.</p>
+<div class="table"><table><thead><tr><th>Site</th><th>DX11 RVA</th><th>Vulkan RVA</th></tr></thead><tbody>
+<tr><td>SDL poll return for keys, mouse and axis</td><td>57AB6A</td><td>57B82A</td></tr>
+<tr><td>SDL poll return for controller buttons</td><td>57B562</td><td>57C232</td></tr>
+<tr><td>Controller target</td><td>57DC00</td><td>57E8D0</td></tr>
+<tr><td>Return from controller target</td><td>57ABAC</td><td>57B86C</td></tr>
+<tr><td>Outer indirect call return shared by the three devices</td><td>3DF8E51</td><td>3DF800F</td></tr>
+</tbody></table>
+</div>
+<p>The poll returns include native Windows D3D11. The DX11 controller
+stacks used DXVK 3.2. The prefilter subtracts 603, bounds the result
+to 52 and maps 650–652 to cases 2–4 before later dispatch. Stock
+SDL2.dll exports SDL_PushEvent at 1C160 and SDL_JoystickAttachVirtual
+at 1B860 but reports no virtual joystick support. The upstream 2.30.6
+DLL <code>2cc8f55e614a24eb3b42413668d82f34526d8b2aa3682f075a975d94ed7a55ad</code>
+supports virtual attachment and detach with the same 845 named exports and ordinals.</p>
+<p>In <code>Patch8_HotFix9.pak</code>, keyboard ModBrowser.xaml invokes
+<code>UpdateSearchCommand</code> with True on refresh. Lib_Keyboard.xaml passes
+the selected mod to <code>ToggleModEnabledStateCommand</code>. A PAK added at
+the main menu on DX11 can remain absent from Installed after refresh.
+On both images a copied save missed by the open Load Game list became
+available after restart. Check actual discovery before selection.</p>
+<p>The renderer windows exposed no direct MSAA children. For input mode,
+inspect <code>ComboItems</code>, <code>SelectedItem</code> and <code>Enabled</code> on the stock Gameplay
+option. A visible <code>Data.UIInputMethod</code> binding does not establish a
+writable property. On the controller splash page <code>UIAccept</code> plays
+<code>CloseSplashAnim</code>. Its completion trigger sends <code>OpenMainMenu</code>.</p>
+<h3 id="serialized-behaviour-on-steam-25605617"><a class="doc-anchor" href="#serialized-behaviour-on-steam-25605617">§</a>Serialized behaviour on Steam 25605617</h3>
+<p>In Basic_Level_A, <code>AnubisConfigName</code> is a FixedString. The placed
+character’s MapKey identifies the Creator. Join its Entity to
+Component.Handle, then follow TreeIndex, initialized state and variable
+range. Scalar indices differ across renderers. A Boolean set before
+the animation only confirms entry. The stock <code>CAMP_Companion.ann</code> uses
+<code>CUST_Drinking_01_Drink_Wine_Glass_A_3f6ab5b5-6c83-456d-932e-23a260378b6b</code>.
+In Patch8_HotFix10.pak the GustavX story
+<code>3f42e8f9d5811163a2b3423c2cfd123f47dbd6736df85159563090a5e45c0839</code>
+has one <code>MOO_WallTentacle_OublietteArrived</code> consumer in
+<code>Act2_MOO_WallTentacle</code>. It plays an effect on the target. Check parent
+goal activation independently.</p>
+<h3 id="toolkit-19988805"><a class="doc-anchor" href="#toolkit-19988805">§</a>Toolkit 19988805</h3>
+<p>Match the catalog DLL identities and the following editor images.</p>
+<div class="table"><table><thead><tr><th>Image</th><th>SHA-256</th></tr></thead><tbody>
+<tr><td>Glasses.exe</td><td><code>2e4fe7debf1f5e8dd275c49d4824c3fcb51ce270b8149012b1fc6be1b782a26e</code></td></tr>
+<tr><td>StoryPlugin.dll</td><td><code>22aa85620a03df45d2c0dff6ab62ddd714ba15436e26a4a4644aa800bacbed71</code></td></tr>
+<tr><td>OsirisBinding.dll</td><td><code>85799621cd99bb9fe8b0e5e53923a97c3c1a6a709edd3f0da2526b89b634b3b6</code></td></tr>
+</tbody></table>
+</div>
+<p>Glasses enters at 9C1DE through <code>mscoree.dll!_CorExeMain</code>, CLR token
+06000001. StoryPlugin imports <code>ls::ModManager::GetActiveMod</code> and
+<code>GetLoadOrderedModules</code>. EoCPlugin imports <code>osi::OsirisManager::CompileStory</code>
+from OsirisBinding. It takes two engine string references and returns
+false for a missing member at [RCX+10] at 3C6A.</p>
+<p><code>StoryEditor::OnReloadStoryClicked</code> calls the backend at IL_0005.
+<code>OnReloadStory</code> marshals to the main thread, checks <code>m_OsirisManager</code>
+and calls ReloadStory at IL_0046. <code>MEoCOsirisManager::ReloadStory</code>
+claims server tickets at IL_0021, obtains <code>esv.StoryImplementation</code> at
+IL_0026 and discards the Boolean returned by the call at IL_002C.
+This selects the editor session only.</p>
+<p><code>EocClient::CommandSetInputMode</code> accepts one string. <code>auto</code> sets policy,
+<code>keyboard</code> requests SetKeyboardMode(true) and <code>controller</code> requests
+device enum 3. The controller setter checks <code>AreInputTypeModeChangesBlocked</code>
+before passing the enum and true to <code>ls::InputManager</code>. The manager maps
+the all-ones sentinel to 3 and calls SetPlayerDevice for player zero.
+<code>ecl::InputController::SetControllerMode</code> takes a Boolean.
+These signatures establish neither connected hardware nor retail support.</p>
+<p>In NoesisGameUI.dll, <code>gui::ViewModelProvider::CreateComboItem</code> takes
+<code>__int64</code> and two <code>TranslatedString const&amp;</code> arguments and returns a Noesis
+pointer to <code>gui::VMEnumData</code>. The integer alone cannot identify a saved
+ordinal. The <code>Noesis::GUI::DisableInspector()</code> export in the Toolkit
+does not establish an active Inspector in retail.</p>
+<h3 id="macos-symbol-identities"><a class="doc-anchor" href="#macos-symbol-identities">§</a>macOS symbol identities</h3>
+<p>For demangled table SHA-256
+<code>91b6c4c56bc02014f521e32b15d16c7bc0e1f1d3a7d398596047642f8fcb2fe1</code>,
+<code>gui::DCWidget::OpenLoadGameDialogCommand</code> has key <code>00000001024BE9C8</code>.
+<code>gui::VMGameData::GetUIInputMethod() const</code> is distinct from
+<code>gui::VMComboBoxSetting::SetFromUISelectedItem(gui::VMEnumData*)</code>.
+The table also names <code>DCSavegames::DoInit</code>, <code>DCModBrowser::ToggleModEnabled</code>,
+<code>ModManager::RefreshAvailableMods</code> and the XamlProvider operations
+LoadXaml, PreloadXaml and ClearPreloadCache. No Windows ABI follows.</p>
+</div></details></section></div></main></body></html>

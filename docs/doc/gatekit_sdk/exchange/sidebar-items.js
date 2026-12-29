@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LIMIT","PROVIDE","RESPOND","RESULTS","REVISION","SUBMIT","TRANSFORM","UNIT_EXPORT","UNIT_SECTION"],"fn":["requires_engine_provider","units"],"struct":["Operation","Registration","Unit"],"type":["Exchange","Exported","Handler","Imported"]};

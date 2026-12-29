@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Give the controlled character faction points"><title>gatekit_guides::reputation - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module reputation</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module reputation</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#give-the-controlled-character-faction-points" title="Give the controlled character faction points">Give the controlled character faction points</a><ul><li><a href="#publish-the-ledger-from-console" title="Publish the ledger from Console">Publish the ledger from Console</a></li><li><a href="#build-and-run" title="Build and run">Build and run</a></li><li><a href="#how-the-guest-publishes" title="How the guest publishes">How the guest publishes</a></li><li><a href="#read-request-confirm" title="Read, request, confirm">Read, request, confirm</a></li><li><a href="#try-two-corrections" title="Try two corrections">Try two corrections</a></li><li><a href="#try-a-console-rule" title="Try a Console rule">Try a Console rule</a></li><li><a href="#observe-from-rust" title="Observe from Rust">Observe from Rust</a></li><li><a href="#observe-writes-and-crossings" title="Observe writes and crossings">Observe writes and crossings</a></li><li><a href="#follow-from-wasm" title="Follow from Wasm">Follow from Wasm</a></li><li><a href="#request-an-award-from-another-wasm-package" title="Request an award from another Wasm package">Request an award from another Wasm package</a></li><li><a href="#replace-the-guest" title="Replace the guest">Replace the guest</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>reputation</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="give-the-controlled-character-faction-points"><a class="doc-anchor" href="#give-the-controlled-character-faction-points">§</a>Give the controlled character faction points</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>This example keeps a score for a fictional faction, the Lantern Guild.
+A Rust/Wasm guest owns the scores and receipts for one world and one
+provider generation. No save, BG3 faction, approval value or engine
+decision changes. The provider labels its direct award and correction
+point <strong>Cheat</strong> and its reads and events
+<strong>Fair</strong>.</p>
+<p>Choose one provider for the exercise. <a href="#publish-the-ledger-from-console">Publish the editable script</a>
+to try the operations in a running world or <a href="#build-and-run">install the package</a>
+for activation at launch.</p>
+<p>To try a temporary rule alongside an installed mod, start with
+<a href="#try-a-console-rule">Try a Console rule</a>.</p>
+<h3 id="publish-the-ledger-from-console"><a class="doc-anchor" href="#publish-the-ledger-from-console">§</a>Publish the ledger from Console</h3>
+<ol>
+<li>Leave Reputation and Bonus uninstalled. The script needs no other
+package. For independent clients, build and install Observer, Favor,
+Penalty, Courier and Lookout using the commands below before launch.
+Bonus requires an installed provider.</li>
+<li>Start a developer session on the reference Steam build with one offline player.
+Enter a world, take control of a character and connect
+<code>gatekit-dev PROFILE</code>. Open Console with <strong>Ctrl+Shift+F12</strong>.</li>
+<li>In the script tab enter all of <a href="../files/sdk/examples/reputation/console.txt">console.txt</a>, including
+<code>:provider gatekit/reputation</code>. Use <strong>Preview</strong> to compile it. Check for
+seven exports. The live catalog still has no Reputation operations.
+Use <strong>Run</strong>, then enter <code>tasks</code> and <code>inapi.help ["gatekit/reputation"]</code>
+in the command tab. Each registration should show <code>"source":"console"</code>
+and the same <code>task</code> as the provider. Use <code>task.generation</code> for edits.
+The top-level <code>generation</code> describes the contract shared with clients.</li>
+<li>Follow <a href="#read-request-confirm">Read, request, confirm</a> and
+<a href="#try-two-corrections">Try two corrections</a>. The script declares the
+Transform point. Favor and Penalty implement its handlers. Use selector
+5 on both to remove them before testing the original rule again.</li>
+<li>For a fresh ledger append the current task ID and generation to the
+first line, for example <code>:provider gatekit/reputation 3 1</code>, then Run.
+Start <a href="#observe-writes-and-crossings">Observer</a> and
+<a href="#follow-from-wasm">Lookout</a> before issuing two awards of 12. Use
+<a href="#request-an-award-from-another-wasm-package">Courier</a> with keys 1 and
+2. Without Bonus or native corrections the scores are 12 and 24.
+Repeating the first request inside Courier still yields two writes in
+total and one entry at 24.</li>
+</ol>
+<p>Observer uses typed lookup at each request. The participant packages,
+Courier and Lookout declare optional imports, so they can start before
+the script. Host checks the actual schema at use. A saved reference
+cannot follow a new registration. Rediscover operations, restart readers
+and use fresh request data after each change of generation. Registered
+native handlers belong to their own packages and can contribute again
+when a matching provider appears.</p>
+<h4 id="edit-or-stop-the-running-script"><a class="doc-anchor" href="#edit-or-stop-the-running-script">§</a>Edit or stop the running script</h4>
+<p>For each edit use the current pair from <code>tasks</code>. Try changing
+<code>const MAX_CHANGES: usize = 1024;</code> to a limit of 1. Run the replacement.
+The first award succeeds. An exact retry returns its original ticket.
+A second key returns <code>Capacity</code>. Restore the original limit and replace
+again to start fresh. Omitting the pair attempts a new publication and
+cannot take over the current owner’s name.</p>
+<p>Tools compiles a complete crate and reads export names without starting
+the guest. Host prepares a new instance, checks all seven declarations
+and runs the operations in the game process. A compile error, failed
+preparation or incompatible schema leaves the old instance live.
+Closing Tools or Console leaves the provider running. In Console use
+<code>cancel-task ID GENERATION</code> to stop it. World exit also ends the script.
+After cancellation remove the two numbers before starting again.
+Retirement discards the private ledger and receipts. It cannot reverse
+effects that other clients have already committed.</p>
+<h3 id="build-and-run"><a class="doc-anchor" href="#build-and-run">§</a>Build and run</h3>
+<p>Install the <code>wasm32-unknown-unknown</code> target for the pinned Rust toolchain.
+Build from the SDK root so the projects can share their declarations.
+Install all four GKM files from their respective <code>dist</code> folders in one
+modded profile. Reputation supplies the Wasm entry. Observer, Favor and
+Penalty are independent native packages.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit --project sdk/examples/reputation/gatekit.toml package
+gatekit --project sdk/examples/observer/gatekit.toml package
+gatekit --project sdk/examples/favor/gatekit.toml package
+gatekit --project sdk/examples/penalty/gatekit.toml package</code></pre></div>
+<p>Start a developer session on the reference Steam build with one offline local player.
+Enter a world and take control of a character. Open Console with
+Ctrl+Shift+F12 or connect with <code>gatekit-dev</code> and the profile path.
+The provider works alone. The three native examples need developer mode.
+To observe the same stream with a second Wasm package, <a href="#follow-from-wasm">install Lookout</a>.
+Try the <a href="#request-an-award-from-another-wasm-package">Wasm consumer and modifier</a>
+separately or install them after the exercises below. The modifier changes
+the expected awards as soon as it is active.</p>
+<h3 id="how-the-guest-publishes"><a class="doc-anchor" href="#how-the-guest-publishes">§</a>How the guest publishes</h3>
+<p>The <a href="../files/sdk/examples/reputation/gatekit.toml">manifest</a> selects a Wasm entry. The SDK’s <code>provider</code>
+feature enables <a href="../extensions/index.html#publish-from-a-rust-guest">typed publication</a>.
+The <a href="../files/sdk/examples/reputation/lib.rs">factory</a> registers the queries, watched event, transform and
+action once per instance. The <code>wasm_provider!</code> declaration lists the same
+seven services for offline discovery. No game pointer, host callback or
+native client enters the guest.</p>
+<p>Host supplies the caller, world, call ID and an optional controlled target.
+The action first inspects the ledger without changing it. A duplicate can
+return a receipt immediately. A new request yields a snapshot for every
+participant. After collecting proposals Host resumes the action with a
+decision. The guest checks control, target and revision again and stages
+one fact with the score after a successful write. A new world initializes
+an empty ledger on first use.</p>
+<h3 id="read-request-confirm"><a class="doc-anchor" href="#read-request-confirm">§</a>Read, request, confirm</h3>
+<p>In Console, run these commands independently.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.party.controlled
+inapi.help
+inapi.help [&quot;gatekit/reputation&quot;]
+inapi.help [&quot;gatekit/reputation/read&quot;]</code></pre></div>
+<p>Copy the returned <code>console_example</code> for <code>read</code>. In <code>gatekit-dev</code>, use
+the JSON request below and then send the returned <code>gatekit_dev</code> object.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.help&quot;,&quot;args&quot;:[&quot;gatekit/reputation/read&quot;]}</code></pre></div>
+<p>Each call to <code>inapi.invoke</code> queues one delivery. Match its ticket to the
+<code>extension</code> record in Console results or the action receipt in
+<code>gatekit-dev</code>. Check for errors before using <code>output</code>. The initial
+<code>value</code> and <code>revision</code> are both zero. Check the world and full instance
+against the controlled character. The UUID here is an array of 16 bytes
+in canonical order.</p>
+<ol>
+<li>Ask for <code>inapi.help ["gatekit/reputation/change"]</code>. In its invocation
+example replace the request’s <code>world</code>, <code>uuid</code>, <code>instance</code> and <code>revision</code>
+with the four fields from <code>read</code>. Keep the operation’s own token,
+<code>"amount":12</code> and <code>"key":"1"</code>. Send it once.</li>
+<li>The output ticket identifies the provider’s decision. Ask for help on
+<code>gatekit/reputation/result</code> and invoke its example with <code>{"key":"1"}</code>.
+Match the provider ticket and check <code>applied</code>, <code>value</code> and <code>revision</code>.
+With no handlers these are 1, 12 and 1.</li>
+<li>Invoke <code>read</code> again to observe the current score. Repeat the exact
+change through the same client to recover the original ticket without
+a second write. Another caller or different input with key 1 conflicts.</li>
+</ol>
+<p>Use decimal strings for 64-bit numbers. Use a fresh nonzero key for
+each new request. Reserve keys below 2^63 for manual commands.
+Each world and guest generation can retain up to 1,024 accepted keys and
+4,096 proposals in total, including rejected decisions. A change that
+would exceed either limit returns <code>Capacity</code> before staging a write.
+Existing receipts still work. Rediscover the operations when the world
+or provider registration changes.</p>
+<h3 id="try-two-corrections"><a class="doc-anchor" href="#try-two-corrections">§</a>Try two corrections</h3>
+<p>In Console use <code>run ["gatekit/favor"]</code> to discover Favor. Check the
+returned package, revision, session, generation and world. Replace the
+quoted package ID with that complete JSON object and append a selector as
+the second argument. For example, given this <strong>sample</strong> target, the
+registration command would be</p>
+<div class="example-wrap"><pre class="language-text"><code>run [{&quot;session&quot;:&quot;1&quot;,&quot;package&quot;:&quot;gatekit/favor&quot;,&quot;revision&quot;:&quot;0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&quot;,&quot;generation&quot;:1,&quot;world&quot;:1},1]</code></pre></div>
+<p>Use the live target for each package and verify delivery in results.
+After registering Favor with selector 1, request
+another 12 with fresh target data and a new key. Expect 18 as the change.
+Discover <code>gatekit/penalty</code>, use selector 1 and repeat with another key. Both
+callbacks see 12. They propose 18 and −6, so the conflict leaves 12.
+Read the two proposals with <code>gatekit/reputation/vote</code>, using the key
+and indices 0 and 1. Each result includes a zero-padded ASCII owner,
+registration token, kind and proposed value.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th>Effect on the selected participant</th></tr></thead><tbody>
+<tr><td>1</td><td>Favor adds 6 to the request. Penalty subtracts 18.</td></tr>
+<tr><td>2</td><td>Propose 6 extra points, matching Favor.</td></tr>
+<tr><td>3</td><td>Abstain.</td></tr>
+<tr><td>4</td><td>Cancel. This point explicitly allows cancellation.</td></tr>
+<tr><td>5</td><td>Remove this handler. Use 1 to register again.</td></tr>
+<tr><td>6</td><td>Try a duplicate while registered. Verify the previous handler still contributes.</td></tr>
+</tbody></table>
+</div>
+<p>Change one selector at a time and inspect the next decision. Check the
+original receipt again after removing both handlers. The previous votes
+remain available. Result reasons are 0 original, 1 replaced, 2 conflict,
+3 cancelled, 4 invalid and 5 score overflow. The last three keep the
+previous score and revision. Votes use 0 abstain, 1 replace, 2 cancel
+and 3 invalid.</p>
+<h3 id="try-a-console-rule"><a class="doc-anchor" href="#try-a-console-rule">§</a>Try a Console rule</h3>
+<p>Start with a fresh ledger. <a href="#build-and-run">Build and install</a> Reputation,
+Observer and Favor. Leave Bonus out and keep Penalty inactive. Connect
+<code>gatekit-dev PROFILE</code> to a developer session in a world and keep control
+of the same character. In Console, run</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;gatekit/reputation/adjust&quot;,1]</code></pre></div>
+<p>Expect <code>source</code> equal to <code>package</code>, <code>kind</code> equal to <code>transform</code>,
+<code>available</code> and <code>cancel</code> both true. Compare the request and response
+with <a href="../files/sdk/examples/reputation/adjust.rs">adjust.rs</a>. This client-side Cheat point belongs to
+Reputation. Only its <code>change</code> action opens it. BG3 approval stays separate.</p>
+<p>Use the <a href="#try-two-corrections">live targets</a> for Favor and Observer.
+Register Favor with selector 1. In each row below, use Observer selector
+2 once to request 12. Check its log for the key, ticket, matching outcome
+and fresh read. In Console, use the <code>console_example</code> from
+<code>inapi.help ["gatekit/reputation/vote"]</code> with that key as a decimal string
+and each index from zero to <code>votes - 1</code>. Match the owners and values.</p>
+<div class="table"><table><thead><tr><th>Before requesting 12</th><th style="text-align: right">Favor</th><th style="text-align: right">sample/rule</th><th>Reason</th><th style="text-align: right">Score</th><th style="text-align: right">Revision</th></tr></thead><tbody>
+<tr><td>Favor alone</td><td style="text-align: right">18</td><td style="text-align: right">—</td><td>1 replaced</td><td style="text-align: right">18</td><td style="text-align: right">1</td></tr>
+<tr><td>Run the rule</td><td style="text-align: right">18</td><td style="text-align: right">18</td><td>1 replaced</td><td style="text-align: right">36</td><td style="text-align: right">2</td></tr>
+<tr><td>Replace the rule</td><td style="text-align: right">18</td><td style="text-align: right">24</td><td>2 conflict</td><td style="text-align: right">48</td><td style="text-align: right">3</td></tr>
+<tr><td>Cancel the rule</td><td style="text-align: right">18</td><td style="text-align: right">—</td><td>1 replaced</td><td style="text-align: right">66</td><td style="text-align: right">4</td></tr>
+</tbody></table>
+</div>
+<ol>
+<li>After the first row, paste <a href="../files/sdk/examples/reputation/transform.txt">transform.txt</a> into Script.
+<strong>Preview</strong> should show <code>gatekit/reputation/adjust</code>, generation 1
+and <code>activated: false</code>. Choose <strong>Run</strong>. In the command tab use <code>tasks</code>
+to find <code>transform</code> equal to <code>sample/rule</code>. Disconnect Tools for the
+second row. Both participants propose 18 from the same input of 12.</li>
+<li>Reconnect Tools. Append the current task ID and generation to the
+first line, for example <code>:transform sample/rule 3 1</code>. Change
+<code>checked_add(6)</code> to <code>checked_add(12)</code> and run again. Check <code>tasks</code>
+for the new generation. The next decision has just two votes.
+They disagree, so Reputation applies the original 12.</li>
+<li>Run <code>cancel-task ID GENERATION</code> using the current pair. An old pair
+cannot remove the edit. Check that only Favor votes on the last
+request. Previous receipts still show their original votes.</li>
+</ol>
+<p>The script includes the same declaration as Favor and Bonus. Copy it
+unchanged when editing the handler. Use <code>Proposal::Abstain</code> to skip a
+request. An invalid proposal, trap or fuel exhaustion invalidates the
+decision and retires the rule. Read the receipt before taking further
+action. Use a fresh task after a provider replacement or world change.</p>
+<h3 id="observe-from-rust"><a class="doc-anchor" href="#observe-from-rust">§</a>Observe from Rust</h3>
+<p>Discover <code>gatekit/observer</code>, use selector 1 and check the mod log. Selector 2
+requests 12 under a fresh key and checks the result against another read.
+Selector 3 tries key 1, so run it only after another caller owns that key.
+Selector 4 reads the recorded outcome for key 1.</p>
+<p>Selector 5 compares the reference saved by selector 1 with a fresh
+lookup. Use it after <a href="#replace-the-guest">replacing the guest</a>.</p>
+<h3 id="observe-writes-and-crossings"><a class="doc-anchor" href="#observe-writes-and-crossings">§</a>Observe writes and crossings</h3>
+<p>Use a fresh world with no corrections. In Observer, run selector 6 to
+follow writes and 7 to watch the threshold. Both capture the current
+character’s UUID and instance once. Changing control leaves each reader on
+its original target. Use selector 10 to flush the trace to the mod log.
+Look for the initial score and cursor, then <code>Pending</code>. Each <code>Wake</code> resumes
+an async task. Only selector 10 writes the buffered stream trace to disk.</p>
+<div class="table"><table><thead><tr><th>Observer selector</th><th>Reader</th><th>Effect</th></tr></thead><tbody>
+<tr><td>6 / 8</td><td>0</td><td>Start / stop the write stream.</td></tr>
+<tr><td>7 / 9</td><td>1</td><td>Start / stop the first watch for at least 20 points.</td></tr>
+<tr><td>11 / 12</td><td>2</td><td>Start / stop an independent watch with the same condition.</td></tr>
+<tr><td>10</td><td>All</td><td>Flush up to 8 KiB of trace, active readers and wake timings.</td></tr>
+</tbody></table>
+</div>
+<p>Run <code>change</code> with each amount below. Read the new revision and use a new
+key each time. Flush the trace between steps. Match the fact’s key and
+ticket against <code>result</code>. Read the recorded proposals with <code>vote</code> when
+modifiers participate.</p>
+<div class="table"><table><thead><tr><th style="text-align: right">Amount</th><th style="text-align: right">Score</th><th style="text-align: right">Revision</th><th>Write</th><th>Watch</th></tr></thead><tbody>
+<tr><td style="text-align: right">12</td><td style="text-align: right">12</td><td style="text-align: right">1</td><td>0 → 12</td><td>None</td></tr>
+<tr><td style="text-align: right">12</td><td style="text-align: right">24</td><td style="text-align: right">2</td><td>12 → 24</td><td>Enter</td></tr>
+<tr><td style="text-align: right">12</td><td style="text-align: right">36</td><td style="text-align: right">3</td><td>24 → 36</td><td>None</td></tr>
+<tr><td style="text-align: right">0</td><td style="text-align: right">36</td><td style="text-align: right">4</td><td>36 → 36</td><td>None</td></tr>
+<tr><td style="text-align: right">−17</td><td style="text-align: right">19</td><td style="text-align: right">5</td><td>36 → 19</td><td>Leave</td></tr>
+</tbody></table>
+</div>
+<p>Start reader 2 at revision 2. Its initial snapshot already matches the
+predicate. It sees just the leave. Stop reader 1 before the final write
+to verify that reader 2 continues. An accepted zero award advances the
+revision and emits a write. A retry, veto, invalid proposal, overflow or
+stale request produces no write. If the reply is lost after commit, check
+<code>result</code> in the same world and generation. Never retry with a fresh key
+to recover a lost reply.</p>
+<p>To follow the same key elsewhere, run
+<code>inapi.help ["gatekit/reputation/written"]</code>. Copy the live token and world
+as strings, then replace the sample UUID bytes and instance with the
+fields from <code>read</code>. For example, with sample token 7 and world 1, use
+these Console commands.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.event [&quot;gatekit/reputation/written&quot;,&quot;7&quot;,&quot;1&quot;,{&quot;uuid&quot;:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],&quot;instance&quot;:&quot;1&quot;}]
+inapi.watch [&quot;gatekit/reputation/written&quot;,&quot;7&quot;,&quot;1&quot;,{&quot;uuid&quot;:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],&quot;instance&quot;:&quot;1&quot;},&quot;value&quot;,20]
+inapi.unwatch
+inapi.unevent</code></pre></div>
+<p>In a connected <code>gatekit-dev</code> session use the same arguments. Keep the
+session open to receive updates. The last two commands stop delivery.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;extensionEvent&quot;,&quot;args&quot;:[&quot;gatekit/reputation/written&quot;,&quot;7&quot;,&quot;1&quot;,{&quot;uuid&quot;:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],&quot;instance&quot;:&quot;1&quot;}]}
+{&quot;op&quot;:&quot;extensionWatch&quot;,&quot;args&quot;:[&quot;gatekit/reputation/written&quot;,&quot;7&quot;,&quot;1&quot;,{&quot;uuid&quot;:[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],&quot;instance&quot;:&quot;1&quot;},&quot;value&quot;,20]}
+{&quot;op&quot;:&quot;extensionUnwatch&quot;}
+{&quot;op&quot;:&quot;extensionUnevent&quot;}</code></pre></div>
+<p>The linked <code>gatekit/reputation/score</code> query reads the ledger for exactly
+that key in the current world. Unwritten keys return zero, which does
+not prove a character exists. A history gap ends the native reader with
+<code>Changed</code>. Start a new watch for a fresh snapshot. Missing facts and
+intermediate crossings cannot be recovered from that snapshot.</p>
+<h3 id="follow-from-wasm"><a class="doc-anchor" href="#follow-from-wasm">§</a>Follow from Wasm</h3>
+<p>Build <a href="../files/sdk/examples/lookout/lib.rs">Lookout</a> from the SDK root.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit --project sdk/examples/lookout/gatekit.toml package</code></pre></div>
+<p>Install its GKM and Reputation in a fresh modded profile. Leave modifiers
+disabled. Enter a world with a controlled character and a zero score. Use
+the <a href="#read-request-confirm">read and change commands</a> above. Look up these
+two operations in Console.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.help [&quot;gatekit/lookout/follow&quot;]
+inapi.help [&quot;gatekit/lookout/status&quot;]</code></pre></div>
+<p>Copy the live invocation for <code>follow</code>, first with <code>{"mode":1}</code> for writes
+and then with <code>{"mode":2}</code> for crossings. Each call starts one listener
+on the current character. Check <code>status</code> with <code>{"faction":1}</code> after each
+step. Reading status does not advance either listener. Stop a listener
+before starting it again. A duplicate start returns <code>Conflict</code>.</p>
+<div class="table"><table><thead><tr><th>Action</th><th>Expected result</th></tr></thead><tbody>
+<tr><td>Add 12 twice with keys 1 and 2.</td><td>Two writes, one entry at 24. Compare the second ticket with <code>result</code>.</td></tr>
+<tr><td>Add 12 with key 3.</td><td>Three writes, still one entry.</td></tr>
+<tr><td>Send mode 4, then mode 2.</td><td>A new watch starts at 36 without an entry.</td></tr>
+<tr><td>Send mode 3, then subtract 17 with key 4.</td><td>The write listener has stopped. The watch reports a leave at 19.</td></tr>
+<tr><td>Send mode 4.</td><td>Both listeners have stopped.</td></tr>
+</tbody></table>
+</div>
+<p>The event task also requests the score from its continuation. The watch
+evaluates the state attached to each write, even when several writes
+arrive before delivery. A provider replacement ends the old streams.
+Look up the new operations and start new listeners. Replacing Lookout
+discards its counters and pending waits while Reputation keeps its ledger.</p>
+<h3 id="request-an-award-from-another-wasm-package"><a class="doc-anchor" href="#request-an-award-from-another-wasm-package">§</a>Request an award from another Wasm package</h3>
+<p>Build <a href="../files/sdk/examples/courier/lib.rs">Courier</a> and <a href="../files/sdk/examples/bonus/lib.rs">Bonus</a> with
+the same SDK. Install both packages alongside Reputation. For the examples
+below start a fresh ledger and leave the native handlers unregistered.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit --project sdk/examples/courier/gatekit.toml package
+gatekit --project sdk/examples/bonus/gatekit.toml package</code></pre></div>
+<ol>
+<li>In Console look up <code>inapi.help ["gatekit/courier/check"]</code>. Invoke its
+live example with <code>{"mode":1}</code> to read and save the provider reference.
+Mode 2 uses the saved reference. Modes 3 and 4 try an unknown name and
+generation 2 of <code>read</code> respectively. Both lookups should fail. These two
+unavailable optional imports in Courier’s manifest are intentional.</li>
+<li>Start Observer selectors 6 and 7 to follow actual writes and threshold
+crossings. Find <code>inapi.help ["gatekit/courier/award"]</code> and copy its
+invocation with <code>{"key":"1","amount":12,"repeat":1}</code>. Courier resolves
+three services, reads the controlled target and asks for 12 points.
+Bonus proposes 18. After receiving a ticket Courier explicitly resends
+the exact same request and checks that the ticket matches.</li>
+<li>Courier reads the receipt and reads the character again. Check
+<code>decided</code>, <code>value</code> and <code>observed</code> for 18 and both revisions for 1.
+Independently inspect Reputation’s <code>result</code> by key and flush Observer
+with selector 10. Expect one write. Run Observer selector 3 to check
+that another caller cannot reuse key 1.</li>
+<li>Use a fresh key and <code>"repeat":0</code> for each subsequent request. Register
+Penalty with selector 1, then 2, then 4, requesting 12 each time. The
+conflict keeps 12 and crosses the threshold. Agreement gives 18. Veto
+leaves the score and revision unchanged. Use <code>vote</code> to check each
+contributor’s owner, token and proposal.</li>
+</ol>
+<p>To replace Bonus, build one feature at a time from the checkout root.
+Use the same <a href="#replace-the-guest">reload procedure</a> with package ID
+<code>gatekit/bonus</code> and <code>GateKit_Bonus.wasm</code>. Use Bonus’s own manifest and
+the resulting <code>bonus.wasm</code> as its entry. Keep the same operation imports.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo build --manifest-path sdk/examples/bonus/Cargo.toml --target wasm32-unknown-unknown --release --locked --features double</code></pre></div>
+<p>Remove Penalty with selector 5. With <code>double</code>, a request for 12 should
+yield 24. With <code>disabled</code>, Bonus withdraws its registration, leaving
+12 and no votes. To test a failed caller, build Courier with <code>trap</code>
+and stage <code>courier.wasm</code> as <code>GateKit_Courier.wasm</code> for <code>gatekit/courier</code>.
+Its award handler traps after receiving the first ticket. Inspect
+<code>gatekit/reputation/result</code> by key and read the current score directly.
+Never infer rejection from the missing reply or retry automatically.</p>
+<p>After replacing Reputation itself, Courier’s saved reference should
+fail in mode 2. Use mode 1 to acquire a new one. This check needs the
+same Courier instance throughout, so run it before replacing Courier.</p>
+<h3 id="replace-the-guest"><a class="doc-anchor" href="#replace-the-guest">§</a>Replace the guest</h3>
+<p>Run Observer selector 1 in the current world and start readers 0 and 1.
+Stage the complete unpacked replacement package with <code>manifest.toml</code>
+and <code>GateKit_Reputation.wasm</code> under the connected tool’s
+<code>staging.code/gatekit/reputation/</code>. Keep the installed package intact.
+Send this action in <code>gatekit-dev</code>.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;reload&quot;,&quot;args&quot;:[&quot;gatekit/reputation&quot;]}</code></pre></div>
+<p>Match the ticket to the action receipt and check <code>committed</code>. An
+incompatible schema keeps the old registrations, waits and ledger.
+A successful replacement ends the old readers and starts an empty
+ledger, even in the same world. Flush Observer with selector 10 and try
+selector 5. The saved reference fails and the new lookup reads zero.
+Rediscover the event and start new readers. Check built-in queries
+independently.</p>
+<p>For isolated tests build one optional Cargo feature at a time with
+<code>cargo build --manifest-path sdk/examples/reputation/Cargo.toml --target wasm32-unknown-unknown --release --locked --features bad-schema</code>.
+Use the resulting <code>reputation.wasm</code> as the staged Wasm entry. Remove or
+regenerate <code>index.cbor</code> in the staging copy after replacing the entry.
+An old checksum can prevent loading the candidate. The
+<code>bad-schema</code> build changes a signed score to unsigned at equal width.
+The <code>replacement</code> build changes the artifact while keeping all schemas.
+The <code>trap</code>, <code>invalid-reply</code> and <code>fuel</code> builds fail after preparing a write.</p>
+<p>Host validates the complete guest response before publishing. A trap,
+fuel exhaustion, malformed reply or failed journal append retires the
+instance. A partial ledger cannot be read and no fact is delivered for
+that attempt. Earlier state in that instance becomes unavailable. Recovery
+requires a fresh instance, without replaying uncertain actions.</p>
+<p>See the <a href="../files/sdk/examples/reputation/contracts.rs">declarations</a>, <a href="../files/sdk/examples/reputation/lib.rs">provider</a>,
+<a href="../files/sdk/examples/reputation/state.rs">ledger</a>, <a href="../files/sdk/examples/observer/lib.rs">observer</a> and
+<a href="../files/sdk/examples/observer/streams.rs">async readers</a>. The
+<a href="../files/sdk/examples/favor/participant.rs">participant</a> supplies only a proposal.</p>
+</div></details></section></div></main></body></html>

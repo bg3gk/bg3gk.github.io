@@ -1,0 +1,137 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Reviewing BG3 UI observations"><title>gatekit_guides::live_provider_ui - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module live_provider_ui</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module live_<wbr>provider_<wbr>ui</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#reviewing-bg3-ui-observations" title="Reviewing BG3 UI observations">Reviewing BG3 UI observations</a><ul><li><a href="#replay-an-observation" title="Replay an observation">Replay an observation</a></li><li><a href="#reproduce-a-comparison" title="Reproduce a comparison">Reproduce a comparison</a></li><li><a href="#gameplay-input-options" title="Gameplay input options">Gameplay input options</a></li><li><a href="#sampling-and-field-evidence" title="Sampling and field evidence">Sampling and field evidence</a></li><li><a href="#build-25605617-observations" title="Build 25605617 observations">Build 25605617 observations</a></li><li><a href="#engine-observations-on-steam-25605617" title="Engine observations on Steam 25605617">Engine observations on Steam 25605617</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>live_<wbr>provider_<wbr>ui</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="reviewing-bg3-ui-observations"><a class="doc-anchor" href="#reviewing-bg3-ui-observations">§</a>Reviewing BG3 UI observations</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Compare declarations and extracted resources against independently reviewed
+frames. The observation database opens read-only. They
+cannot grant input authority or publish findings. A report identifies the
+selected inputs and distinguishes them from a recorded claim on the same
+subject, renderer, executable SHA-256 and package SHA-256. A withdrawal applies
+only to its binding and operation. Preserve immutable receipt and trace keys
+through renames and withdrawals.</p>
+<h3 id="replay-an-observation"><a class="doc-anchor" href="#replay-an-observation">§</a>Replay an observation</h3>
+<p>Build <code>gatekit-live-provider</code> and <code>review-frame</code> in the same package.
+<code>review-frame PROFILE SESSION_ID PRIVATE_BMP_FILENAME OBSERVATION</code>
+compares a private 32-bit DIB with an operator’s single-line observation.
+It prints the capture key and reports any matching recorded review.
+<code>gatekit-live-provider PROFILE REVIEWED_FRAME_KEY menu|world</code> runs agreement,
+conflict, preference and release on that immutable frame. The label comes
+from the operator. The replay rejects each attempted write. Neither tool
+grants authority or records new findings.</p>
+<p>For a named Manager profile, use the workspace root. Capture checks use
+its own installed game view. The completed start, game and exit records
+must identify the same workspace, installation, launcher and process
+creation FILETIME. The frame timestamp must fall inside that renderer
+generation. An incomplete record cannot establish that a reused PID
+belongs to the observation.</p>
+<h3 id="reproduce-a-comparison"><a class="doc-anchor" href="#reproduce-a-comparison">§</a>Reproduce a comparison</h3>
+<p>Build the tools together with
+<code>cargo build --locked --offline -p gatekit-live-provider --bin ui-asset --bin ui-frame --bin review-ui-action --bin review-input-option</code>.
+Use a private project profile, the pinned LSLib distribution, and an empty
+working directory for extractions. Supply the frame keys in observation order.
+The original BMP must match the private screenshot path, PID, timestamp,
+attempt and SHA-256 in its reviewed record. A missing or withdrawn read,
+ambiguous control or inconsistent image cannot establish an outcome.</p>
+<ul>
+<li><code>ui-asset MENU.xaml --inspect root</code> prints the root. Use <code>load-game</code> for the
+unique LoadGameOpen binding or <code>parameter-bindings</code> for ordered source
+declarations. Static controls have no runtime action authority.</li>
+<li><code>ui-asset MENU.xaml --request REQUEST.json --emit-style-action OUTPUT.xaml</code>
+resolves <a href="../files/crates/live-provider/ui-main-menu/open-saves.json">the load-list declaration</a>.
+Use <code>--emit-loaded-press</code> with <a href="../files/crates/live-provider/ui-main-menu/research-panel/open-details.json">the panel declaration</a>
+on the composed menu. Retain the compiler’s standard output as the report.</li>
+<li><code>ui-frame review FRAME.bmp GateKitResearchResult details</code> reads an ordered
+marker across adjacent scan lines. A matching marker supports visibility
+in that image. Absence alone cannot establish hidden state. Use
+<code>ui-frame review FRAME.bmp KEY... mode</code> for one to eight distinct input
+indicators. More than one visible candidate is ambiguous.</li>
+<li><code>review-ui-action PROFILE BEFORE AFTER PAK REQUEST.json REPORT STAGING LSLIB WORK [PANEL.xaml]</code>
+re-extracts the stock menu and packaged markup, checks target and expected
+state, and compares the compiler report and complete resource bytes.
+For <code>prospective-declaration</code> the package, request and report must predate
+game startup. Timestamps alone cannot authenticate staging.
+<code>retrospective-equivalence</code> establishes byte equivalence only.
+The panel requires prospective staging and the <a href="../files/crates/live-provider/ui-main-menu/research-panel/Panel.xaml">source panel</a>.</li>
+<li>For <code>prospective-module-enable</code>, replace the panel argument with
+<code>UNCHECKED CHECKED UNCHANGED HUD MODULE_RECEIPT SESSION_RECEIPT [HOT_EMPTY]</code>.
+<code>BEFORE</code> and <code>AFTER</code> identify Pause and Load Game. The optional empty
+Installed frame must precede the other trial in a separate process.
+Require a matching save module list and a distinct save-to-session
+correlation for the exact renderer, build, PID and session.</li>
+<li><code>review-ui-action override-cycle PROFILE PAK LSLIB WORK STAGE_NS BASELINE HOT REOPENED REFRESHED COLD INSTALLED</code>
+compares six observations across two processes. The first four belong
+to one session. The last two belong to the restarted session. Check
+publication time between baseline and hot observations, unchanged
+Installed pixels after reopen and Refresh, and result-marker counts
+of zero and one in the hot and cold menu respectively.</li>
+</ul>
+<p>Each review needs an independent account of inputs, the visual result and
+the relevant staging conditions. Preserve the reviewer and procedure with
+the evidence. Time limits and timers in diagnostic resources cannot prove
+completion. The comparisons do not establish a live call, delivery by a
+particular device, or satisfaction of a frame deadline.</p>
+<h3 id="gameplay-input-options"><a class="doc-anchor" href="#gameplay-input-options">§</a>Gameplay input options</h3>
+<p>Use <code>review-input-option PROFILE FIRST SECOND THIRD PAK TRIAL LSLIB WORK [LAST]</code>.
+For a selection, pass the value on reopening (<code>Automatic</code>, <code>Keyboard</code> or <code>Controller</code>). For
+<code>bounded-return</code> use the automatic, owned and restored observations.
+For <code>bounded-superseded</code> supply all four observations including the late one.
+Use <code>review-input-option controller-route PROFILE ROW FOLLOWUP PAK title|world LSLIB WORK</code>
+for gamepad startup. Check the private desktop, launch layout, absence of
+desktop input at launch, PID, image, session and both Core and Clairmont
+resources. The visible state of a widget does not establish ownership of
+the layout, reception of an event, or persistence on another surface.</p>
+<p>Track the view model of the selected widget and the exact field.
+Arm release only after confirming the matching change. Invalidate
+the pending release on another change or unload. An independent
+selection of the same value without an event is unobservable.</p>
+<h3 id="sampling-and-field-evidence"><a class="doc-anchor" href="#sampling-and-field-evidence">§</a>Sampling and field evidence</h3>
+<p>For an isolated, verified renderer session, the <a href="../files/crates/game/src/bin/gatekit-thread-sample.rs">thread sampler</a>
+records individual process snapshots. Check the session, PID, process creation
+FILETIME, renderer and SHA-256 before comparing relative addresses. Keep the
+thread, Unix timestamp in nanoseconds, module and order of all frames. A
+question mark denotes an unresolved frame. A sample with no primary-image
+program counter is a miss. A missing series manifest leaves the series
+incomplete. Never infer zero loss from a series of independent samples.</p>
+<p>For a reversible field, bind the selected owner, lifetime generation, relative
+offset and width to the same session, executable, module and action. Observe
+the baseline before apply, changed bytes after apply, ownership and the same
+changed bytes before release, then the original bytes after release. Require
+the recorded process lifetime to contain every observation in this order.
+Check the digests of the linked session and action. A stable pointer
+and submission time cannot establish that the owner is still alive.</p>
+<h3 id="build-25605617-observations"><a class="doc-anchor" href="#build-25605617-observations">§</a>Build 25605617 observations</h3>
+<p>For the menu and startup navigation subjects, use
+<code>candlekeep --db CATALOG findings SUBJECT</code> and match the renderer
+and image. <code>bg3.ui.gamepad-start.declarative.open-controller-options</code>
+covers navigation to controller options. Confirm the launch layout
+before any test input, then read the selected value after changing
+devices. A visible row cannot prove that the device mode is locked.</p>
+<h4 id="stock-menu-and-module-discovery"><a class="doc-anchor" href="#stock-menu-and-module-discovery">§</a>Stock menu and module discovery</h4>
+<p>Use <code>bg3.ui.main-menu.declarative.open-save-list</code> for LoadGameButton
+and OpenLoadGameDialog, and <code>bg3.ui.main-menu.mod-research-panel.open-details</code>
+for the panel toggle and details marker. A reference without the original
+frame and declaration cannot qualify an action. Compare the Installed
+row at startup with the same list after adding a package, reopening
+Installed and refreshing Browse. Verify the selected module in the save
+independently of the checkbox.</p>
+<h3 id="engine-observations-on-steam-25605617"><a class="doc-anchor" href="#engine-observations-on-steam-25605617">§</a>Engine observations on Steam 25605617</h3>
+<p>Use <a href="../runtime_notes/index.html#ui-and-input-on-steam-25605617">Candlekeep’s UI notes</a>
+with the full SHA-256 from <code>candlekeep --db CATALOG images</code>. Compare each
+site with its binding, exclusions and instruction phase using
+<a href="../tadpole/index.html">Tadpole</a>. A post-store stop, a return address
+and a function entry have different meanings. Recheck the current root,
+process creation time and object lifetime for every live observation.</p>
+<h4 id="ui-update-and-presentation"><a class="doc-anchor" href="#ui-update-and-presentation">§</a>UI update and presentation</h4>
+<p>Use <code>show ck:244</code> through <code>show ck:248</code> to distinguish the update
+candidate, root store, post-store stops and Vulkan return address.
+For source labels in those bindings, U covers root lifetime, B raw
+bytes, G execution and data watches, P object fields and V presentation.
+Compare the 278-byte update range to the raw digest for that image.
+Check publication and clearing separately. Discard every reference to
+the previous root when the owner slot clears.</p>
+<h4 id="device-consumers-and-layout"><a class="doc-anchor" href="#device-consumers-and-layout">§</a>Device consumers and layout</h4>
+<p>Read <code>ck:249–253</code> for input dispatch and <code>ck:254–259</code> for Toolkit types.
+P identifies observed device branches and object stores. S identifies
+static SDL dispatch. Compare the event instance and button across down
+and up, then check the effective layout in the same object’s generation.
+An input method write and a visible prompt require separate observations.
+Neither establishes a supported layout selection or locking operation.</p>
+</div></details></section></div></main></body></html>

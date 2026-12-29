@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["pointer_paths","pointer_paths_signed","scan","scan_with_limits"],"struct":["PointerPath","ScanReport"]};

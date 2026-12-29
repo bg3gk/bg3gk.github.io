@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["i64_value","lossless_wire","signed","u64_value","unsigned","usize_value"]};

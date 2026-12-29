@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["CURRENT","EMIT","INVOKE","LOOKUP","MAX_DECISION","MAX_PROPOSALS","MAX_RECORD","MAX_SCHEMA","PARTICIPATE","PUBLISH","REMOVE","RESOLVE","STREAM"],"enum":["Proposal","Reason"],"mod":["consumer","provider"],"struct":["Call","Contract","Contribution","Decision","Events","Fact","Field","Reference","Schema","Transition","Watch","Watched"]};

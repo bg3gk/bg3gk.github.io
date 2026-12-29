@@ -1,0 +1,378 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Inspect and operate the game UI"><title>gatekit_guides::interaction - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module interaction</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module interaction</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#inspect-and-operate-the-game-ui" title="Inspect and operate the game UI">Inspect and operate the game UI</a><ul><li><a href="#explore-noesis-pages" title="Explore Noesis pages">Explore Noesis pages</a></li><li><a href="#read-a-virtualized-list" title="Read a virtualized list">Read a virtualized list</a></li><li><a href="#submit-and-verify-a-ui-action" title="Submit and verify a UI action">Submit and verify a UI action</a></li><li><a href="#virtual-input" title="Virtual input">Virtual input</a></li><li><a href="#low-level-adapter-diagnostics" title="Low-level adapter diagnostics">Low-level adapter diagnostics</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>interaction</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="inspect-and-operate-the-game-ui"><a class="doc-anchor" href="#inspect-and-operate-the-game-ui">§</a>Inspect and operate the game UI</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../developer/index.html#connect-to-the-game">Connect</a> · <a href="../developer/index.html#query-the-controlled-character">Console and JSON commands</a> · <a href="../developer/index.html#inapi-catalog">Live help</a></p>
+<h3 id="explore-noesis-pages"><a class="doc-anchor" href="#explore-noesis-pages">§</a>Explore Noesis pages</h3>
+<p>With the keyboard pause menu open, find <strong>Resume</strong> in one query.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.find [&quot;GameMenu&quot;,&quot;ResumeButton&quot;,&quot;button&quot;]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.find&quot;,&quot;args&quot;:[&quot;GameMenu&quot;,&quot;ResumeButton&quot;,&quot;button&quot;]}</code></pre></div>
+<p>Pass the page name, element name and role in that order. Matching is
+exact and case-sensitive. Use <code>""</code> to skip a field. Keep at least an
+element name or role. For example, <code>["","ResumeButton",""]</code> searches
+all pages and includes unclassified visuals. Specify a page when possible
+to save work. The search includes hidden realized visuals. It visits up
+to 512 slots at depths up to 64 and returns up to eight matches without
+continuation.</p>
+<p>Open <strong>Inspect</strong>. Two or more rows in <code>nodes</code> establish ambiguity. Zero
+or one row only establishes absence or uniqueness when <code>complete</code> is true.
+For a unique match, copy its entire <code>key</code> with <strong>Ctrl+C</strong> and paste it as
+the sole argument of <code>inapi.ui.read</code> to check the same visual again.
+Use <code>inapi.help ["ui.find"]</code> for the Rust task and error conditions.</p>
+<h4 id="browse-an-unfamiliar-layout"><a class="doc-anchor" href="#browse-an-unfamiliar-layout">§</a>Browse an unfamiliar layout</h4>
+<p>Start in the main menu or in a world. In <code>inapi.ui.surfaces</code>, choose
+a root from <code>nodes</code>. Pass its full <code>key</code> and offset zero to
+<code>inapi.ui.children</code>. Use a returned child’s key for <code>inapi.ui.read</code>.
+Replace both sample keys with your own.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.surfaces
+inapi.ui.children [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},0]
+inapi.ui.read [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.surfaces&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.children&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},0]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.read&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]}</code></pre></div>
+<p>Keep <code>generation</code> and <code>id</code> as decimal strings. The numeric <code>player</code> is
+zero for a shared observation. To go deeper, call <code>inapi.ui.children</code>
+on the selected child. Each listing covers up to 64 nodes. Pass a
+numeric <code>next</code> as the next offset for the same key. Rows can move between
+observations. Text is limited to 255 UTF-8 bytes per field and 6144 per
+batch. If <code>complete</code> is false and <code>next</code> is null, the omitted part is
+unknown. On <code>Stale</code>, return to the list of pages. On <code>Busy</code>, no observation
+was delivered. Several nodes can have the same name, type or role.</p>
+<p>Compare local <code>visibility</code> with <code>visible</code>, which accounts for ancestors.
+The <code>role</code> field describes a surface or a recognized visual type, such
+as a button. Unknown properties are null. <code>enabled</code> alone cannot establish whether
+a command would succeed. The visual tree can omit offscreen list items.
+The decimal string <code>revision</code> identifies the observation. The strings
+<code>queue_micros</code> and <code>ui_micros</code> report the wait and UI sampling time in
+microseconds. Delivery to the client takes additional time. For the
+<a href="../ui/index.html#read-noesis-pages">SDK example</a>, limits and errors,
+see also <code>inapi.help ["ui.read"]</code>.</p>
+<h3 id="read-a-virtualized-list"><a class="doc-anchor" href="#read-a-virtualized-list">§</a>Read a virtualized list</h3>
+<p>With the keyboard Character Panel open on Inventory, run
+<code>inapi.ui.find ["CharacterPanel","InventoryHolder","list"]</code>. Check
+<a href="#explore-noesis-pages">search coverage</a> before choosing the list.
+Pass its visual key, collection generation <code>"0"</code> and a numeric offset to
+<code>inapi.ui.items</code>, even for a page outside the viewport. To recheck one
+row, pass its entire <code>items.rows[i].key</code> to <code>inapi.ui.item</code>.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.items [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},&quot;0&quot;,0]
+inapi.ui.item [{&quot;owner&quot;:{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},&quot;generation&quot;:&quot;3&quot;,&quot;index&quot;:0,&quot;uuid&quot;:&quot;12345678-1234-1234-1234-123456789abc&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.items&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},&quot;0&quot;,0]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.item&quot;,&quot;args&quot;:[{&quot;owner&quot;:{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},&quot;generation&quot;:&quot;3&quot;,&quot;index&quot;:0,&quot;uuid&quot;:&quot;12345678-1234-1234-1234-123456789abc&quot;}]}</code></pre></div>
+<p>Each page contains up to 32 model rows. Check <code>items.source</code> for the
+schema and <code>items.scope</code> for the ordering. A filtered view can differ
+from the original collection. <code>items.total</code> is null when unknown. Continue
+with <code>items.owner</code>, <code>items.generation</code> and the batch’s numeric <code>next</code>.
+Keep both generations and the owner ID as decimal strings. A partial
+page without <code>next</code> leaves missing rows unresolved.</p>
+<p>Read the stack <code>count</code> and optional inventory <code>slot</code> independently of
+the layout. Neither query scrolls or selects the row. Scrolling can
+rebind a container. On <code>Stale</code>, rediscover the list.</p>
+<div class="table"><table><thead><tr><th>Field</th><th>Value</th><th>Observation</th></tr></thead><tbody>
+<tr><td><code>visual</code></td><td><code>{"Present":"4"}</code> or <code>{"Present":null}</code></td><td>The row has a bound container, with or without an ID.</td></tr>
+<tr><td><code>visual</code></td><td><code>"Unrealized"</code></td><td>Complete coverage found no container.</td></tr>
+<tr><td><code>viewport</code></td><td><code>Inside</code>, <code>Partial</code>, <code>Outside</code></td><td>All, part or none of the container fits in the scroll area. Layout alone cannot prove what reached the screen.</td></tr>
+<tr><td><code>viewport</code></td><td><code>Hidden</code></td><td>The container or an ancestor is hidden.</td></tr>
+<tr><td>Either</td><td><code>Unknown</code></td><td>The reader could not establish the binding or layout. Unrealized rows have unknown layout.</td></tr>
+</tbody></table>
+</div><h4 id="check-coverage-and-contention"><a class="doc-anchor" href="#check-coverage-and-contention">§</a>Check coverage and contention</h4>
+<p>On Steam 27290467 the reader supports a ListBox bound to inventory
+slots or a verified observable projection of those slots. It compares
+up to 512 slot references in one bounded snapshot per request and
+decodes only the requested rows. Up to 64 owners retain comparisons
+within a tree generation. Eviction invalidates previous cursors.
+Presentation checks stop after 192 visual slots and skip row contents.
+An empty generic projection cannot establish its element type.
+Missing sources and unsupported schemas return <code>Unavailable</code>.</p>
+<p>The inspector adds process-wide <code>native_busy</code> counters to page replies.
+Compare two samples around an isolated native read. <code>submitted</code> counts
+new requests, <code>waiting</code> counts pending reads, <code>contended</code> counts admission
+failures and <code>callback</code> counts busy results from the UI callback.
+These counters do not authorize retrying an action.</p>
+<p>For tab diagnostics compare <code>tab_page_busy</code> on two inspector surface
+reads. Each rejected page check increments the first matching reason
+among another page, keyboard focus, a modal page and a closing page.
+These process totals include checks made during activation.</p>
+<h3 id="submit-and-verify-a-ui-action"><a class="doc-anchor" href="#submit-and-verify-a-ui-action">§</a>Submit and verify a UI action</h3>
+<ol>
+<li>Choose one client. Save the exact arguments, including the current
+<code>inapi.party.controlled</code> result with <code>player</code> and a fresh reservation
+from <code>inapi.ui.key</code>. Keep generations, IDs, instances and sessions as
+decimal strings.</li>
+<li>Submit once. If the reply is lost, redeliver the same arguments in
+the same world and session to retrieve a retained ticket. <code>Conflict</code>
+can mean a different intent used that reservation or an earlier action
+remains unresolved.</li>
+<li>Pass the <strong>returned ticket</strong> to <code>inapi.ui.status</code> or
+<a href="../observe/index.html#match-a-ticket-to-its-receipt"><code>activationWatch</code></a>.
+<code>Queued</code> means accepted, <code>Pending</code> means dispatched and <code>Rejected</code>
+means refused before dispatch. Check the action’s confirmation
+conditions below. Never use a new reservation to recover
+<code>UnknownCompletion</code>.</li>
+<li>To stop a queued command or end your wait, pass the ticket to
+<code>inapi.ui.cancel</code>. Check <code>dispatched</code> even after cancellation.
+A submitted command cannot be withdrawn.</li>
+</ol>
+<h4 id="reveal-an-inventory-row"><a class="doc-anchor" href="#reveal-an-inventory-row">§</a>Reveal an inventory row</h4>
+<p>In the controlled character’s keyboard Character Panel, choose a
+<a href="#read-a-virtualized-list">model row</a>. Pass its full <code>items.rows[i].key</code>,
+the actor and <a href="#submit-and-verify-a-ui-action">reservation</a>. The Rust task
+in <code>inapi.help ["ui.reveal"]</code> also needs your row key.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.reveal [{&quot;owner&quot;:{&quot;generation&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;4&quot;,&quot;player&quot;:0},&quot;generation&quot;:&quot;9007199254740994&quot;,&quot;index&quot;:4,&quot;uuid&quot;:&quot;01010101-0101-0101-0101-010101010101&quot;},{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.reveal&quot;,&quot;args&quot;:[{&quot;owner&quot;:{&quot;generation&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;4&quot;,&quot;player&quot;:0},&quot;generation&quot;:&quot;9007199254740994&quot;,&quot;index&quot;:4,&quot;uuid&quot;:&quot;01010101-0101-0101-0101-010101010101&quot;},{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}</code></pre></div>
+<p><code>Confirmed</code> requires a container bound to that row fully inside the
+list viewport. Check <code>dispatched</code> for the number of scroll requests.
+An already visible row can confirm with zero. Recheck the original
+model key with <code>inapi.ui.item</code> to see the current count and layout.</p>
+<h4 id="move-a-stack-within-the-main-inventory"><a class="doc-anchor" href="#move-a-stack-within-the-main-inventory">§</a>Move a stack within the main inventory</h4>
+<p>Open the controlled character’s Inventory tab in the keyboard Character
+Panel. <a href="#read-a-virtualized-list">Read the list</a> bound to the full main
+inventory. For <code>items.scope</code>, use <code>Source</code> or an unfiltered <code>View</code> containing
+every source row. A complete page of a filtered view cannot establish
+vacancy. Finish any drag, close blocking windows and leave text fields.
+Copy one row’s entire <code>key</code>, its numeric <code>slot</code> and its full <code>count</code>.
+Choose a different empty slot. Both slots must be in <code>0..=16</code>.
+The sample moves one item at list index 4 from slot 7 to slot 16.
+Save <a href="#submit-and-verify-a-ui-action">all six arguments</a> together.
+Replace the sample ticket with the one you receive.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.move_item [{&quot;owner&quot;:{&quot;generation&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;4&quot;,&quot;player&quot;:0},&quot;generation&quot;:&quot;9007199254740994&quot;,&quot;index&quot;:4,&quot;uuid&quot;:&quot;01010101-0101-0101-0101-010101010101&quot;},7,16,1,{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]
+inapi.ui.status [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.move_item&quot;,&quot;args&quot;:[{&quot;owner&quot;:{&quot;generation&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;4&quot;,&quot;player&quot;:0},&quot;generation&quot;:&quot;9007199254740994&quot;,&quot;index&quot;:4,&quot;uuid&quot;:&quot;01010101-0101-0101-0101-010101010101&quot;},7,16,1,{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}
+{&quot;op&quot;:&quot;activationWatch&quot;,&quot;ticket&quot;:{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}}</code></pre></div>
+<p>Check for <code>Confirmed</code> with <code>dispatched</code> equal to 1. The client, server
+and UI must agree on the destination, empty source, unchanged owner
+and remaining positions. All counts must stay unchanged. Host compares
+each UI count with the client and server <code>Stack</code> components. A missing
+<code>Stack</code> is valid only for a count of one.</p>
+<p>To reverse a confirmed move, locate the same UUID
+and count in a fresh list, check the old slot is empty and use the new
+row key, reversed slots and a new reservation.</p>
+<p>Compare <code>dispatch_micros</code> and <code>confirmed_micros</code> from acceptance.
+<code>ui_micros</code> measures the UI checks. <code>client_micros</code> measures the client
+checks and command call without the wait for the client phase. These
+timings are decimal strings. Zero indicates no measurement.</p>
+<h4 id="switch-character-panel-tabs"><a class="doc-anchor" href="#switch-character-panel-tabs">§</a>Switch Character Panel tabs</h4>
+<p>Open the Character Panel for the controlled character in keyboard mode.
+Run <code>inapi.ui.surfaces</code> and replace the sample key below with the full
+key of the unique <code>CharacterPanel</code> root.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.tabs [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.tabs&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]}</code></pre></div>
+<p>Inspect <code>nodes</code> in a complete response. The query covers four realized
+controls, including hidden ones. A missing required binding returns
+<code>Unavailable</code>. In each row, check <code>tab.actor</code> against
+the UUID from <code>inapi.party.controlled</code>. Selection (<code>tab.selected</code>) and
+the visibility of the matching content (<code>tab.content_visible</code>) are
+independent observations. Choose an available, unselected row by
+<code>tab.command</code> (<code>ToggleInventory</code>, <code>ToggleSpells</code> or <code>ToggleAlchemy</code>).
+Illithid Powers (<code>ToggleIllithid</code>) is observation-only. Its
+<code>tab.available</code> is always false. Use the chosen row’s exact
+<code>key</code> in place of the button key in the <a href="#resume-through-a-button">activation commands</a>.
+Only <code>inapi.ui.tabs</code> establishes the binding. Subsequent searches can
+return the same key for that visual.</p>
+<p>A new request for an already selected tab is rejected with <code>Invalid</code>
+and zero dispatches. For a tab, <code>Confirmed</code> requires selection and
+visible content for the same controlled hero on the same panel.
+See the <a href="../ui/index.html#select-a-character-panel-tab">Rust task</a>
+or copy the inspection task from <code>inapi.help ["ui.tabs"]</code>.</p>
+<h4 id="resume-through-a-button"><a class="doc-anchor" href="#resume-through-a-button">§</a>Resume through a button</h4>
+<p>Open the standard keyboard pause menu from an unobstructed HUD in an
+offline game with one local player.
+The Rust task in <code>inapi.help ["ui.activate"]</code> finds <strong>Resume</strong>, activates
+it and waits for the result. To handle the receipt yourself, pass the
+<a href="#explore-noesis-pages">unique Resume key</a>, actor and
+<a href="#submit-and-verify-a-ui-action">reservation</a> to <code>inapi.ui.activate</code>.
+Replace the sample ticket in subsequent commands. Use <code>cancel</code> only
+if you want to stop the command or the wait.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.ui.key
+inapi.ui.activate [{&quot;generation&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;4&quot;,&quot;player&quot;:0},{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]
+inapi.ui.status [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.ui.cancel [{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.key&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.activate&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;4&quot;,&quot;player&quot;:0},{&quot;world&quot;:1,&quot;player&quot;:1,&quot;uuid&quot;:&quot;00112233-4455-6677-8899-aabbccddeeff&quot;,&quot;instance&quot;:&quot;108086395351860760&quot;},{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;1&quot;}]}
+{&quot;op&quot;:&quot;activationWatch&quot;,&quot;ticket&quot;:{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.status&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.ui.cancel&quot;,&quot;args&quot;:[{&quot;world&quot;:1,&quot;session&quot;:&quot;9007199254740993&quot;,&quot;id&quot;:&quot;2&quot;}]}</code></pre></div>
+<p><code>Confirmed</code> requires the menu to close, the HUD to return and the keyboard
+UI to leave <code>Paused</code> with the same controlled character. The receipt does
+not measure simulation time.</p>
+<h3 id="virtual-input"><a class="doc-anchor" href="#virtual-input">§</a>Virtual input</h3>
+<p>Check the game’s bindings and UI before choosing an action. Inspect the
+keyboard recipient without sending input in Console, <code>gatekit-dev</code> or
+a <a href="../script/index.html#host-owned-rust-tasks">Rust task</a>.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.input.keyboard</code></pre></div><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard&quot;,&quot;args&quot;:[]}</code></pre></div><div class="example-wrap"><pre class="language-text"><code>:task
+let state = game.input().keyboard().await?;
+emit(format!(&quot;{:?}&quot;, state.recipient()?));</code></pre></div>
+<p>Quick <code>inapi.input.*</code> commands close Console before running. Reopen it
+to see the result. Opening Console can interrupt delivery. Use Tools
+with Console closed for sequences that need uninterrupted focus.
+See <a href="../files/sdk/examples/item-labels/lib.rs">Item Labels</a> for a native mod
+that verifies the resulting labels while holding a key.</p>
+<ul>
+<li><strong>Window</strong> — keep it unminimized. Background, <code>--hidden</code> and Manager’s
+separate <code>--inactive</code> desktop are supported. Recheck the recipient and
+logical size after changing visibility or activation.</li>
+<li><strong>Recipient</strong> — keyboard, mouse and pad work in the menu before world
+entry. Text needs a focused game field in a loaded world. Host checks
+the recipient again at delivery.</li>
+<li><strong>Lifetime</strong> — quick commands, each Tools connection, each Rust task
+and each native package generation have separate watches and tickets.
+A disconnect retires that client’s pending work and requests release
+of its holds and controllers. Task cancellation, replacement and exit
+do the same for that task.</li>
+<li><strong>Physical input</strong> — commands expose only virtual state. Physical input
+can interrupt a hold. Host suppresses renderer SDL pointer warp, grab
+and raise requests until fresh foreground keyboard or pointer input
+returns control to the player.</li>
+</ul>
+<h4 id="operate-a-recipient"><a class="doc-anchor" href="#operate-a-recipient">§</a>Operate a recipient</h4>
+<ol>
+<li>Run <code>inapi.input.keyboard.watch</code> once. Pass the whole watch to
+<code>inapi.input.keyboard.next</code> for the initial observation and keep it
+for <code>.stop</code>. An empty watch returns <code>Busy</code> to Tools. A task awaits
+the next sample.
+Each reader retains up to 16 observations. After <code>Changed</code>, stop it and
+start again. A world transition invalidates the reader.</li>
+<li>With <strong>Load Game</strong> open and Escape bound to Back, compare the initial
+observation to a separate <code>inapi.input.keyboard</code> read. The expected
+<code>surface</code> is <code>LoadGame</code>. Pass the whole row and <code>{"key":"Escape"}</code> to
+<code>.send</code>. Use the full row when a change of focus within the widget
+must invalidate the request.</li>
+<li>Keep the entire returned ticket for <code>.status</code> and <code>.cancel</code>. Delivery
+can be <code>Pending</code>, <code>Held</code>, <code>Released</code>, <code>Rejected</code> with an error, or
+<code>Unknown</code>. Never repeat an uncertain action. Check the watch and
+read independently for <code>MainMenu</code>. An edge may precede the page change.</li>
+<li>To hold a key, add <code>"hold":true</code> to its action. Use <code>.cancel</code> to
+withdraw pending work or release your holds. It echoes the ticket
+on acknowledgement. Check status separately. Holds expire after 30
+seconds or on loss of authority. Stop each watch when finished.</li>
+</ol>
+<h4 id="choose-a-device-and-action"><a class="doc-anchor" href="#choose-a-device-and-action">§</a>Choose a device and action</h4>
+<p>Opening Console can change the input device identity. To request a fresh
+observation after Console closes, pass the exact widget name for keyboard
+or mouse, the complete visual key for a focused text field or a disconnected
+slot number for <code>"connect"</code>. Host checks that target and submits once.
+Other controller actions require the full state. A stale full row always
+fails. Host never retries it with a new recipient.</p>
+<div class="table"><table><thead><tr><th>Source</th><th>Input to the read and watch</th><th>Action for <code>.send</code></th></tr></thead><tbody>
+<tr><td><code>keyboard</code></td><td>No arguments</td><td>A <a href="../files/sdk/rust/inapi/input/keyboard.rs">Key</a> name with optional <code>modifiers</code> and <code>hold</code>. For Shift+Space use <code>{"key":"Space","modifiers":["LeftShift"]}</code>. Modifiers press in order and release in reverse. Clipboard shortcuts are rejected.</td></tr>
+<tr><td><code>mouse</code></td><td>No arguments</td><td>An array of 1–16 steps. Use <code>{"move":[640,360]}</code>, <code>{"relative":[12,-2]}</code>, <code>{"down":"left"}</code>, <code>{"up":"left"}</code>, <code>{"double_click":"left"}</code> or <code>{"wheel":[0,1]}</code>. Buttons are left, middle, right, x1 and x2. End with a button down to hold.</td></tr>
+<tr><td><code>pad</code></td><td>Virtual slot 0 or 1</td><td><code>"connect"</code>, <code>"disconnect"</code>, <code>{"tap":"A"}</code> or <code>{"set":{"left_x":12000}}</code>. A set replaces all controls. Omitted fields are neutral. Use <a href="../files/sdk/rust/inapi/input/pad.rs">PadButton</a> masks for the <code>buttons</code> field.</td></tr>
+<tr><td><code>focus</code></td><td>Visual key from <code>inapi.ui.read</code></td><td>A string of 1–128 printable UTF-8 bytes. Require <code>focused:true</code> for the intended player and field. Verify <code>field</code> using another UI read.</td></tr>
+</tbody></table>
+</div>
+<p>Mouse positions use logical window units from the top left, increasing
+right and down through <code>width - 1</code> and <code>height - 1</code>. Recompute points
+after a resize. For a drag, move to the source, press, move to the
+destination and release in one request. Wheel pairs are horizontal
+and vertical steps, positive right and up. Each axis accepts −120 to
+120. Check horizontal scrolling independently for the intended widget.</p>
+<p>After connecting a virtual pad, observe a nonzero <code>device</code> and
+<code>opened:1</code> before sending a sample. Opening, layout selection and joining
+as a local player are separate. Layout 1 is keyboard, 2 controller and
+0 unknown. Check <code>local</code> independently of the slot. Sticks span −32767
+to 32767 with positive right and down. Triggers span 0 to 32767.
+Disconnect explicitly after use.</p>
+<h4 id="console-commands"><a class="doc-anchor" href="#console-commands">§</a>Console commands</h4>
+<p>Follow the <a href="#operate-a-recipient">recipient sequence</a> for each source.
+Replace sample watches, tickets, UI keys and states with the full results
+from your session. Keep 64-bit fields as decimal strings.</p>
+<div class="example-wrap"><pre class="language-text"><code>inapi.input.keyboard.watch
+inapi.input.keyboard.next [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.keyboard.send [&quot;LoadGame&quot;,{&quot;key&quot;:&quot;Escape&quot;}]
+inapi.input.keyboard.status [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.keyboard.cancel [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.keyboard.stop [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.mouse
+inapi.input.mouse.watch
+inapi.input.mouse.next [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.mouse.send [&quot;MainMenu&quot;,[{&quot;move&quot;:[640,360]}]]
+inapi.input.mouse.status [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.mouse.cancel [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.mouse.stop [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.pad [0]
+inapi.input.pad.watch [0]
+inapi.input.pad.next [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.pad.send [0,&quot;connect&quot;]
+inapi.input.pad.status [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.pad.cancel [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.pad.stop [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.focus [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]
+inapi.input.focus.watch [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]
+inapi.input.focus.next [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]
+inapi.input.focus.send [{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},&quot;Potion&quot;]
+inapi.input.focus.status [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.focus.cancel [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]
+inapi.input.focus.stop [{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]</code></pre></div><h4 id="json-commands"><a class="doc-anchor" href="#json-commands">§</a>JSON commands</h4>
+<p>Use the <a href="#operate-a-recipient">same sequence</a> in <code>gatekit-dev</code>.
+Keep the connection open and substitute its own watches and tickets.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard.watch&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard.next&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard.send&quot;,&quot;args&quot;:[&quot;LoadGame&quot;,{&quot;key&quot;:&quot;Escape&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard.status&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard.cancel&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.keyboard.stop&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;keyboard&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse.watch&quot;,&quot;args&quot;:[]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse.next&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse.send&quot;,&quot;args&quot;:[&quot;MainMenu&quot;,[{&quot;move&quot;:[640,360]}]]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse.status&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse.cancel&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.mouse.stop&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;mouse&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad&quot;,&quot;args&quot;:[0]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad.watch&quot;,&quot;args&quot;:[0]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad.next&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad.send&quot;,&quot;args&quot;:[0,&quot;connect&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad.status&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad.cancel&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.pad.stop&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;pad&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus.watch&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus.next&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus.send&quot;,&quot;args&quot;:[{&quot;generation&quot;:&quot;1&quot;,&quot;id&quot;:&quot;2&quot;,&quot;player&quot;:0},&quot;Potion&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus.status&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus.cancel&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;ticket&quot;,&quot;id&quot;:&quot;4&quot;}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;inapi.input.focus.stop&quot;,&quot;args&quot;:[{&quot;session&quot;:&quot;1&quot;,&quot;source&quot;:&quot;focus&quot;,&quot;kind&quot;:&quot;watch&quot;,&quot;id&quot;:&quot;2&quot;}]}</code></pre></div><h3 id="low-level-adapter-diagnostics"><a class="doc-anchor" href="#low-level-adapter-diagnostics">§</a>Low-level adapter diagnostics</h3>
+<p>The developer-only adapter accepts raw batches with a frame lifetime
+and optional completion notices. Use it for adapter measurements with
+Console closed. Its surface generation and tickets are distinct from
+InAPI recipients and tickets. For gameplay use the checked commands above.</p>
+<p>Use one connection for submission and results. Query the input surface
+first. Pass the returned ticket to <code>inputResult</code>. Use the observed
+generation and surface for subsequent requests and check each ticket.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:0,&quot;action&quot;:{&quot;kind&quot;:&quot;state&quot;}}
+{&quot;op&quot;:&quot;inputResult&quot;,&quot;ticket&quot;:&quot;&lt;ticket&gt;&quot;}
+{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:0,&quot;surface&quot;:&quot;&lt;surface&gt;&quot;,&quot;generation&quot;:1,&quot;action&quot;:{&quot;kind&quot;:&quot;submit&quot;,&quot;frames&quot;:2,&quot;commands&quot;:[{&quot;hold&quot;:{&quot;key&quot;:40}}]}}
+{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:0,&quot;surface&quot;:&quot;&lt;surface&gt;&quot;,&quot;generation&quot;:1,&quot;action&quot;:{&quot;kind&quot;:&quot;release&quot;}}</code></pre></div>
+<p>Add <code>"notify":true</code> to an input request to receive an asynchronous
+<code>event</code> named <code>input</code>. Match <code>receipt.ticket</code> to the queued request.
+Reading the result again by ticket is safe. A disconnect discards
+undelivered notices. Check the current state before taking another action.</p>
+<p>The SDL adapter reports capabilities in the state response. Keyboard
+buttons use HID usage codes. Other command forms include
+<code>{"release":{"key":40}}</code>, <code>{"hold":{"mouse":1}}</code>,
+<code>{"pulse":{"position":[32768,32768]}}</code>, <code>{"pulse":{"relative":[12,-2]}}</code>,
+<code>{"pulse":{"wheel":[0,1]}}</code> and <code>{"pulse":{"text":"hello"}}</code>. A controller
+button, axis or explicit mode request depends on a supporting provider.
+No desktop or global input is sent.</p>
+<p>Each request queues one batch of up to 64 commands for 1–600 input
+frames. <code>max_age_ms</code> independently limits queue age to 1–5,000 ms
+(default 1,000). The bridge retains 32 pending requests and 64 replies.
+The completed reply reports the adapter’s decision. Verify the game
+outcome separately. Avoid resubmission
+after an unknown completion. Disconnect drops queued commands and schedules
+release of the client’s virtual input at the SDL boundary.</p>
+<h4 id="session-local-controllers"><a class="doc-anchor" href="#session-local-controllers">§</a>Session-local controllers</h4>
+<p>In a developer session, query each input slot (<code>player</code> 0 or 1) separately.
+Only slot 0 can inject window keyboard and pointer events. Each slot
+can own one virtual controller when the stock SDL controller subsystem
+is active. Check <code>controller.unavailable</code> before attaching. A package can
+already own that slot. Its device stays private and attachment fails.</p>
+<p>Native devices retain their SDL list positions ahead of virtual devices.
+The adapter leaves their events and handles with SDL. Connecting or
+removing a controller can change list positions and SDL player indices.
+Track <code>controller.instance</code> across those changes. Check the actual local
+user in the game before assuming which character a pad controls.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:1,&quot;action&quot;:{&quot;kind&quot;:&quot;state&quot;}}
+{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:1,&quot;surface&quot;:&quot;sdl-window&quot;,&quot;generation&quot;:2,&quot;action&quot;:{&quot;kind&quot;:&quot;attach&quot;}}
+{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:1,&quot;action&quot;:{&quot;kind&quot;:&quot;state&quot;}}
+{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:1,&quot;surface&quot;:&quot;sdl-window&quot;,&quot;generation&quot;:3,&quot;action&quot;:{&quot;kind&quot;:&quot;submit&quot;,&quot;frames&quot;:3,&quot;commands&quot;:[{&quot;hold&quot;:{&quot;gamepad&quot;:0}},{&quot;axis&quot;:[&quot;left_x&quot;,12000]}]}}
+{&quot;op&quot;:&quot;input&quot;,&quot;player&quot;:1,&quot;surface&quot;:&quot;sdl-window&quot;,&quot;generation&quot;:3,&quot;action&quot;:{&quot;kind&quot;:&quot;detach&quot;}}</code></pre></div>
+<p>These generation numbers illustrate a single transition. Read each
+ticket before proceeding. Attach and detach invalidate old leases for
+that player. Check <code>controller.announced</code>, then <code>controller.opened</code> before
+submitting input. Device creation, game-side opening, layout selection
+and joining a split-screen game are separate observations. Buttons use
+SDL controller indices 0–20. Sticks span −32767 to 32767 and triggers
+span 0 to 32767. A zero axis value cancels the current contribution.
+The adapter publishes neutral state on expiry or disconnection.</p>
+</div></details></section></div></main></body></html>

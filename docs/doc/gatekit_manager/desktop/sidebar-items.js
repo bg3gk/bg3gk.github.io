@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["SCALES"],"enum":["Mode","Typeface"],"fn":["embedded_messages","identity","inactive_index","installation_notice","locales","manager_shortcut","system_language"],"mod":["resources"],"struct":["Appearance","Preferences"]};

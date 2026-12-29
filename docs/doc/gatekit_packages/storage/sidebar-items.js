@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ENVELOPE_LIMIT","METADATA_LIMIT","RECORDS_LIMIT","SECTION_LIMIT"],"enum":["Activation","Adoption","Physical","Visibility"],"fn":["decode_personal","edit_records","encode_personal","outcomes"],"struct":["Decision","Envelope","Frame","Module","Outcome","Package","Record","Snapshot","Source","Staged"]};

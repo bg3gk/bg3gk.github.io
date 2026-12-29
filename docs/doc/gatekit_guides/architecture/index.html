@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="GateKit architecture"><title>gatekit_guides::architecture - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module architecture</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module architecture</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#gatekit-architecture" title="GateKit architecture">GateKit architecture</a><ul><li><a href="#from-a-profile-to-a-running-game" title="From a profile to a running game">From a profile to a running game</a></li><li><a href="#contract-boundaries" title="Contract boundaries">Contract boundaries</a></li><li><a href="#workspace-ownership" title="Workspace ownership">Workspace ownership</a></li><li><a href="#deliverables" title="Deliverables">Deliverables</a></li><li><a href="#integration-checks" title="Integration checks">Integration checks</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>architecture</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="gatekit-architecture"><a class="doc-anchor" href="#gatekit-architecture">§</a>GateKit architecture</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../gatekit/index.html#getting-started">Install Manager</a> to play.
+Use the <a href="../sdk/index.html">SDK</a> to build a mod and
+<a href="../developer/index.html">Tools</a> to inspect a running game.</p>
+<div class="example-wrap"><pre class="language-text"><code>Desktop or CLI → Manager → launch worker → BG3 inside a private profile
+                  ↑                         ├─ media and renderer support
+Cargo + SDK → PAK or GKM                    └─ Host ↔ native and Wasm mods
+                                                ↕ developer session
+                                    Workbench → Tadpole → Candlekeep</code></pre></div><h3 id="from-a-profile-to-a-running-game"><a class="doc-anchor" href="#from-a-profile-to-a-running-game">§</a>From a profile to a running game</h3>
+<ol>
+<li><a href="../desktop/index.html">Desktop</a> and CLI share Manager operations.
+A <a href="../player/index.html#organizing-profiles">profile</a> identifies a physical
+directory, its game installation and all mutable game data. Share only
+verified immutable media. Keep identity on moves and assign a new ID to clones.</li>
+<li>Manager resolves <a href="../packages/index.html">content</a> in profile order.
+A project can supply a standalone BG3 PAK or a GKM with GateKit code and
+resources. Check capabilities and save dependencies before substitution.
+The <a href="../physical_formats/index.html">format contracts</a> cover packages, saves and Prepare.</li>
+<li>The launch worker isolates the private home and game view before BG3 starts.
+It retains leases across UI exit. Vanilla omits Host. Engine adapters require
+an exact supported image. Check <a href="../installation/index.html#launch-and-lifetime">launch, recovery</a>
+and <a href="../installation/index.html#gatekit-network-service">network access</a> separately.</li>
+<li>Host runs inside BG3. It owns activation, scheduling and registration lifetimes.
+<a href="../inapi/index.html">InAPI</a> exposes game observations and actions. Mods supply
+policy and can export services. <a href="../runtime/index.html#choose-execution-by-cost-and-lifetime">Native code</a>
+can crash BG3. Wasm guests have bounded memory and explicit imports.</li>
+<li>Only a <a href="../evidence/index.html#one-workbench">developer session</a> opens the local Tools
+connection. Installed mods gain no workbench authority. Check live operation
+availability first. Investigate gaps with <a href="../tadpole/index.html">Tadpole</a>
+and <a href="../evidence/index.html#recording-a-finding">record the evidence</a> in Candlekeep.</li>
+</ol>
+<h3 id="contract-boundaries"><a class="doc-anchor" href="#contract-boundaries">§</a>Contract boundaries</h3>
+<p>The design pages define requirements and acceptance checks. Consult the
+linked usage guides for currently supported operations.</p>
+<div class="table"><table><thead><tr><th>Decision</th><th>Owner and invariant</th></tr></thead><tbody>
+<tr><td>Which writes survive?</td><td><a href="../installation/index.html#persistence-and-authority">Game and Storage</a> separate profile settings, campaign preferences and exact published save revisions.</td></tr>
+<tr><td>Who may act?</td><td><a href="../runtime/index.html#dispatch">Host dispatch</a> checks side, phase, target, authority and generation. A ticket alone cannot confirm the effect.</td></tr>
+<tr><td>What wins?</td><td><a href="../runtime/index.html#composition-and-conflicts">Composition</a> separates package order, content edits, overlapping memory claims and player decisions.</td></tr>
+<tr><td>Did a change arrive?</td><td><a href="../runtime/index.html#inapi-event-delivery">InAPI delivery</a> defines reader continuity. <a href="../runtime/index.html#interaction-and-diagnostics">Presentation</a> requires independent observation. Never block game or render threads.</td></tr>
+<tr><td>Can a binding be used?</td><td><a href="../evidence/index.html#three-different-claims">Candlekeep</a> separates location, read and action evidence by build and renderer. <a href="../evidence/index.html#replace-one-generation">Live replacement</a> must account for outstanding work and recovery.</td></tr>
+</tbody></table>
+</div><h3 id="workspace-ownership"><a class="doc-anchor" href="#workspace-ownership">§</a>Workspace ownership</h3>
+<p>Start with a module in the crate that owns the behavior. Give it a separate crate when another independently built target needs it, or its dependencies, process or release boundary must stay isolated. Use Cargo features for optional integrations. A package boundary is independent of source layout.</p>
+<p>Keep a separate executable only for a distinct audience or process. The SDK
+depends on neither Host nor the launcher. Keep platform APIs out of portable
+service types. Player binaries never link compilers, research tools or test
+harnesses. Share contracts through <code>packages</code> and <code>session</code>.</p>
+<div class="table"><table><thead><tr><th>Component</th><th>Responsibility</th></tr></thead><tbody>
+<tr><td><code>desktop</code>, <code>manager</code></td><td>GPUI views, selection, input, status and accessibility in Desktop. Headless operations, CLI, profiles, layout, shortcuts, updates, diagnostics and progress in Manager.</td></tr>
+<tr><td><code>game</code></td><td>Installation, AppContainer, private view, deployment, store and cloud, workers, leases, recovery, saves and incidents.</td></tr>
+<tr><td><code>packages</code></td><td>Pure inspection, dependency and contract checks, ordered edits and portable decoding. Host revalidates artifacts from the resolved snapshot.</td></tr>
+<tr><td><code>session</code>, <code>sdk/capture</code></td><td>Session identity, bounded IPC, shared OS primitives, frame contracts, transport and color conversion. One owner per producer. Keep encoding and reporting off render threads.</td></tr>
+<tr><td><code>media</code>, <code>vulkan-canary</code></td><td>Private media DLL for launches without Host, shared resolution for play. Independent Vulkan capture layer. Keep DX11 capture with its presentation owner.</td></tr>
+<tr><td><code>host</code>, <code>overlay</code></td><td>Host owns world and storage events, bindings, services, guest stores, composition, input and domain adapters. Keep developer endpoints small. Overlay renders embedded GPUI scenes and glyphs.</td></tr>
+<tr><td><a href="../files/sdk/rust/lib.rs">SDK</a>, <a href="../i18n/index.html">i18n</a></td><td>SDK values, contexts, fields, checked entry points and services. Generate metadata off the frame path. Keep catalog reading, plurals, typed templates, game handles and export usable offline. Isolate formatter execution.</td></tr>
+<tr><td><code>binary</code></td><td>PE, image identity and signatures without runtime, profile or database dependencies.</td></tr>
+<tr><td><code>workbench</code></td><td>Developer sessions, console compilation, inspection and capture review. Leave packaging, validation and release commands with their owners.</td></tr>
+<tr><td><code>tadpole</code>, <code>candlekeep</code></td><td>Independent Rust APIs and CLIs. Tadpole owns debugging, jobs, tracing, scans, analysis, decompilation and backend selection. Candlekeep owns symbol identity, image correspondence, revisions and claims.</td></tr>
+<tr><td><code>live-provider</code>, <code>qualification</code>, <code>path-probe</code></td><td>Replays, fixtures, frame checks and trace comparisons. Replays cannot dispatch live effects. Keep decoders with data owners and run isolation and input probes without loading the tested subsystem.</td></tr>
+</tbody></table>
+</div><h3 id="deliverables"><a class="doc-anchor" href="#deliverables">§</a>Deliverables</h3>
+<ul>
+<li><strong>Manager</strong> bundles desktop, CLI, launch worker, player runtime, media, renderer support, and the optional GateKit Network Service executable. Verify operation on a machine without development dependencies.</li>
+<li><strong>Tools</strong> deliver workbench, Tadpole, Candlekeep, the <a href="../evidence/index.html#knowledge-and-index-storage">portable research catalog</a>, research backends, validators and export tools. Verify a fresh install offline, first without game files, then with a local image and an empty index cache. Ordinary Manager installation and play skip research indexing. Standalone CLI use remains possible. Select or provision the Rust toolchain separately from the player installation.</li>
+<li><strong>SDK</strong> includes Rust declarations, build tooling, <a href="../files/sdk/template/lib.rs">template</a> and <a href="../projects/index.html#first-build">examples</a>. Keep <code>first</code> and <code>second</code> as independent service peers. Use <code>guest</code> for Wasm and <code>binding-check</code> for native registration. Retain play clock, save and story probes, resource edits and translations as separate consumers. Keep research-only experiments outside release samples.</li>
+<li><strong>Tests</strong> compare packaged inventories, headers, imports, tool availability, target dependency graphs and actual loaded modules. Audit embedded source strings, generated tests, build helpers, shaders and bundled interpreters as well as file extensions. Check <a href="../files/crates/tadpole/agent/src/lib.rs">Tadpole’s embedded Rust observer</a> and <a href="../files/sdk/rust/tests/abi.rs">ABI tests</a> explicitly. Replace first-party executable fragments with Rust or obtain an individual exception under <a href="../agents/index.html#code-and-contracts">AGENTS</a>.</li>
+</ul>
+<h3 id="integration-checks"><a class="doc-anchor" href="#integration-checks">§</a>Integration checks</h3>
+<ol>
+<li>Reconcile knowledge sources and establish the portable SDK boundary. Verify that a private operation and an exported peer service build without Tools or launcher dependencies.</li>
+<li>Separate player and research dependencies. Run a Rust guest, a catalog and a native observer together in a private profile. Verify that the package contains only declared dependencies.</li>
+<li>Verify <a href="../evidence/index.html#prove-a-new-source">new-source replacement</a> and recovery with a native provider and two independent consumers.</li>
+<li>Verify a clean player distribution without a compiler or writable research database. Include only the inputs required to run the selected packages.</li>
+</ol>
+</div></details></section></div></main></body></html>

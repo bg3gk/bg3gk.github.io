@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="GateKit localization"><title>gatekit_guides::i18n - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module i18n</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module i18n</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#gatekit-localization" title="GateKit localization">GateKit localization</a><ul><li><a href="#translating-a-mod" title="Translating a mod">Translating a mod</a></li><li><a href="#writing-messages" title="Writing messages">Writing messages</a></li><li><a href="#translation-packs" title="Translation packs">Translation packs</a></li><li><a href="#game-resources" title="Game resources">Game resources</a></li><li><a href="#offline-tools" title="Offline tools">Offline tools</a></li><li><a href="#rust-integration" title="Rust integration">Rust integration</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>i18n</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="gatekit-localization"><a class="doc-anchor" href="#gatekit-localization">§</a>GateKit localization</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<h3 id="translating-a-mod"><a class="doc-anchor" href="#translating-a-mod">§</a>Translating a mod</h3>
+<p>To ship a translation with the mod, copy <code>Locales/en.json</code> to the target language file and remove its <code>exports</code> table. Translate the values and keep the key paths, parameter names and game markup intact. You can reorder named parameters. Omit unfinished keys to use the fallback language. An empty string is a value and can hide the original text.</p>
+<p>For a separately distributed translation, start with <code>examples/translation</code> from the SDK. Give the package a unique ID and put translated leaves under <code>overrides</code> as shown below. Leave the original mod untouched. Enable the translation after the original in the profile’s full Mods list.</p>
+<p>For a new mod, declare a directory in its manifest.</p>
+<div class="example-wrap"><pre class="language-toml"><code>[package.resources]
+locales = &quot;Locales&quot;</code></pre></div>
+<p>Put one UTF-8 JSON file per language directly in this directory. Use BCP 47 names such as <code>en.json</code>, <code>ru.json</code>, <code>es-419.json</code>, <code>pt-BR.json</code>, <code>zh-Hans.json</code> and <code>zh-Hant.json</code>. An English file defines the package’s keys and named parameters. A translation pack that only overrides other owners can omit English.</p>
+<p>The exact language tag wins first. When Windows supplies a Chinese region without a script, GateKit tries <code>zh-Hans</code> for China and Singapore or <code>zh-Hant</code> for Taiwan, Hong Kong and Macao before falling back to <code>zh</code> and then <code>en</code>. An explicit script in the selected tag takes precedence over the regional convention.</p>
+<p>BG3 export recognizes the following 15 tags. Manager can use additional languages. Use a hyphen for regions and scripts. Avoid duplicate filenames that differ only in case.</p>
+<div class="table"><table><thead><tr><th>Catalog</th><th>Game directory</th><th>Catalog</th><th>Game directory</th><th>Catalog</th><th>Game directory</th></tr></thead><tbody>
+<tr><td>en.json</td><td>English</td><td>es.json</td><td>Spanish</td><td>pt-BR.json</td><td>BrazilianPortuguese</td></tr>
+<tr><td>ru.json</td><td>Russian</td><td>es-419.json</td><td>LatinSpanish</td><td>zh-Hans.json</td><td>Chinese</td></tr>
+<tr><td>de.json</td><td>German</td><td>it.json</td><td>Italian</td><td>zh-Hant.json</td><td>ChineseTraditional</td></tr>
+<tr><td>fr.json</td><td>French</td><td>tr.json</td><td>Turkish</td><td>ja.json</td><td>Japanese</td></tr>
+<tr><td>pl.json</td><td>Polish</td><td>uk.json</td><td>Ukrainian</td><td>ko.json</td><td>Korean</td></tr>
+</tbody></table>
+</div><h3 id="writing-messages"><a class="doc-anchor" href="#writing-messages">§</a>Writing messages</h3>
+<p>This <code>Locales/en.json</code> example declares a reusable label, a typed field, a plural and a native export.</p>
+<div class="example-wrap"><pre class="language-json"><code>{
+    &quot;mod&quot;: {
+        &quot;title&quot;: &quot;Belt&quot;,
+        &quot;description&quot;: &quot;Choose the items to show on the belt.&quot;
+    },
+    &quot;belt&quot;: {
+        &quot;title&quot;: &quot;Belt items&quot;,
+        &quot;heading&quot;: { &quot;$ref&quot;: &quot;belt.title&quot; },
+        &quot;equip&quot;: {
+            &quot;$text&quot;: &quot;Equip {item} on {character}&quot;,
+            &quot;params&quot;: { &quot;item&quot;: &quot;text&quot;, &quot;character&quot;: &quot;text&quot; }
+        },
+        &quot;count&quot;: {
+            &quot;$plural&quot;: &quot;count&quot;,
+            &quot;one&quot;: &quot;{count} item&quot;,
+            &quot;other&quot;: &quot;{count} items&quot;
+        }
+    },
+    &quot;exports&quot;: { &quot;belt.equip&quot;: { &quot;version&quot;: 2, &quot;params&quot;: [&quot;item&quot;, &quot;character&quot;] } }
+}</code></pre></div>
+<p>A partial <code>Locales/ru.json</code> can reorder parameters and select additional plural forms.</p>
+<div class="example-wrap"><pre class="language-json"><code>{
+    &quot;belt&quot;: {
+        &quot;title&quot;: &quot;Предметы на поясе&quot;,
+        &quot;heading&quot;: { &quot;$ref&quot;: &quot;belt.title&quot; },
+        &quot;equip&quot;: &quot;{character}, надеть {item}&quot;,
+        &quot;count&quot;: {
+            &quot;$plural&quot;: &quot;count&quot;,
+            &quot;one&quot;: &quot;{count} предмет&quot;,
+            &quot;few&quot;: &quot;{count} предмета&quot;,
+            &quot;other&quot;: &quot;{count} предметов&quot;
+        }
+    }
+}</code></pre></div>
+<p>Use nested objects to define messages. Read them by dotted path such as <code>belt.count</code>. A lookup in a different owner’s catalog includes its package ID, for example <code>example/belt/belt.title</code>. A segment cannot contain a dot or slash. The keys <code>overrides</code>, <code>variants</code> and <code>exports</code> at the root have special meanings.</p>
+<ul>
+<li>Use <code>{name}</code> for a substitution and doubled braces for literal braces. An ordinary template takes string, number or boolean values. To restrict inputs use <code>$text</code> with a complete <code>params</code> map of <code>text</code>, <code>integer</code>, <code>number</code> or <code>boolean</code>. Preserve the English names even when their order changes.</li>
+<li>Use <code>$plural</code> to name a numeric selector. ICU4X applies the selected definition’s cardinal rules. The available categories are <code>zero</code>, <code>one</code>, <code>two</code>, <code>few</code>, <code>many</code> and <code>other</code>. Include <code>other</code> for missing forms. The selector and the union of fields in all forms determine the parameter set. Exact 64-bit integers retain their low digits.</li>
+<li>Use <code>$ref</code> for a local alias of a static template. References resolve within the same file’s default owned messages before layering. Keys can then be overridden independently. Cycles, missing targets, dynamic targets and chains longer than 32 references are invalid.</li>
+<li>Keep <code>mod.title</code> and <code>mod.description</code> literal and nonblank in every layer and grammatical variant. Titles fit on one line within 256 UTF-8 bytes. Descriptions can include line breaks and tabs within 16 KiB.</li>
+<li>A file can contain up to 1 MiB of UTF-8 data. Nesting is limited to 32 levels and paths to 512 bytes. Each message accepts up to 64 distinct named parameters. Templates, text arguments and formatted results are each limited to 64 KiB. Duplicate keys and embedded NULs are rejected.</li>
+</ul>
+<h3 id="translation-packs"><a class="doc-anchor" href="#translation-packs">§</a>Translation packs</h3>
+<p>Use a client package with its own ID, author, version and locales resource. A data-only translation needs no entry point. A single file can target several packages and a BG3 handle.</p>
+<div class="example-wrap"><pre class="language-json"><code>{
+    &quot;overrides&quot;: {
+        &quot;example/map&quot;: { &quot;map&quot;: { &quot;title&quot;: &quot;Карта&quot; } },
+        &quot;example/journal&quot;: { &quot;journal&quot;: { &quot;title&quot;: &quot;Дневник&quot; } },
+        &quot;bg3&quot;: { &quot;h297f1716g8822g481fgb2bcg6c7a0f6f757c&quot;: &quot;Огненная сфера&quot; }
+    }
+}</code></pre></div>
+<p>Each leaf competes independently. For Brazilian Portuguese, the resolver tries <code>pt-BR</code>, <code>pt</code>, then <code>en</code>. Within a language the last valid layer in content order wins. A failed formatter falls back to the preceding definition. An unavailable optional target is skipped. Declare required targets as package dependencies. An unresolved lookup using <code>Catalog::format</code> returns the key and records a bounded warning. Manager cards use the Manager language. Runtime messages use the active game language.</p>
+<h3 id="game-resources"><a class="doc-anchor" href="#game-resources">§</a>Game resources</h3>
+<p>Declare exports once in English. The ordered parameter list converts named fields to BG3 positions. The Russian example produces <code>[2], надеть [1]</code>. Preserve game markup inside templates. The XML writer escapes the complete message for the enclosing document.</p>
+<p>When targeting <code>overrides.bg3</code> directly, copy native placeholders such as <code>[1]</code> exactly. You can move them within the phrase. Check the original handle, version and argument meaning first. A single handle can be shared across unrelated screens. To attach named arguments to an existing handle, the mod author can declare it in English with an explicit version and ordered <code>params</code>.</p>
+<div class="example-wrap"><pre class="language-json"><code>{
+    &quot;classLabel&quot;: &quot;{class} · level {level}&quot;,
+    &quot;exports&quot;: {
+        &quot;classLabel&quot;: {
+            &quot;handle&quot;: &quot;hd678d4eeg181fg499dg9e81g2146ab24e03a&quot;,
+            &quot;version&quot;: 1,
+            &quot;params&quot;: [&quot;level&quot;, &quot;class&quot;]
+        }
+    }
+}</code></pre></div>
+<p>The native template becomes <code>[2] · level [1]</code>. On the character sheet the first argument is the level and the second is the class name. The same handle can receive a race name for an NPC. Test both contexts before distributing a replacement.</p>
+<p>Generated handles derive from the owner and key, independent of text, language and version. The default version is 1. Plurals and custom formatters have no static LOCA representation.</p>
+<p>The root <code>variants</code> object groups grammatical forms by speaker and listener. An omitted listener defaults to male. Supply only the keys that change. A variant can also contain <code>overrides</code>. GateKit checks the requested pair and then the default pair in each language before moving to the next language.</p>
+<div class="example-wrap"><pre class="language-json"><code>{
+    &quot;variants&quot;: {
+        &quot;female&quot;: { &quot;belt&quot;: { &quot;title&quot;: &quot;...&quot; } },
+        &quot;female.neutral&quot;: { &quot;belt&quot;: { &quot;title&quot;: &quot;...&quot; } },
+        &quot;male.female&quot;: { &quot;belt&quot;: { &quot;title&quot;: &quot;...&quot; } }
+    }
+}</code></pre></div>
+<p>The base file holds the default pair. A female or neutral speaker selects <code>Gender/Female</code> or <code>Gender/Neutral</code> under the language directory. A female or neutral listener adds <code>_to_F</code> or <code>_to_X</code> to the filename. See <a href="https://docs.baldursgate3.game/index.php?title=Adding_Localisation">Larian’s localization guide</a> for the game’s XML layout. These names describe paths and do not establish precedence between conflicting PAKs.</p>
+<p>On build 27290467, both DX11 and Vulkan loaded all nine XML variants of a new Russian handle into the same pools as the corresponding stock translations. To inspect a full set in the Russian game, run the Tadpole example <code>translated_strings &lt;pid&gt; --handle hb9def755g4caeg430agb710g74914feaffa8</code> at the main menu. This stock handle has nine distinct v2 forms. Compare their pools with those of your own export by passing a second <code>--handle</code>. The repository groups forms by speaker first.</p>
+<div class="table"><table><thead><tr><th>Speaker</th><th>Male listener</th><th>Female listener</th><th>Neutral listener</th></tr></thead><tbody>
+<tr><td>Male</td><td>0</td><td>1</td><td>2</td></tr>
+<tr><td>Female</td><td>3</td><td>4</td><td>5</td></tr>
+<tr><td>Neutral</td><td>6</td><td>7</td><td>8</td></tr>
+</tbody></table>
+</div>
+<p>Pool membership confirms that the game loaded the translated forms. Check the actual speaker and listener in dialogue separately.</p>
+<h3 id="offline-tools"><a class="doc-anchor" href="#offline-tools">§</a>Offline tools</h3>
+<p>Use <code>gatekit-i18n.exe</code> from the Tools archive. The SDK includes the example packages. With Tools on the command path, run the following from the <code>sdk/</code> subdirectory of the extracted SDK archive.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-i18n check --complete gatekit/arcana=examples/resources/package/Locales gatekit/frost=examples/overrides/package/Locales
+gatekit-i18n bindings gatekit/arcana=examples/resources/package/Locales --output messages.rs
+gatekit-i18n handle gatekit/arcana spells.learned --locales examples/resources/package/Locales
+gatekit-i18n export --output ArcanaReview --language ru --format xml --stem Arcana --base Russian.pak gatekit/arcana=examples/resources/package/Locales gatekit/frost=examples/overrides/package/Locales</code></pre></div>
+<p>Replace <code>Russian.pak</code> with the path to the installed game’s <code>Data/Localization/Russian/Russian.pak</code>. Quote the entire <code>owner=path</code> argument if a locale directory contains spaces. The check reports three English and four Russian exports. In <code>ArcanaReview/Localization/Russian/Arcana.xml</code>, look for the learned spell’s <code>[2]</code> before <code>[1]</code>, the title <code>Стихийная магия</code> and the Fireball override <code>Огненная сфера</code> at stock version 2.</p>
+<p>From the SDK’s <code>sdk</code> directory, check the sample translation against its base catalog.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-i18n check gatekit/arcana=examples/resources/package/Locales gatekit/russian-spells=examples/translation/package/Locales</code></pre></div>
+<p>Zero exports are expected for a catalog used entirely through the SDK. The count refers only to native BG3 resources. A standalone override check can report an unknown target if its English contract is missing. Pass the original catalog and all other translation targets to validate their keys. Static checks catch missing keys, invalid syntax and parameter mismatches. Exercise custom Rust formatters in the active mod to test their results.</p>
+<p>Supply one or more <code>publisher/package=path/to/Locales</code> arguments in content order. Use a new output directory. These commands validate JSON messages without running package code.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-i18n check --complete example/belt=Locales
+gatekit-i18n check example/belt=Locales translator/ru=Translations/Locales
+gatekit-i18n handle example/belt belt.equip --locales Locales
+gatekit-i18n export --output Build --format xml example/belt=Locales
+gatekit-i18n export --output Review --format both --language ru example/belt=Locales
+gatekit-i18n export --output Translated --format xml --base English.pak example/belt=Locales translator/ru=Translations/Locales
+gatekit-i18n convert Review/Localization/Russian/GateKit.loca RoundTrip.xml</code></pre></div>
+<p><code>check</code> validates keys and parameters in every supplied language. It accepts partial translations by default. Use <code>--complete</code> to require all owned English keys in each supplied language. Use <code>--all-bg3</code> to require all 15 BG3 catalogs and their complete key sets for each owner. A package that only overrides other owners can still supply a single translation. Include its target catalogs in the same command.</p>
+<p><code>handle</code> without <code>--locales</code> computes the generated ID only. <code>export</code> writes a <code>Localization</code> subtree for supported game languages and decodes each file again before writing. Use a single representation for game deployment. <code>both</code> is for comparison. Place the exported XML subtree under the existing module’s <code>Data/Mods/&lt;folder&gt;</code> directory when preparing a standalone mod. The tool never creates a game module.</p>
+<p>When overriding existing game handles, provide <code>--base</code> with a reference LOCA, XML or language PAK to inherit versions from the default speaker and listener. Without a matching entry, a direct handle override starts at version 1. Explicitly declared versions of a mod’s own keys take precedence. If a required handle has conflicting reference versions, select an unambiguous source or declare the version on an owned key. Unused reference handles have no effect.</p>
+<p>The standalone command uses the reference only for version numbers. It resolves the catalogs you supplied. GateKit’s profile preview additionally inspects active native providers and the game’s localized stock text. Check the profile before comparing results from a mixed load order.</p>
+<p>Search extracted LOCA or XML files directly, or point the tool at PAKs. From the game’s <code>Data</code> directory, use these queries to identify ambiguous translations and link descriptions to Stats.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-i18n search Localization/Russian/Russian.pak --base Localization/English.pak --english Hide --exact
+gatekit-i18n search Localization/Russian/Russian.pak --text &quot;Огненный шар&quot; --exact
+gatekit-i18n search Localization/English.pak --stats Shared.pak --object Projectile_MagicMissile --kind SpellData --exact
+gatekit-i18n search Localization/English.pak --handle h297f1716g8822g481fgb2bcg6c7a0f6f757c --source English.pak</code></pre></div>
+<p>Results are JSON lines with source paths, handle, version and text. English lookup joins on the same handle. <code>--stats</code> reads explicit string references in generated Stats text. It does not infer inherited fields or references from compiled game objects. A match in a package shows authored content. Confirm the winning definition in the running game before relying on engine-specific conflict behavior.</p>
+<h3 id="rust-integration"><a class="doc-anchor" href="#rust-integration">§</a>Rust integration</h3><h4 id="native-sdk-accessors"><a class="doc-anchor" href="#native-sdk-accessors">§</a>Native SDK accessors</h4>
+<p>Run <code>gatekit-i18n bindings</code> on the owner’s locale directory to generate a Rust module from <code>en.json</code>. The generator checks all supplied translations of owned messages, including grammatical variants, before writing output. Use <code>check</code> with the other packages to validate cross-package overrides. Omit <code>--output</code> for standard output or specify a new file. Place <code>messages.rs</code> beside the module that uses it. Only the native <code>gatekit-sdk</code> dependency is required to compile the result.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">pub mod </span>messages;
+<span class="kw">use </span>gatekit_sdk::{Client, Gender};
+<span class="kw">use </span>messages::Messages;
+
+<span class="kw">fn </span>learned(client: Client) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
+    client.text_spells_learned(<span class="string">"Tav"</span>, <span class="string">"Fireball"</span>)
+}
+
+<span class="kw">fn </span>title(client: Client) -&gt; <span class="prelude-ty">Option</span>&lt;String&gt; {
+    (client, Gender::Female, Gender::Neutral).text_spells_title()
+}</code></pre></div>
+<p>Use <code>client.handle(messages::KEY_SPELLS_LEARNED)</code> to look up the native handle. Arguments are ordered by parameter name. Explicit <code>text</code>, <code>integer</code> and <code>boolean</code> fields take <code>&amp;str</code>, <code>i64</code> and <code>bool</code>. Numeric selectors and <code>number</code> fields accept <code>i32</code>, <code>u32</code>, <code>i64</code> or <code>f64</code>. Ordinary fields accept any SDK scalar. The generator reports collisions after converting names to snake case. It limits declarations to 16 MiB. Regenerate when owned keys or their parameter contracts change. Translations and overrides require no rebuild.</p>
+<h4 id="catalog-consumers"><a class="doc-anchor" href="#catalog-consumers">§</a>Catalog consumers</h4>
+<p>Use <code>Source::parse_for_language</code> and <code>Source::literal</code> to inspect untrusted metadata. <code>Source::parameter_types</code> exposes the types inferred or declared for each default message. <code>Catalog::inspect</code> resolves packages for inspection and native export without invoking any formatter. <code>Catalog::load</code> enables active layers. Both accept a BCP 47 language and ordered pairs of owner and locale directory. Build and validate a replacement before swapping it into a running UI. Retain the current instance on failure.</p>
+<p>Call <code>source.validate_translation(&amp;master)</code> on every language, including the English master itself. This checks owned variants, parameter types and export constraints while allowing partial translations. Check cross-package overrides with <code>Catalog::diagnostics</code> after loading the target catalogs.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>catalog = Catalog::load(<span class="string">"ru"</span>, [(<span class="string">"example/belt"</span>, directory)])<span class="question-mark">?</span>;
+<span class="kw">let </span>text = catalog.format(<span class="string">"example/belt"</span>, <span class="string">"belt.count"</span>, <span class="kw-2">&amp;</span><span class="macro">json!</span>({<span class="string">"count"</span>: <span class="number">23</span>}));
+<span class="macro">assert_eq!</span>(text, <span class="string">"23 предмета"</span>);</code></pre></div>
+<p>Use <code>Catalog::try_format_markup</code> when a destination interprets XML-style markup. This preserves authored markup and encodes substituted text. Use <code>Catalog::format</code> or <code>Catalog::try_format</code> for plain-text controls.</p>
+<p><code>Catalog::checked_format_variant</code> implements the SDK’s fallback rule. Missing messages return the requested path with a diagnostic. Missing or mistyped arguments for a known message return <code>None</code>, which Host reports as <code>UNAVAILABLE</code>. An intentional empty string succeeds with a zero-byte result.</p>
+<h4 id="rust-grammar-callbacks"><a class="doc-anchor" href="#rust-grammar-callbacks">§</a>Rust grammar callbacks</h4>
+<p>For custom grammar declare a formatter ID and its inputs in the owning package or a translation layer. A translation must accept all calls allowed by the English contract. For a language-specific implementation, put this leaf in its language file and declare the English message with <code>"$text": "Count: {count}"</code> and the same <code>params</code>.</p>
+<div class="example-wrap"><pre class="language-json"><code>{
+    &quot;summary&quot;: { &quot;$formatter&quot;: &quot;equipment.summary&quot;, &quot;params&quot;: { &quot;count&quot;: &quot;integer&quot; } }
+}</code></pre></div>
+<p>The translation’s package adds its private grammar module to <code>gatekit.toml</code>. It can also have a separate native or Wasm entry.</p>
+<div class="example-wrap"><pre class="language-toml"><code>[package.resources]
+locales = &quot;Locales&quot;
+locale_formatters = &quot;Grammar.wasm&quot;</code></pre></div>
+<p>Build the following Rust library as a release <code>cdylib</code> for <code>wasm32-unknown-unknown</code> with <code>gatekit-sdk</code> as a dependency. Place the resulting module at the declared path and validate the package with <code>gatekit-validate</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="attr">#![no_std]
+</span><span class="kw">use </span>core::fmt;
+<span class="kw">use </span>gatekit_sdk::{formatter::Request, wasm_formatter, wasm_guest};
+
+<span class="macro">wasm_guest!</span>();
+<span class="macro">wasm_formatter!</span>(<span class="string">"equipment.summary"</span>, summary);
+
+<span class="kw">fn </span>summary(message: Request&lt;<span class="lifetime">'_</span>&gt;, out: <span class="kw-2">&amp;mut </span><span class="kw">dyn </span>fmt::Write) -&gt; fmt::Result {
+    <span class="kw">match </span>message.integer(<span class="string">"count"</span>)<span class="question-mark">? </span>{
+        <span class="number">0 </span>=&gt; out.write_str(<span class="string">"Пусто"</span>),
+        count =&gt; <span class="macro">write!</span>(out, <span class="string">"На поясе: {count}"</span>),
+    }
+}</code></pre></div>
+<p>Use <code>message.language</code>, <code>message.speaker</code> and <code>message.listener</code> for the selected definition. Read text and signed integers with <code>text</code> and <code>integer</code>. Use <code>get</code> for other values, including exact unsigned integers. The Host supplies only the declared arguments. Return plain text. Markup destinations escape the complete result. Returning <code>Ok(())</code> without writing intentionally hides the label. Return <code>Err(fmt::Error)</code> to use the next valid layer.</p>
+<p>Each ID has one argument schema across the package’s languages and grammatical forms. The validator checks every catalog and the compiled exports without executing the module. A module has no imports or start function. Each callback has a private instance and one million fuel units per request. The module shares a 4 MiB linear memory budget across its instances. The encoded request and UTF-8 response must each fit 64 KiB. A trap or malformed reply retires that ID until its package’s next successful catalog replacement. Other callbacks remain available. The game archives and Manager previews never execute grammar modules.</p>
+<p>For standalone Rust consumers, attach a dispatcher with <code>Catalog::with_formatter</code>. Implement <code>Formatter::format</code> using <code>FormatRequest</code>. Route by the contributing package’s <code>source</code>, selected <code>language</code> and formatter <code>id</code>. The request also contains the selected <code>variant</code> and only the declared <code>args</code>. A guest runner must enforce execution and memory limits. The catalog itself runs no package code. An absent dispatcher, error, embedded NUL or oversized result makes this candidate unavailable.</p>
+<p><code>Catalog::diagnostics</code> reports unresolved targets and mismatched definitions. <code>Catalog::warnings</code> records bounded runtime lookup errors. <code>Catalog::exports</code> returns native entries with grammatical variants, effective source and owner key. <code>loca::read</code>, <code>loca::write</code>, <code>xml::read</code> and <code>xml::write</code> operate on complete resources and preserve entry order.</p>
+<p>Run <code>cargo test --locked -p gatekit-i18n</code> in GateKit. To compile a standalone consumer against the SDK with <code>rustc</code>, run <code>cargo test --locked -p gatekit-i18n --test bindings -- --include-ignored</code>. This also checks that mistyped calls fail to compile.</p>
+<p>Compare keys, parameter names, literal values and rendered samples across source and packaged catalogs.</p>
+</div></details></section></div></main></body></html>

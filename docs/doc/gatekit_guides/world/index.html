@@ -1,0 +1,869 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Characters, combat and saves"><title>gatekit_guides::world - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module world</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module world</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#characters-combat-and-saves" title="Characters, combat and saves">Characters, combat and saves</a><ul><li><a href="#world-and-storage-events" title="World and storage events">World and storage events</a></li><li><a href="#read-a-game-summary" title="Read a game summary">Read a game summary</a></li><li><a href="#use-input-from-wasm-at-startup" title="Use input from Wasm at startup">Use input from Wasm at startup</a></li><li><a href="#run-a-wasm-task-on-world-entry" title="Run a Wasm task on world entry">Run a Wasm task on world entry</a></li><li><a href="#wait-for-ordinary-hp" title="Wait for ordinary HP">Wait for ordinary HP</a></li><li><a href="#switch-characters-and-cross-a-trigger" title="Switch characters and cross a trigger">Switch characters and cross a trigger</a></li><li><a href="#nearby-characters-and-containers" title="Nearby characters and containers">Nearby characters and containers</a></li><li><a href="#follow-status-applications-and-removals" title="Follow status applications and removals">Follow status applications and removals</a></li><li><a href="#observe-and-change-a-story-flag" title="Observe and change a Story flag">Observe and change a Story flag</a></li><li><a href="#observe-a-bystanders-combatcower-decision" title="Observe a bystander’s CombatCower decision">Observe a bystander’s CombatCower decision</a></li><li><a href="#watch-characters-around-a-moving-centre" title="Watch characters around a moving centre">Watch characters around a moving centre</a></li><li><a href="#open-a-world-container" title="Open a world container">Open a world container</a></li><li><a href="#compare-a-reaction-with-the-players-view" title="Compare a reaction with the player’s view">Compare a reaction with the player’s view</a></li><li><a href="#watch-a-main-hand-attack" title="Watch a main-hand attack">Watch a main-hand attack</a></li><li><a href="#answer-an-opportunity-attack" title="Answer an Opportunity Attack">Answer an Opportunity Attack</a></li><li><a href="#follow-a-question-across-callbacks" title="Follow a question across callbacks">Follow a question across callbacks</a></li><li><a href="#storage-examples" title="Storage examples">Storage examples</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>world</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="characters-combat-and-saves"><a class="doc-anchor" href="#characters-combat-and-saves">§</a>Characters, combat and saves</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../sdk/index.html">SDK</a> · <a href="../inapi/index.html">Live Console</a> · <a href="../ui/index.html">UI and input</a></p>
+<h3 id="world-and-storage-events"><a class="doc-anchor" href="#world-and-storage-events">§</a>World and storage events</h3>
+<p>After <code>WORLD_ENTER</code> returns, <a href="../sdk/index.html#read-the-controlled-character">select a character</a>.
+Use <code>health()</code>, <code>position()</code> or both with <code>snapshot()</code>. In Console try
+<code>inapi.help ["character.snapshot"]</code>. Every load starts a new generation,
+even for the same slot. Check <a href="#storage-examples">storage capabilities</a>
+before subscribing to save events.</p>
+<h4 id="run-a-native-example-by-selector"><a class="doc-anchor" href="#run-a-native-example-by-selector">§</a>Run a native example by selector</h4>
+<p>Enable the example’s GKM in a modded profile, launch with <code>--develop</code>
+and enter a local world. Discover the package first.
+For example, use <code>run ["gatekit/party-world"]</code> in Console or send this line
+to <code>gatekit-dev PROFILE</code> from Tools with the full profile path.</p>
+<div class="example-wrap"><pre class="language-json"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;run&quot;,&quot;args&quot;:[&quot;gatekit/party-world&quot;]}</code></pre></div>
+<p>Check the target’s <code>package</code>, <code>revision</code>, <code>session</code>, <code>generation</code> and <code>world</code>.
+Substitute the whole target (inside <code>result</code> in Tools) for <code>TARGET</code> and
+one numeric selector for <code>N</code>. Use <code>run [TARGET,N]</code> in Console or send
+these lines in Tools.</p>
+<div class="example-wrap"><pre class="language-text"><code>{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;run&quot;,&quot;args&quot;:[TARGET,N]}
+{&quot;op&quot;:&quot;results&quot;}</code></pre></div>
+<p>Match the ticket to the <code>run</code> record. Delivery only confirms the callback
+returned. Follow the example’s instructions to read or flush its
+<code>plugin.log</code> and check the effect. Never replay an uncertain action.</p>
+<h3 id="read-a-game-summary"><a class="doc-anchor" href="#read-a-game-summary">§</a>Read a game summary</h3>
+<p>This native reader logs the world summary, then reads the original
+character again even if the player has switched control.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>inspect(client: gatekit_sdk::Client) -&gt; <span class="prelude-ty">Result</span>&lt;(), gatekit_sdk::inapi::Error&gt; {
+    <span class="kw">let </span>game = client.game();
+    <span class="kw">let </span>summary = game.summary()<span class="question-mark">?</span>;
+    client.log(<span class="kw-2">&amp;</span>summary.to_string());
+    <span class="kw">let </span>target = summary.hero<span class="question-mark">?</span>.target();
+    <span class="kw">let </span>fresh = game.snapshot(target)<span class="question-mark">?</span>;
+    client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{} has {}/{} HP"</span>, target.uuid(), fresh.current, fresh.maximum));
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>For a Console script or <a href="#run-a-wasm-task-on-world-entry">Wasm task</a>,
+use <code>let summary = game.summary().await?;</code> and
+<code>let fresh = game.snapshot(summary.hero?.target()).await?;</code>.
+Run <code>inapi.summary</code> in Console or <code>inapi.help ["summary"]</code> for live help.</p>
+<p>Check <code>hero</code>, <code>health</code>, <code>position</code> and <code>nearby</code> for individual errors such
+as a missing selection or component. Only ordinary HP is included.
+The hero and properties share a revision. Nearby has its own revision.
+<code>NoWorld</code> means there is no active world. Discard stale results and targets.</p>
+<p>The <a href="#nearby-characters-and-containers">nearby search</a> covers a 15 metre
+sphere around the hero and excludes the hero. It returns at most eight
+rows, reserving space for the nearest container with a nonzero UUID when
+one exists. Inspect <code>total</code> and <code>truncated()</code> on a successful section.
+Only a successful zero count means no matches in scope. Use
+<code>summary.containers()?</code> for saved targets. Proximity alone says nothing
+about whether a player can open a container.</p>
+<h4 id="read-published-sections"><a class="doc-anchor" href="#read-published-sections">§</a>Read published sections</h4>
+<p>Use the publisher’s <a href="../extensions/index.html#publish-a-summary-section">badge declaration</a>
+with <code>badges::SECTION.read_summary(&amp;summary)</code>. Compare revisions only within
+one world and registration token. <code>age_micros</code> measures time since publication.</p>
+<div class="table"><table><thead><tr><th>Result</th><th>Check</th></tr></thead><tbody>
+<tr><td><code>Capacity</code> in <code>summary.sections_error</code></td><td>The four-section preview omitted entries. <a href="#inspect-the-hero">Inspect the hero</a> before concluding one is absent.</td></tr>
+<tr><td><code>Unavailable</code></td><td>Check <code>summary.sections</code> for a registered provider. Revision zero means no matching sample. An explicit unavailable publication has a nonzero revision.</td></tr>
+<tr><td><code>Stale</code></td><td>Check for a publication about another character after changing control.</td></tr>
+<tr><td><code>Conflict</code></td><td>Compare schema and contract generation.</td></tr>
+</tbody></table>
+</div><h4 id="inspect-the-hero"><a class="doc-anchor" href="#inspect-the-hero">§</a>Inspect the hero</h4>
+<p>Copy the complete <code>hero</code> object from <code>inapi.summary</code> into the argument
+array of <code>inapi.inspect</code>. When <code>next</code> is
+an object, pass it as the second argument alongside the same hero.
+Stop at <code>null</code>. See <code>inapi.help ["inspect"]</code> for the command and Rust script.</p>
+<p>This native reader starts a fresh list, including the sections in the preview.
+It needs no publisher names or dependencies. Each page checks control and
+samples the same world, UUID and instance again.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">fn </span>inspect_hero(client: gatekit_sdk::Client) -&gt; <span class="prelude-ty">Result</span>&lt;(), gatekit_sdk::inapi::Error&gt; {
+    <span class="kw">let </span>game = client.game();
+    <span class="kw">let </span>target = game.summary()<span class="question-mark">?</span>.hero<span class="question-mark">?</span>.target();
+    <span class="kw">let </span><span class="kw-2">mut </span>after = <span class="prelude-val">None</span>;
+    <span class="kw">loop </span>{
+        <span class="kw">let </span>view = game.inspect(target, after)<span class="question-mark">?</span>;
+        <span class="kw">if </span>after.is_none() {
+            client.log(<span class="kw-2">&amp;</span>view.to_string());
+            <span class="kw">for </span>source <span class="kw">in </span>view.components() {
+                client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{} — {} {:?}"</span>, source.source, source.description, source.error));
+            }
+            <span class="kw">for </span>op <span class="kw">in </span>view.operations() {
+                client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{} — {}"</span>, op.name, op.conditions));
+            }
+        }
+        <span class="kw">for </span>section <span class="kw">in </span><span class="kw-2">&amp;</span>view.page.sections {
+            <span class="kw">let </span>schema = <span class="kw-2">&amp;</span>section.schema;
+            client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{} — {}"</span>, schema.operation, schema.description));
+            <span class="kw">match </span>section.fields() {
+                <span class="prelude-val">Ok</span>(fields) =&gt; <span class="kw">for </span>(name, values) <span class="kw">in </span>fields {
+                    client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{name} = {}"</span>, values.join(<span class="string">", "</span>)));
+                },
+                <span class="prelude-val">Err</span>(error) =&gt; client.log(<span class="kw-2">&amp;</span>error.to_string()),
+            }
+        }
+        after = view.page.next;
+        <span class="kw">if </span>after.is_none() {
+            <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+        }
+    }
+}</code></pre></div>
+<p>Use <code>section.schema.response</code> for each field’s scalar type, array flag
+and length. Keep 64-bit values as decimal strings until parsing them
+into the declared integer type.</p>
+<p>The selection links the local player to the controlled character. Health
+and Transform describe ordinary HP and world coordinates. A failed read
+leaves component presence unknown. This covers three client sources and
+opted-in publications. It cannot enumerate arbitrary ECS data or hidden mod
+state. Operation links describe character support. Check platform, arguments,
+conditions and the eventual action result separately. Inspection itself
+executes no action or publisher callback.</p>
+<p>Read at most two sections per request. Host checks up to 4,096 owners and
+export slots combined per pass, twice per page. On a request error the list
+is incomplete. On <code>Changed</code> discard it and restart from the first page.
+On <code>Stale</code> discard the target too. Each publication has its own age and
+can change between pages. A field error belongs to that row alone.</p>
+<p>In a <a href="#run-a-wasm-task-on-world-entry">Wasm task</a> use
+<code>game.inspect(target, after).await?</code>. Keep output and work bounded. A summary
+and three pages take four requests. Keep the cursor and target together
+when splitting a longer search across tasks in the same world.
+Use <code>section.element(field, index)?</code> to format one value by its zero-based
+field and array indices. Use index zero for a scalar. Materializing every
+element with <code>fields()</code> can exceed a guest’s fuel allowance on large arrays.</p>
+<h3 id="use-input-from-wasm-at-startup"><a class="doc-anchor" href="#use-input-from-wasm-at-startup">§</a>Use input from Wasm at startup</h3>
+<p>Run <code>gatekit init</code> in an empty directory and install the pinned toolchain’s
+<code>wasm32-unknown-unknown</code> target. Keep the generated <code>cdylib</code>. In
+<code>gatekit.toml</code> set <code>package.entry</code> to <code>"Author_MyPlugin.wasm"</code>. In
+<code>Cargo.toml</code> change the SDK dependency to
+<code>gatekit-sdk = { path = ".gatekit/sdk/rust", features = ["guest"] }</code>.
+Replace <code>lib.rs</code> with the example below. It presses Space once on the
+stock <strong>Press any key</strong> screen and checks that Main Menu appears.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{Error, Key, KeyboardPage, guest::{SessionGame, emit}};
+
+<span class="macro">gatekit_sdk::session_task!</span>(run);
+
+<span class="kw">async fn </span>run(game: SessionGame) -&gt; <span class="prelude-ty">Result</span>&lt;(), String&gt; {
+    <span class="kw">let </span>input = game.input();
+    <span class="kw">let </span>watch = input.watch().<span class="kw">await</span><span class="question-mark">?</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>press = <span class="prelude-val">None</span>;
+    <span class="kw">loop </span>{
+        <span class="kw">let </span>state = <span class="kw">match </span>input.next(watch).<span class="kw">await </span>{
+            <span class="prelude-val">Ok</span>(state) =&gt; state,
+            <span class="prelude-val">Err</span>(Error::Busy | Error::Unavailable | Error::Ambiguous) =&gt; <span class="kw">continue</span>,
+            <span class="prelude-val">Err</span>(error) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(error.into()),
+        };
+        <span class="kw">match </span>(press, state.recipient()<span class="question-mark">?</span>) {
+            (<span class="prelude-val">None</span>, KeyboardPage::Widget) <span class="kw">if </span>state.world == <span class="number">0 </span>=&gt; <span class="kw">continue</span>,
+            (<span class="prelude-val">None</span>, KeyboardPage::SplashScreen) =&gt; {
+                <span class="comment">// The stock fade can eat an input edge on a visible splash.
+                </span><span class="kw">loop </span>{
+                    <span class="kw">let </span>fade = game.ui().find(<span class="string">"ScreenFade"</span>, <span class="string">"BlockingInput"</span>, <span class="string">""</span>).<span class="kw">await</span><span class="question-mark">?</span>;
+                    <span class="kw">let </span>binding = fade.unique()<span class="question-mark">?</span>.ok_or(<span class="string">"Missing fade binding"</span>)<span class="question-mark">?</span>;
+                    <span class="kw">if </span>binding.visible == <span class="prelude-val">Some</span>(<span class="bool-val">false</span>) &amp;&amp; binding.enabled == <span class="prelude-val">Some</span>(<span class="bool-val">false</span>) {
+                        <span class="kw">break</span>;
+                    }
+                }
+                <span class="kw">if </span>input.keyboard().<span class="kw">await</span><span class="question-mark">? </span>!= state {
+                    <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Splash changed"</span>.into());
+                }
+                press = <span class="prelude-val">Some</span>(input.tap(state, Key::Space).<span class="kw">await</span><span class="question-mark">?</span>);
+            }
+            (<span class="prelude-val">None</span>, <span class="kw">_</span>) =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Expected the splash screen"</span>.into()),
+            (<span class="prelude-val">Some</span>(ticket), KeyboardPage::MainMenu) =&gt; {
+                <span class="kw">let </span>menu = input.keyboard().<span class="kw">await</span><span class="question-mark">?</span>;
+                <span class="kw">if </span>menu.session != state.session || menu.recipient()<span class="question-mark">? </span>!= KeyboardPage::MainMenu {
+                    <span class="kw">return </span><span class="prelude-val">Err</span>(<span class="string">"Menu changed"</span>.into());
+                }
+                emit(<span class="macro">format!</span>(<span class="string">"Main Menu observed, Space {:?}"</span>, input.status(ticket).<span class="kw">await</span>));
+                input.stop(watch).<span class="kw">await</span><span class="question-mark">?</span>;
+                <span class="kw">return </span><span class="prelude-val">Ok</span>(());
+            }
+            <span class="kw">_ </span>=&gt; {}
+        }
+    }
+}</code></pre></div>
+<p>Run <code>gatekit package</code>, install the GKM from <code>dist/</code> and enable it in a
+modded profile. Start offline in keyboard mode with the splash screen
+enabled and first-run prompts already handled. The task ignores other
+startup widgets, including the license screen. Leave the keyboard idle.
+Check the mod’s <code>plugin.log</code> for <strong>Main Menu observed</strong> and the delivery
+status. The example checks the stock fade binding before pressing Space.
+Recheck that condition if a mod replaces the screen. An input edge can
+precede a screen change. The example awaits
+watch notifications through transient gaps in recipient availability.
+If the page never changes, the task can remain suspended until shutdown.
+Never repeat a press with an uncertain outcome.</p>
+<p><code>session_task!</code> runs once at startup, including before a world exists.
+Use <code>game.input()</code> for the keyboard, mouse and controller. Await each
+operation, including <code>watch_mouse</code>, <code>next_mouse</code>, <code>send_mouse</code> and
+<code>stop_mouse</code>, or the corresponding pad methods. Use <code>game.ui()</code> for
+visual queries and, in a world, focus and text box input. UI activation
+and its tickets require a world task. Neither task needs <code>--develop</code>.</p>
+<p>The session task can continue across world changes. Discard old watches,
+tickets and observations on a transition and start from a fresh watch.
+On <code>Changed</code> stop the reader and subscribe again. A retired reader can
+return <code>Stale</code>. Each task owns its own input, even in a package exporting
+both entry points. Ending a task, a trap or package replacement releases
+its readers, withdraws pending input and releases holds and devices.
+Keep the task alive to check the effect. Reloading the package never
+replays its session task.</p>
+<h3 id="run-a-wasm-task-on-world-entry"><a class="doc-anchor" href="#run-a-wasm-task-on-world-entry">§</a>Run a Wasm task on world entry</h3>
+<p>Use the <a href="#use-input-from-wasm-at-startup">same Wasm project settings</a>.
+Replace <code>lib.rs</code> with this reader for the controlled character.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::guest::{WorldGame, emit};
+
+<span class="macro">gatekit_sdk::world_task!</span>(observe);
+
+<span class="kw">async fn </span>observe(game: WorldGame) -&gt; <span class="prelude-ty">Result</span>&lt;(), String&gt; {
+    <span class="kw">let </span>hero = game.party().controlled().<span class="kw">await</span><span class="question-mark">?</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>watch = hero.watch_health().<span class="kw">await</span><span class="question-mark">?</span>;
+    emit(<span class="macro">format!</span>(<span class="string">"{} {:?}"</span>, hero.uuid(), watch.initial().event));
+    emit(<span class="macro">format!</span>(<span class="string">"{:?}"</span>, watch.next().<span class="kw">await</span><span class="question-mark">?</span>.event));
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>Run <code>gatekit package</code>, install the GKM from <code>dist/</code> in Manager and enable it
+in a modded profile. Load a save offline with one local player. Check the
+mod’s <code>plugin.log</code> for the character UUID and initial ordinary HP. After an HP change,
+the task logs the next observation and ends. The player needs no compiler,
+Tools or <code>--develop</code>. To try the same reader in Console, paste the four
+lines from <code>let hero</code> through the second <code>emit</code> into a Script task.
+Both use the same <a href="../files/sdk/rust/inapi/guest.rs">typed game methods</a>.</p>
+<p>Each world gets a fresh task. Await one InAPI operation at a time.
+Host allows 16 immediate requests before the next suspension. Keep
+<code>emit</code> output within 2,048 UTF-8 bytes per guest invocation.
+Starting a new health or reaction subscription replaces this task’s
+previous reader. Waiting for an update suspends the task until delivery.
+Use <code>watch.unsubscribe().await?</code> to release the reader early.
+Task exit, world exit or package replacement releases the reader and
+detaches any action wait. Reloading the package does not replay the
+task in the same world. Discard selections and keys with their world.
+An action already sent can still take effect. Never repeat it under a
+new key to recover a lost reply.</p>
+<p>The <a href="#from-a-console-task">Open</a> and <a href="#rust-task">reaction</a> calls also
+work inside a world task. Require an explicit player choice before
+automating an answer. Synchronous Transform callbacks cannot suspend.</p>
+<h3 id="wait-for-ordinary-hp"><a class="doc-anchor" href="#wait-for-ordinary-hp">§</a>Wait for ordinary HP</h3>
+<p>The <a href="../files/sdk/examples/health-watch/lib.rs">Health Watch example</a> polls each task
+once on submission and resumes it on a native wake. In Console use
+<code>run ["gatekit/health-watch"]</code>, then <a href="#run-a-native-example-by-selector">run a selector</a>.</p>
+<div class="table"><table><thead><tr><th>Start</th><th>Stop</th><th>Reader</th></tr></thead><tbody>
+<tr><td>1</td><td>4</td><td>Ordinary HP of the controlled character</td></tr>
+<tr><td>2</td><td>5</td><td>Independent HP reader for the character controlled when 2 runs</td></tr>
+<tr><td>3</td><td>6</td><td><a href="#follow-a-question-across-callbacks">Ask Opportunity Attack</a></td></tr>
+<tr><td>7</td><td>8</td><td><a href="#watch-characters-around-a-moving-centre">Characters around a moving centre</a></td></tr>
+</tbody></table>
+</div>
+<p>Use 9 to write the buffered trace to the package log and clear it.
+The trace holds up to 8,000 bytes and reports overflow. Buffering avoids
+delaying the next reader with a disk write during Wake.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">async fn </span>once(client: gatekit_sdk::Client) -&gt; <span class="prelude-ty">Result</span>&lt;(), gatekit_sdk::inapi::Error&gt; {
+    <span class="kw">let </span>hero = client.game().party().controlled()<span class="question-mark">?</span>;
+    <span class="kw">let </span><span class="kw-2">mut </span>watch = hero.watch_health()<span class="question-mark">?</span>;
+    client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{:?}"</span>, watch.initial()));
+    <span class="kw">let </span>update = watch.next().<span class="kw">await</span><span class="question-mark">?</span>;
+    client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"{:?}"</span>, update.event.current()));
+    watch.unsubscribe()<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>First poll inside the mod’s native callback in the active world. Keep the
+task alive after Pending and release it on world leave or shutdown. Avoid
+blocking the game thread. Dropping a pending future cancels its wait without
+advancing the cursor. Dropping the reader requests unsubscription.
+For ordinary synchronous access use <code>hero.health()?</code> or read one buffered
+update with <code>watch.try_next()?</code>. For reaction subscriptions use
+<code>stream.next().await?</code> or <code>stream.next_event()?</code>.</p>
+<p>Each reader binds the session, world, UUID and full client handle.
+The <a href="../files/sdk/rust/inapi/health.rs">health events</a> compare current and maximum HP
+only. Writes can merge or cancel before publication. Verify cause and
+actor separately. On <code>Gap</code>, replace the baseline or mark it unknown until
+recovery. Absence without error ends the stream. Discard stale readers.</p>
+<p>Host retains 64 changes per target with at most 32 targets, 128 health
+readers and 256 pending waits across native and Wasm streams. Readers of one
+character share observations. Cancelling the last reader frees its history.</p>
+<h3 id="switch-characters-and-cross-a-trigger"><a class="doc-anchor" href="#switch-characters-and-cross-a-trigger">§</a>Switch characters and cross a trigger</h3>
+<p>Build the <a href="../files/sdk/examples/party-world/lib.rs">Party and World example</a> in a
+developer profile. Use a disposable save, one local player offline and
+the reference Steam build. Start in free exploration after world entry, outside
+dialogue and combat. <a href="#run-a-native-example-by-selector">Run one selector at a time</a>
+on <code>gatekit/party-world</code>. The two readers are independent.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th><a href="../files/sdk/examples/party-world/flow.rs">Example</a> operation</th></tr></thead><tbody>
+<tr><td>1</td><td>Subscribe to local control. Read the baseline roster in order, up to four members.</td></tr>
+<tr><td>2</td><td>Request a fresh party sample.</td></tr>
+<tr><td>3–6</td><td>Select the first through fourth member of the <strong>initial</strong> roster by identity. Choose a different, available companion.</td></tr>
+<tr><td>8</td><td>Return to the character controlled at registration.</td></tr>
+<tr><td>7</td><td>Stop the party reader.</td></tr>
+<tr><td>11 or 15</td><td>Subscribe to the movement tutorial trigger. Choose the inside destination with 11 or the outside destination with 15.</td></tr>
+<tr><td>12</td><td>Request fresh server position and membership for the same character.</td></tr>
+<tr><td>13</td><td>Request movement to the destination chosen at registration.</td></tr>
+<tr><td>14</td><td>Stop the trigger reader.</td></tr>
+<tr><td>9 or 16</td><td>Check duplicate rejection for the last admitted selection or walk respectively. Expect <code>Invalid</code>.</td></tr>
+</tbody></table>
+</div>
+<p><strong>Party.</strong> Start with 1 and wait for the baseline, then use 2. If the
+second entry is a selectable companion, use 4. Wait for a passive change
+to that character, use 2 and compare the player ID, UUID and instance with
+the separate client selection. Use 8 and verify the return the same way.
+Finish with 7. A party member can be unavailable for control.</p>
+<p><strong>Trigger.</strong> Use the starting room on the Nautiloid near
+<code>[49.877068, 17.213867, -425.50018]</code> in world metres. Check that the
+short path is open. Use 11, then 12. Verify <code>inside=0</code> for
+<code>MovementTutorialArea_001</code> (<code>b0b8d325-fcbd-4a46-aa1d-181e44d47766</code>).
+Use 13 once to walk toward <code>[53.561577, 18.058441, -426.28915]</code>.
+Look for a passive transition to <code>inside=1</code>. Check the original character
+and trigger, then use 12 to compare a new position with the client read.
+The crossing can precede arrival. Stop with 14. For the reverse trip,
+start with 15 and expect the opposite transition. A crossing can affect
+Story and the movement tutorial. BG3 can teleport a character if a path
+becomes blocked. A membership change alone cannot establish how it moved.</p>
+<p>The <a href="../files/sdk/rust/inapi/party_world.rs">native SDK</a> exposes these readers as
+<code>game.watch_party(*hero)?</code> and <code>game.watch_zone(key)?</code>. Await
+<code>watch.next().await?</code> for the baseline and subsequent records. Use
+increasing positive request numbers for <code>sample(n)</code>, <code>select(n, target)</code>
+and <code>walk(n)</code>. A numbered action record describes the state before
+dispatch. Passive records have request zero after the baseline. Verify
+control or position independently through <code>game.party().controlled()?</code>
+or <code>hero.position()?</code>. Client replication can lag behind the server.
+During a switch the client can return <code>Ambiguous</code> even after the server
+reported the new selection. Keep the server observation and confirm the
+client independently before acting again. Each reader has one slot per
+session. A roster change requires a new party reader. The trigger reader
+supports volumes containing their own reference point and a walk to the
+opposite side on a safe surface. A passive position update can mark
+arrival without changing membership. Compare successive <code>inside</code> values.
+On an observation error the example drops that reader. Obtain a fresh
+baseline after a gap, change of world or loss of control over a watched
+walker. Never replay an uncertain action. Unsubscribing cannot reverse
+an action already sent to the game.</p>
+<h3 id="nearby-characters-and-containers"><a class="doc-anchor" href="#nearby-characters-and-containers">§</a>Nearby characters and containers</h3>
+<p>Use the <a href="../files/sdk/rust/inapi.rs">native InAPI example</a> under <strong>Read a character</strong>.
+It projects one search around the hero into <code>nearby.containers()</code> and
+<code>nearby.characters()</code>, then pairs each character with its <code>snapshots()</code>
+result. Nearby characters can include NPCs. For a <a href="#observe-and-change-a-story-flag">Story flag</a>
+select the local player’s character with <code>party().controlled()</code>.</p>
+<p>The centre can also be an explicit <code>[x, y, z]</code> point in metres on the
+current level. Y measures height. The sphere includes its boundary and
+can include the querying character. Distance tells you nothing about
+visibility, interaction, party membership or routes. The search covers
+published client entities with a position on the current level. It excludes
+entities marked <code>OffStage</code> and inventory members. A world container is an
+item with its own inventory.
+Use <code>nearby.rows</code> for the original positions and kinds. Search order is
+unspecified. A zero UUID denotes an absent stable UUID.</p>
+<p>Both projections reuse the original observation. The batch makes one
+fresh Host call and returns one result per input in order. Use
+<code>game.snapshots(&amp;characters[..2])</code> when at least two were found and you
+only need the first two, or <code>game.snapshot(characters[0])</code> for one.
+Reads are non-atomic. A character’s two samples can disagree during
+movement (<code>Changed</code>). A missing component or UUID yields <code>Unavailable</code>.
+A stale identity or a reload yields <code>Stale</code> for the affected target.
+Keep each failure with its target. If the world changes during sampling,
+the whole observation can fail. More than 512 matches or requested targets
+yields <code>Capacity</code> without a partial list.</p>
+<p>In the developer console, use <code>inapi.world.nearby [{"x":1,"y":2,"z":3},15]</code>
+with a point on the loaded level. For <code>inapi.character.snapshots</code>, enclose
+the entire search result in a one-element argument array. You can also
+pass its <code>characters</code> array as that element. See <code>inapi.help ["character.snapshots"]</code>
+for an example with an explicit target. Preserve the decimal string
+<code>instance</code> when transferring JSON.</p>
+<h3 id="follow-status-applications-and-removals"><a class="doc-anchor" href="#follow-status-applications-and-removals">§</a>Follow status applications and removals</h3>
+<p>Follow the <a href="../files/sdk/rust/inapi/status_change.rs">native reader example</a> for
+<code>Game::watch_status_change</code> after entering an offline world. Register
+before the interaction and retain the original target. The first
+<code>event = watch.next().await?.state</code> is a matching notification.</p>
+<p><code>event.applied</code> is 1 for <a href="https://docs.baldursgate3.game/index.php?title=StatusApplied">StatusApplied</a>
+and 0 for <a href="https://docs.baldursgate3.game/index.php?title=StatusRemoved">StatusRemoved</a>.
+<code>event.name()</code> returns the exact Stats identifier (1–127 visible ASCII bytes).
+<code>event.cause</code> is the UUID reported by Story in canonical byte order.
+Expiry can report an all-zero cause. The signed <code>event.action_id</code> refers to
+the original application and can be −1. Neither field proves ownership
+of a particular status instance. Check current state and gameplay effects
+separately.</p>
+<p>Use <code>try_next()?</code> to consume an already buffered event. Repeated identical
+notifications have distinct cursor positions. The journal retains 64
+events. On a gap (<code>Changed</code>), a lost source or a retired world (<code>Stale</code>),
+discard the old cursor and recheck the character before subscribing again.</p>
+<p>Use <a href="../files/sdk/rust/inapi/status_request.rs"><code>game.status_request</code></a> in an offline
+single-player game on the reference Steam build (Vulkan or DX11). The server accepts
+one outstanding request. <code>StatusRequest::new(action, name, bonus, instance)</code>
+uses <code>GK_TEMP_</code> followed by 1–55 uppercase ASCII letters, digits or
+underscores. Use zero for unused fields.</p>
+<div class="table"><table><thead><tr><th>Action</th><th>Arguments</th><th>Result</th></tr></thead><tbody>
+<tr><td>0</td><td>Name</td><td>Read the registered bonus, current Intelligence and active server status entities. Zero bonus means no matching runtime registration.</td></tr>
+<tr><td>1</td><td>Name and a bonus from 1 through 4</td><td>Create a new BOOST with its own stack ID. Read back the actual bonus. A second definition conflicts.</td></tr>
+<tr><td>2</td><td>Registered name</td><td>Apply for 120 game seconds when Intelligence plus the bonus is at most 20.</td></tr>
+<tr><td>3</td><td>Registered name and exact instance</td><td>Remove the one matching instance created by this package on this character.</td></tr>
+</tbody></table>
+</div>
+<p>The last two replies contain the <strong>pre-command</strong> sample. Check the
+notification and read again. An independent application can have the same
+name and cause. The server binds the full entity identifier during the
+matching Story event. A subsequent read cannot grant ownership.</p>
+<p>After a world change, finish polling or drop the original future to release
+its ticket. A completed reply describes the original world. An interrupted
+read or a request retired before dispatch returns <code>Stale</code>. If a write may
+have started and its result is missing, expect <code>OutcomeUnknown</code>. Host keeps
+up to 128 retired replies and refuses new requests with <code>Capacity</code> while
+all slots are occupied.</p>
+<p>One definition occupies its slot for the life of the game process.
+Only the creating package revision, original world and controlled character
+can mutate it. After a load in the same process a definition can still
+be readable. Start a fresh process to create another. The effect uses a
+hidden status, so check Intelligence instead of relying on a portrait icon.</p>
+<p>The save adapter excludes the bound instance at the server’s status
+serializer. This covers a settled effect on the registered character.
+Avoid saving during a pending change. External applications and unrelated
+writers are outside this guarantee. On <code>OutcomeUnknown</code>, keep the original
+save, inspect current state and avoid replaying the command. Do not rely
+on loading alone to check persistence. A missing prototype can hide a
+serialized status on reload.</p>
+<h4 id="runtime-status-example"><a class="doc-anchor" href="#runtime-status-example">§</a>Runtime Status example</h4>
+<p>From the SDK root, run
+<code>gatekit --project sdk/examples/runtime-status/gatekit.toml package</code>.
+Install and enable the GKM from the example’s <code>dist</code> directory in a
+disposable profile. Launch with <code>--develop</code>. In free exploration outside
+combat and dialogue, keep control of one character with Intelligence
+at most 18. Avoid saving while a change is pending.</p>
+<p>In Tools send
+<code>{"op":"call","name":"run","args":["gatekit/runtime-status"]}</code> to discover
+the <a href="../files/sdk/examples/runtime-status/lib.rs">native package</a>.
+<a href="#run-a-native-example-by-selector">Run one selector at a time</a>. Check new entries in
+<code>GateKit/Player/Mods/gatekit/runtime-status/plugin.log</code> in the profile’s
+game workspace. Wait for each server request’s <code>reply</code> before sending
+another. The listener wakes independently.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th><a href="../files/sdk/examples/runtime-status/flow.rs">Operation</a></th></tr></thead><tbody>
+<tr><td>1, 8</td><td>Start or stop listening for applications and removals.</td></tr>
+<tr><td>2</td><td>Request Intelligence, the bonus for <code>GK_TEMP_INSIGHT</code> and up to 32 active instances. A larger list fails with <code>Capacity</code>.</td></tr>
+<tr><td>3, 9</td><td>Request creation with +2 or +3 Intelligence under the same name. Use 9 after 3 to test conflict handling.</td></tr>
+<tr><td>4, 6</td><td>Request application to the selected character or test rejection with a stale character instance.</td></tr>
+<tr><td>5, 7</td><td>Request removal by the last instance read with 2 or test rejection with an incorrect status instance.</td></tr>
+</tbody></table>
+</div>
+<p>For a round trip, start with a fresh game process.</p>
+<ol>
+<li>Run <strong>2</strong>. Record Intelligence and verify zero bonus and no matching
+instance. Run <strong>1</strong> and wait for <code>subscribed</code>.</li>
+<li>Run <strong>3</strong>, then <strong>2</strong>. Expect bonus 2 and unchanged Intelligence.</li>
+<li>Run <strong>4</strong> once. Check for <code>passive</code> with <code>name=GK_TEMP_INSIGHT</code> and
+<code>applied=1</code>. Run <strong>2</strong> to verify a single instance on the same actor
+and Intelligence two points above the original score.</li>
+<li>Before expiry run <strong>5</strong> once. Check for removal of that status with
+<code>applied=0</code>. Run <strong>2</strong> to verify the instance is gone and Intelligence
+has returned to its original value. The definition still reports
+bonus 2. Run <strong>8</strong> and check for <code>unsubscribed</code>.</li>
+</ol>
+<p>Mutations are Cheats and require an available runtime provider. An
+<code>Unavailable</code> reply cannot establish the effect. Use 2 before and after
+each change. Compare Intelligence and the individual instance and cause
+with the separate <code>passive</code> entries. Only a single matching self-sourced
+instance with a reported bonus can be selected for removal. The provider
+must still check ownership. Never repeat a request with an unknown outcome.
+The log reports elapsed microseconds from submission to reply, including
+delivery. Listener timestamps share the same clock.</p>
+<h3 id="observe-and-change-a-story-flag"><a class="doc-anchor" href="#observe-and-change-a-story-flag">§</a>Observe and change a Story flag</h3>
+<p>Use an isolated save in the Nautiloid’s Nursery before investigating
+the brine pool. Start a <a href="../files/sdk/examples/health-watch/lib.rs">native future</a>
+from a key or research callback after world entry. Keep the same controlled
+character. This <a href="../files/sdk/rust/inapi/story_flag.rs">Story API</a> supports one reader
+and one object flag, <code>TUT_Start_State_InvestigatedPool</code>, in an offline
+single-player game on the reference Steam build.</p>
+<p>Keep the watch between callbacks. Await each result or use <code>try_next()</code>
+for one buffered observation (<code>None</code> means idle). Setting and clearing
+the flag are <strong>Cheats</strong>. Run each step once. An unexpected change stops
+the example so the player can recheck the character and the flag.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::inapi::{Error, Game, StoryFlag, StoryFlagWatch};
+
+<span class="kw">async fn </span>expect(watch: <span class="kw-2">&amp;mut </span>StoryFlagWatch, request: u64, set: u32) -&gt; <span class="prelude-ty">Result</span>&lt;(), Error&gt; {
+    <span class="kw">let </span>state = watch.next().<span class="kw">await</span><span class="question-mark">?</span>.state;
+    <span class="kw">if </span>(state.request, state.set) != (request, set) { <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Changed); }
+    <span class="prelude-val">Ok</span>(())
+}
+
+<span class="kw">async fn </span>start(game: Game) -&gt; <span class="prelude-ty">Result</span>&lt;StoryFlagWatch, Error&gt; {
+    <span class="kw">let </span><span class="kw-2">mut </span>watch = game.watch_story_flag(StoryFlag {
+        target: game.party().controlled()<span class="question-mark">?</span>.target(),
+        uuid: StoryFlag::INVESTIGATED_POOL,
+    })<span class="question-mark">?</span>;
+    expect(<span class="kw-2">&amp;mut </span>watch, <span class="number">0</span>, <span class="number">0</span>).<span class="kw">await</span><span class="question-mark">?</span>;
+    watch.sample(<span class="number">1</span>)<span class="question-mark">?</span>;
+    expect(<span class="kw-2">&amp;mut </span>watch, <span class="number">1</span>, <span class="number">0</span>).<span class="kw">await</span><span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(watch)
+}
+
+<span class="kw">async fn </span>change(watch: <span class="kw-2">&amp;mut </span>StoryFlagWatch, set: bool, n: u64) -&gt; <span class="prelude-ty">Result</span>&lt;(), Error&gt; {
+    <span class="kw">if </span>set { watch.set(n)<span class="question-mark">?</span>; } <span class="kw">else </span>{ watch.clear(n)<span class="question-mark">?</span>; }
+    expect(watch, n, u32::from(set)).<span class="kw">await
+</span>}</code></pre></div>
+<ol>
+<li>Call <code>let mut watch = start(game).await?;</code>. Interact with the pool.
+Confirm that the Investigation answer is available, then leave the
+conversation. Avoid touching or attacking the pool.</li>
+<li>Outside dialogue, call <code>change(&amp;mut watch, true, 2).await?;</code>. Reopen
+the conversation with the same character. Check that the Investigation
+answer is absent and the other two answers are present. Leave, then call
+<code>watch.sample(3)?;</code> and <code>expect(&amp;mut watch, 3, 1).await?;</code>.</li>
+<li>Call <code>change(&amp;mut watch, false, 4).await?;</code>. Reopen the conversation.
+Check that Investigation is available again. Use <code>watch.sample(5)?;</code>
+and <code>expect(&amp;mut watch, 5, 0).await?;</code> to confirm the clear flag.</li>
+<li>For a passive change, keep the watch and choose Investigation normally.
+Await <code>expect(&amp;mut watch, 0, 1).await?;</code> without issuing another command.
+Call <code>watch.unsubscribe()?;</code>. Reload the isolated save to restore
+dialogue history and the roll. Clearing the flag alone cannot undo them.</li>
+</ol>
+<p>For an independent <a href="../ui/index.html#follow-a-dialogue-and-request-one-action">dialogue check</a>,
+compare the actor and player on the new instance. Wait for the displayed,
+enabled answers. Identify Investigation by node
+<code>3f3404b2-43db-42c2-8dea-f75620f3d7dd</code>. An answer index can be reused.</p>
+<p>The server reads the flag on registration, on request and after a matching
+Story notification. Changes between observations can merge. Request zero
+identifies the baseline or a passive change. A write can produce only its
+numbered observation. Admission alone proves no change.</p>
+<p>Use increasing, nonzero numbers even after an error. <code>Busy</code> means contention
+or work in progress. <code>Unavailable</code> leaves the value unknown. On a gap,
+stale identity or lost reply, stop and check the world, character and flag
+again. Never replay an uncertain change.</p>
+<h3 id="observe-a-bystanders-combatcower-decision"><a class="doc-anchor" href="#observe-a-bystanders-combatcower-decision">§</a>Observe a bystander’s CombatCower decision</h3>
+<p>In a native callback, choose one nearby living NPC by UUID and instance.
+Use a local single-player world on the reference Steam build. The server checks
+that the NPC is on stage, outside the party and combat, with Anubis enabled
+and the stock <code>DefaultCharacter</code> configuration. One watch can be active at a
+time. Changes to the tree or other writers of its flags can invalidate the
+interpretation below.</p>
+<p>Start the <a href="../files/sdk/rust/inapi/cower.rs">native future</a> from a key or research
+callback, following the <a href="../files/sdk/examples/health-watch/lib.rs">wake example</a>.
+Enroll before a nearby fight begins. An eligible civilian can cower while
+remaining outside the turn order. A combatant or a party member cannot
+serve as the witness. For a character able to fight, faction relationships
+can prevent this choice.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::{Client, inapi::{Error, Target}};
+
+<span class="kw">async fn </span>observe(client: Client, npc: Target) -&gt; <span class="prelude-ty">Result</span>&lt;(), Error&gt; {
+    <span class="kw">let </span><span class="kw-2">mut </span>watch = client.game().watch_cower(npc)<span class="question-mark">?</span>;
+    <span class="kw">let </span>initial = watch.next().<span class="kw">await</span><span class="question-mark">?</span>;
+    client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"baseline {:?}"</span>, initial.state));
+    <span class="kw">loop </span>{
+        <span class="kw">let </span>state = watch.next().<span class="kw">await</span><span class="question-mark">?</span>.state;
+        <span class="kw">if </span>(state.cowering, state.status, state.no_cower) == (<span class="number">1</span>, <span class="number">1</span>, <span class="number">0</span>) {
+            <span class="kw">break</span>;
+        }
+    }
+    watch.sample(<span class="number">1</span>)<span class="question-mark">?</span>;
+    <span class="kw">loop </span>{
+        <span class="kw">let </span>state = watch.next().<span class="kw">await</span><span class="question-mark">?</span>.state;
+        <span class="kw">if </span>state.request == <span class="number">1 </span>{
+            client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"direct read {state:?}"</span>));
+            <span class="kw">break</span>;
+        }
+    }
+    watch.unsubscribe()
+}</code></pre></div>
+<p><code>cowering</code> reads the branch’s <code>GLO_State_Cowering</code> flag. <code>status</code> reports
+<code>ANIM_COWER</code>. Either change can arrive first. Flag and status events wake
+a server read, so several transitions can merge in one update. A zero
+request identifies the initial snapshot or a passive update. A nonzero
+request identifies a fresh sample for that command.</p>
+<p>To change the choice, follow the <a href="../files/sdk/rust/inapi/cower.rs">suppression and release example</a>.
+Use a new, increasing request number for each call. <code>suppress</code> sets only
+<code>GLO_State_NoCower</code> on a currently cowering witness. Wait for both
+<code>cowering</code> and <code>status</code> to clear, then confirm with <code>sample</code>. Call
+<code>restore</code> and verify that <code>no_cower</code> clears. If conditions still hold,
+observe the new decision and status and read them again. The NPC can
+also leave this branch when combat ends.</p>
+<p>Keep an explicit way to release the change before saving or leaving the
+world. Closing cancels queued work and requests cleanup of a confirmed
+override. It cannot confirm that cleanup ran. Never replay an uncertain
+write. After a gap or replacement, check the NPC and its flags before
+starting a new watch. The watch does not restore a previous sitting pose.</p>
+<h3 id="watch-characters-around-a-moving-centre"><a class="doc-anchor" href="#watch-characters-around-a-moving-centre">§</a>Watch characters around a moving centre</h3>
+<p>Start <a href="#wait-for-ordinary-hp">Health Watch</a> with selector 7. Flush the
+trace with 9 and look for reader 4. Stop it with 8. The 15 metre sphere
+follows the character controlled at registration, even after a switch.</p>
+<p>The <a href="../files/sdk/rust/inapi/spatial.rs">World::around example</a> uses the character filter and
+inclusive 3D distance of <code>nearby</code>. The initial snapshot and its cursor
+describe the same publication. Track the full instance in that session
+and world, including when a UUID is absent. Positions describe the sampled
+rows. Within-set movement and row order do not produce events.</p>
+<p>Apply the three lists in <code>Changed</code> together. Remove <code>left</code> and <code>removed</code>
+using their prior instances, then add <code>entered</code>. Only <code>removed</code> confirms
+destruction. A character can cross and return between publications without
+an observable change. A <code>Gap</code> discards prior membership. Use the returned
+snapshot, or treat membership as unknown until recovery if it contains an
+error. Both <code>CenterLost</code> and <code>WorldEnded</code> stop the reader. Follow the same
+<a href="#wait-for-ordinary-hp">waiting and cancellation rules</a> as for HP.</p>
+<p>Up to eight distinct centre and radius pairs share 128 spatial readers.
+Each pair retains 64 publications and supports up to 128 members.
+The client grid supplies up to 4,096 cells and 4,096 candidates per
+observation. An oversized query returns <code>Capacity</code> without a partial set.
+The read budget can also run out before these limits. Cancel finished
+readers too. When all reader slots are taken a new registration can
+reclaim a finished stream, making its remaining cursors stale.</p>
+<h3 id="open-a-world-container"><a class="doc-anchor" href="#open-a-world-container">§</a>Open a world container</h3><h4 id="from-a-console-task"><a class="doc-anchor" href="#from-a-console-task">§</a>From a Console task</h4>
+<p>Open <strong>Script</strong> with Tools connected and choose the example from
+<code>inapi.help ["character.open_with"]</code>. The returned <code>script</code> is a complete
+Rust task for a world container on the Nautiloid. Use one local player
+offline, leave dialogue and make sure the normal keyboard HUD is visible.
+The script searches a 30 metre sphere around the controlled character.
+For another target, replace the 32 hexadecimal digits in <code>selected</code>
+with the UUID in canonical order. Use underscores for hyphens. The search
+must yield exactly one matching container. The game can still refuse it.</p>
+<p><strong>Preview</strong> checks the types. <strong>Run</strong> starts a new task. Run it once,
+then inspect <code>tasks</code> even if Tools disconnect. The example emits both
+identities and a reserved key before submitting. It prints the ticket
+on acceptance, then waits for the outcome with
+<code>game.open_wait(ticket).await?</code>. An early answer is retained.
+For a fresh intention that needs no recovery key, the shorter call
+<code>let ticket = hero.open(chest).await?;</code> is also available.</p>
+<p>A task can finish with a refused or uncertain action. Check
+<code>result.state_name()</code>. <strong>Confirmed</strong> requires a matching positive answer,
+the world opening and a visible contents window for that player and
+container. Closing the window later preserves this evidence. Read
+<code>game.open_status(ticket).await?</code> to request fresh observations after
+completion. Check for newer world and UI sample times before using
+<code>world_now</code> and <code>ui_now</code>. To recover a lost ticket in the same session
+and world, repeat only the original <code>hero.open_with(chest, key)</code> call
+with the exact same selection and key. Cancelling or replacing the task
+releases its wait. The accepted action can still run. Use
+<code>game.open_cancel(ticket).await?</code> for an explicit cancellation request.
+After dispatch neither cancellation undoes the action.</p>
+<h4 id="from-a-native-callback"><a class="doc-anchor" href="#from-a-native-callback">§</a>From a native callback</h4>
+<p>Each <code>hero.open(chest)?</code> requests a new <a href="../files/sdk/rust/inapi/open.rs">Fair action</a>.
+Select one placed container by identity and use the controlled character.
+The character can approach and the game can apply costs and consequences.
+To open the same container again, first verify closure in both the world
+and the player’s UI.</p>
+<p>For repeatable delivery, reserve <code>let key = game.open_key()?;</code> before the
+first call to <code>hero.open_with(chest, key)</code>. Keep all three values. After
+a lost response, use the same call to recover the original ticket.
+Changing a bound choice returns <code>Conflict</code>. Evicted keys return <code>Stale</code>.
+Discard tickets and keys when the world or Host session ends. See
+<code>inapi.help ["character.open_with"]</code> for the Console command.</p>
+<p>Read <code>game.open_status(ticket)?</code> on a later callback. Check the observed
+effects separately from the current world and UI samples.
+<code>game.open_cancel(ticket)?</code> ends the wait and cannot undo a dispatched
+action. Late evidence can still arrive. Never use a new key or a plain
+open to resolve a missing reply or <code>UnknownCompletion</code>.</p>
+<h3 id="compare-a-reaction-with-the-players-view"><a class="doc-anchor" href="#compare-a-reaction-with-the-players-view">§</a>Compare a reaction with the player’s view</h3>
+<p>With one local player offline, equip a main-hand weapon and enable
+<strong>Ask</strong> for Opportunity Attack. When an enemy leaves reach, compare the
+reaction popup with the <a href="#answer-an-opportunity-attack">full combat offer</a>.
+This native query leaves the question open.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::{Client, inapi::Error};
+
+<span class="kw">fn </span>compare(client: Client) -&gt; <span class="prelude-ty">Result</span>&lt;(), Error&gt; {
+    <span class="kw">let </span>game = client.game();
+    <span class="kw">let </span>player = game.party().controlled()<span class="question-mark">?</span>.player;
+    <span class="kw">let </span>view = game.view(player)<span class="question-mark">?</span>;
+    <span class="kw">let </span>offers = game.combat().reactions()<span class="question-mark">?</span>;
+    <span class="kw">if </span>view.question == <span class="number">0 </span>{
+        client.log(<span class="string">"No reaction controls shown"</span>);
+    } <span class="kw">else if let </span><span class="prelude-val">Some</span>(offer) = offers.iter().find(|offer| view.matches(offer)) {
+        client.log(<span class="kw-2">&amp;</span><span class="macro">format!</span>(<span class="string">"Shown: accept={} decline={}. Full offer price: {:?}"</span>,
+            view.accept, view.decline, offer.reaction_cost()));
+    } <span class="kw">else </span>{
+        client.log(<span class="string">"No matching offer across the two reads"</span>);
+    }
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>In a Console or Wasm task use <code>game.view(player).await?</code>. See
+<code>inapi.help ["view"]</code> for the complete task. Both reads start the same
+observer on demand. Host checks the server question and then the controls
+in the local player’s UI. A read returns the latest published observation
+and can fail with <code>Unavailable</code> before the first publication, for another
+player, or when Host cannot verify the source. Treat an error as unknown.
+Each view request asks for one UI update. A later read can return the
+previous publication while the new one is pending. A full combat observer
+continues to monitor an open question. Only the single-player keyboard
+popup with verified command bindings is supported. Noesis visibility
+includes hidden ancestors but cannot rule out clipping or occlusion.</p>
+<p><a href="../files/sdk/rust/inapi/view.rs">PlayerView</a> identifies the world, session and player.
+When neither control is shown the question, option and reactor UUID are
+zero. Decline alone identifies the question and reactor. Only a visible
+attack supplies a nonzero option. <code>matches</code> compares these identities
+across independent reads, which may straddle an update. Visibility describes
+the UI controls. It cannot confirm rendered pixels or permission to answer.
+Full reads remain available independently of this query.</p>
+<h3 id="watch-a-main-hand-attack"><a class="doc-anchor" href="#watch-a-main-hand-attack">§</a>Watch a main-hand attack</h3>
+<p>Use a native Rust package with one player offline on the reference Steam build.
+Choose the controlled character on their turn and pass the current
+<a href="../files/sdk/rust/inapi/attack.rs"><code>Target</code></a> of a visible enemy in the same combat.
+Use the equipped main weapon with a direct attack, within 1.5 m for melee
+or 15 m for ranged. The adapter checks a conservative range, the weapon
+grant and Action Points. BG3 still decides whether to execute the attack.</p>
+<p>Start with the <a href="../files/sdk/rust/inapi/attack.rs">Game::watch_attack example</a>. It submits
+a single ordinary attack after the server baseline, checks the launch and
+result, then verifies that one Action Point was spent. Wait for each
+numbered update before sending another command. Use increasing, nonzero
+request numbers. Read buffered updates with <code>try_next()</code> or await <code>next()</code>.</p>
+<p>Passive records have <code>request == 0</code>. The launch (<code>outcome == 1</code>) comes from
+UsingSpellOnTarget. The result joins AttackedBy on both actors and the
+same Story action ID. A miss (2) requires MissedBy and zero damage. Positive
+damage (3) can differ from HP lost. Zero damage without a confirmed miss (4)
+is inconclusive. Compare <code>hp</code> and <code>actions</code> to the baseline. Samples are
+taken at a Story drain, so the launch update may already reflect the cost.</p>
+<p>Call <code>sample</code> at the result cursor to read fresh HP and actions alongside
+the recorded proposal and decision for that action ID. This numbered read
+has outcome 0. BG3 supplies the original only during the roll. The supported
+range is <code>AttackWatch::THRESHOLDS</code>. A later attack can have a different input.</p>
+<p>To test a <strong>Cheat</strong>, call <code>watch.install(n, threshold)</code> before attacking
+and check the returned
+<code>threshold</code>. On the result, compare <a href="../files/sdk/rust/inapi/attack_roll.rs">the roll</a>
+with the independent <code>critical_hit</code> flag from CriticalHitBy. A zero
+<code>roll.original</code> means no matched roll was observed. A zero <code>roll.natural</code>
+means the result is unknown. BG3 can omit the returned threshold
+(<code>roll.threshold == 0</code>) even when the die and classification are known.
+Check <code>roll.restored</code> for release of the adapter. Call <code>watch.remove(n)</code>
+and wait for the numbered update with threshold zero. Repeat on a funded
+turn and compare the original and applied thresholds.</p>
+<p>Only one attack watch can run at a time. Keep it alive between callbacks.
+The watch can receive attacks without a command. If observations overlap,
+the source changes, or a result never arrives, treat the outcome as unknown.
+Cancel the watch and avoid resubmitting an uncertain action.</p>
+<h3 id="answer-an-opportunity-attack"><a class="doc-anchor" href="#answer-an-opportunity-attack">§</a>Answer an Opportunity Attack</h3>
+<p>With one local player offline, enable <strong>Ask</strong> for Opportunity Attack.
+When an enemy leaves reach, inspect the <a href="../files/sdk/rust/inapi/reaction.rs">combat offers</a>.
+An empty list means no current manual offer. Automatic use and disabled
+reactions create no choice. <code>Unavailable</code> means Host cannot verify the
+source. A compound or ambiguous question cannot be answered here.</p>
+<p>Use an armed character. Inspect the Interrupt with <code>offer.definition_name()</code>
+and its applicable action with <code>offer.action_name()</code>. The action can be
+unknown. <code>offer.reaction_cost()</code> returns the current price in Reaction
+Points. <code>Some(0)</code> means free. For <code>None</code>, check <code>offer.cost_state_name()</code>
+for <code>Unknown</code> or <code>UnsupportedResource</code>. The character’s current balance
+is <code>offer.points</code>. Game availability (<code>offer.available</code>) and InAPI’s ability
+to submit each answer are separate. Check <code>answer_reason_name</code> for
+<code>accept_reason</code> or <code>decline_reason</code>. A missing price can still permit
+decline. Host checks the live option again before sending the answer.</p>
+<h4 id="rust-task"><a class="doc-anchor" href="#rust-task">§</a>Rust task</h4>
+<p>The <code>script</code> in <code>inapi.help ["combat.accept"]</code> or
+<code>inapi.help ["combat.decline"]</code> handles one question for the character
+controlled at launch. Preview the script before running it. Each Run
+can answer the current or next question. Both examples require a known
+action and an affordable price of at most one Reaction Point.</p>
+<p>Use <code>let mut stream = game.combat().subscribe().await?;</code> to start
+observation and await a verified snapshot and cursor. No earlier read or
+other observer is required. The snapshot can already include a question.
+Check <code>stream.initial()</code> first. Await <code>stream.next()</code> for
+subsequent changes. Get the latest choice from <code>stream.current()?</code> and
+recheck it after every change. Preserve it with the key from
+<code>game.combat().key().await?</code> and the intended answer before calling
+<code>offer.accept_with(key).await?</code> or <code>offer.decline_with(key).await?</code>.
+Only repeat that exact delivery for recovery. From a later task call
+<code>game.combat().answer(saved, key).await?</code> with the original
+<code>ReactionRequest { world, session, question, option, decision }</code> and
+key. The decision is <code>ACCEPT</code> or <code>DECLINE</code>. An unused key can still
+submit an answer, so never replace a lost key or infer a missing field.</p>
+<p>Use <code>game.combat().wait(ticket).await?</code> to receive the terminal record
+even when it arrived before registration. Check <code>result.state</code> against
+<code>REACTION_CONFIRMED</code>. An <code>Ended</code> event only establishes that the question
+closed. Unsubscribing or stopping the task leaves the ticket intact.
+Use <code>game.combat().status(ticket).await?</code> to inspect it later. A call to
+<code>game.combat().cancel(ticket).await?</code> cannot undo a dispatched answer.</p>
+<h4 id="native-callback"><a class="doc-anchor" href="#native-callback">§</a>Native callback</h4>
+<p>This example takes the server event UUID and option ID selected by the
+caller. Check the player, reactor, provoker, availability, cost and balance
+when making that selection. The current portrait does not select an offer.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>gatekit_sdk::{Client, inapi::{ANSWER_ALLOWED, Error, ReactionTicket}};
+
+<span class="kw">fn </span>answer(client: Client, event: [u8; <span class="number">16</span>], option: u64, accept: bool)
+    -&gt; <span class="prelude-ty">Result</span>&lt;ReactionTicket, Error&gt;
+{
+    <span class="kw">let </span>combat = client.game().combat();
+    <span class="kw">let </span>offers = combat.reactions()<span class="question-mark">?</span>;
+    <span class="kw">let </span>[offer] = offers.as_slice() <span class="kw">else </span>{ <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Ambiguous) };
+    <span class="kw">if </span>offer.event != event || offer.option != option {
+        <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Stale);
+    }
+    <span class="kw">let </span>reason = <span class="kw">if </span>accept { offer.accept_reason } <span class="kw">else </span>{ offer.decline_reason };
+    <span class="kw">if </span>reason != ANSWER_ALLOWED { <span class="kw">return </span><span class="prelude-val">Err</span>(Error::Unavailable); }
+    <span class="kw">let </span>key = combat.key()<span class="question-mark">?</span>;
+    <span class="comment">// For recovery, save (*offer, key, accept) before delivery.
+    </span><span class="kw">if </span>accept { offer.accept_with(key) } <span class="kw">else </span>{ offer.decline_with(key) }
+}</code></pre></div>
+<p>Both answers are <strong>Fair</strong>. Host rechecks the original question and invokes
+the game’s normal response. A ticket records acceptance by Host. Read
+<code>client.game().combat().status(ticket)?</code> on a later callback. <code>Confirmed</code> requires
+resolution and continued combat. Accept also requires manual use, a matching
+attack against the provoker and the expected debit, even on a miss.
+<code>status.actual_action_name()</code> reports the observed action. Compare
+<code>status.before</code> and <code>status.after</code> only with <code>status.cost_known == 1</code>.
+Decline preserves the balance. <code>combat.cancel(ticket)?</code> stops waiting
+without declining.</p>
+<p>After a lost reply, repeat the saved offer, key and decision while retained.
+Host retains up to 128 unused reservations and 128 tickets.
+A changed answer under a bound key gives <code>Conflict</code>. A superseded question
+with a new key gives <code>Stale</code>. Never retry <code>UnknownCompletion</code> with a fresh
+key. The shortcuts <code>offer.accept()?</code> and <code>offer.decline()?</code> each reserve
+a fresh key. See <code>inapi.help ["combat.accept"]</code> in the Console.</p>
+<h3 id="follow-a-question-across-callbacks"><a class="doc-anchor" href="#follow-a-question-across-callbacks">§</a>Follow a question across callbacks</h3>
+<p>Use <a href="../files/sdk/rust/inapi/reaction/events.rs">Combat::subscribe_ready</a> in a native
+task to start observation and await the first verified snapshot. Poll
+once in a running world callback and resume on wake. A failure to
+establish observation returns an error. Drop the future to release a
+pending reader. The <a href="../files/sdk/examples/health-watch/lib.rs">Health Watch example</a>
+uses selector 3 to run this task and 6 to cancel it.</p>
+<p>For an immediate check use <code>combat.subscribe()?</code> or the direct Console
+command <code>inapi.combat.subscribe []</code>. Either can return <code>Unavailable</code> during
+setup without creating a reader. The <a href="../files/sdk/examples/reaction-stream/lib.rs">Reaction Stream example</a>
+uses this immediate form and keeps a successful reader across developer
+commands. It observes one armed main-hand Ask option without answering it.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --manifest-path sdk/examples/reaction-stream/Cargo.toml --locked --offline
+cargo build --manifest-path sdk/examples/reaction-stream/Cargo.toml --release --locked --offline
+gatekit --project sdk/examples/reaction-stream/gatekit.toml package</code></pre></div>
+<p>In Console use <code>run ["gatekit/reaction-stream"]</code>, then
+<a href="#run-a-native-example-by-selector">run one selector at a time</a>.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th>SDK call</th><th>Log</th></tr></thead><tbody>
+<tr><td>1</td><td><code>client.game().combat().subscribe()?</code></td><td><code>Snapshot</code> with a position and the current question, or a null question when empty</td></tr>
+<tr><td>2</td><td><code>stream.next_event()?</code></td><td>One buffered change or <code>Idle</code> when caught up</td></tr>
+<tr><td>3</td><td><code>stream.unsubscribe()?</code></td><td><code>Unsubscribed</code> for that reader</td></tr>
+</tbody></table>
+</div>
+<p>Start before or during a question. Each source keeps 64 changes for 128
+readers. Drain on later callbacks without spinning. The queue never samples
+the game. An open offer appears in the initial snapshot. <code>Appeared</code> and
+<code>Changed</code> carry the option at that position. <code>stream.current()?</code> binds it
+to this client. <code>Ended</code> retains the old offer but gives no cause. Check
+the answer ticket separately.</p>
+<p>Replace the snapshot on <code>Gap</code>. Empty means no observed question. An error
+means unknown until recovery. Unsubscribe on <code>WORLD_LEAVE</code> and <code>SHUTDOWN</code>
+and subscribe anew after reload. Drop requests cancellation without
+confirmation. Copied events and submitted actions remain intact.</p>
+<h3 id="storage-examples"><a class="doc-anchor" href="#storage-examples">§</a>Storage examples</h3>
+<p><a href="../storage_counts/index.html">Storage Counts</a> compares all three
+scopes using a single counter schema. Follow its two branches and second
+campaign to check which values travel with one LSV.</p>
+<p><a href="../files/sdk/examples/play-clock/lib.rs">Play Clock</a> measures real time including pauses.
+It reads once on world entry, computes totals from that start time and logs
+only matching successful saves. It preserves unknown or unavailable data.
+From the extracted SDK run</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --manifest-path sdk/examples/play-clock/Cargo.toml --locked --offline
+cargo build --manifest-path sdk/examples/play-clock/Cargo.toml --release --locked --offline
+gatekit --project sdk/examples/play-clock/gatekit.toml package</code></pre></div>
+<p>Install the GKM in an isolated profile. Load a verified save, make two new
+saves and reload the first. Check the package log for that branch’s clock.
+Totals use eight little-endian bytes for milliseconds. Empty means zero.</p>
+<p><strong>Check capabilities before subscribing.</strong> SDL supplies CAN_INPUT and
+CAN_LOCALIZE. On verified Steam DX11 and Vulkan images, CAN_WORLD delivers
+events on the SDL event thread when client and local server agree.
+Neither a missing server nor user count identifies a network guest.
+Two local players can share world and save authority.</p>
+<p>World generations are session-local and independent of equipment IDs.
+Keep frame and equipment choices temporary until verified WORLD_ENTER
+establishes a Save context. Apply the confirmed campaign’s preferences.
+Clear the generation on WORLD_LEAVE. Never write a fallback file beside
+an LSV when storage is temporarily unavailable.</p>
+<div class="table"><table><thead><tr><th>Capability</th><th>Event or service</th><th>Contract</th></tr></thead><tbody>
+<tr><td>CAN_WORLD</td><td>WORLD_ENTER</td><td>A new generation for every load, including a reload of the same slot. Value 1 means local or host and 2 means guest. Replace all previous actor preferences.</td></tr>
+<tr><td>CAN_WORLD</td><td>WORLD_LEAVE</td><td>Discard stale UI commands and pending edits. The old storage context is already unavailable.</td></tr>
+<tr><td>CAN_WORLD and CAN_RESEARCH</td><td>RESEARCH</td><td>Developer-only native callback addressed to this package in a running local world. The generation identifies the Host world. The value is a package-defined positive <code>u32</code> selector from the developer console’s <code>run</code> command. Reject unknown selectors.</td></tr>
+<tr><td>CAN_WORLD and CAN_SAVE</td><td>BEFORE_SAVE</td><td>Value is the transaction ID. Write only from this callback with the event’s generation. Record your revision only if the write succeeds. Omitting a write retains the previous section. Pass None to delete a record. Empty bytes are a value.</td></tr>
+<tr><td>CAN_WORLD and CAN_SAVE</td><td>AFTER_SAVE</td><td>Value is the matching transaction ID after successful engine confirmation or zero after failure or cancellation. Clear a pending edit only if the acknowledged revision is still current.</td></tr>
+</tbody></table>
+</div>
+<p>Use the <a href="../files/sdk/rust/storage.rs">Rust storage client</a> with the selected scope.</p>
+<ul>
+<li><code>Scope::Profile</code> is available at initialization when the local file is readable.</li>
+<li><code>Scope::Campaign(generation)</code> follows the verified GameSessionID in this profile across branches. Read CAMPAIGN with an empty name and index zero for the confirmed identity.</li>
+<li><code>Scope::Save(generation)</code> follows the exact LSV. Read it on WORLD_ENTER and stage changes from BEFORE_SAVE. A guest cannot claim a local host’s world.</li>
+</ul>
+<p>A schema identifies a key, schema ID, lowercase SHA-256 of the declaration, encoding and public visibility. Internal records are readable but may change. Use <code>record_at</code> to enumerate and <code>record</code> to read another owner’s metadata and bytes. Use <code>load</code> with your own schema. Only <code>Ok(None)</code> means absent. Preserve unknown or unreadable data. Each record accepts up to 256 KiB.</p>
+<p>Use <code>store</code> to change your own records. For another mod’s state, call its exported operations. A Save write returns zero when staged. A personal write returns a positive ticket. Check <code>publication</code> on demand for the worker result. Never wait on a game or presentation thread. A pending ticket, expired receipt or unavailable result cannot establish successful publication.</p>
+<p>Host-role packages require a confirmed game host.</p>
+</div></details></section></div></main></body></html>

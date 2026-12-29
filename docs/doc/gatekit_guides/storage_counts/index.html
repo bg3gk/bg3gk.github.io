@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Storage Counts"><title>gatekit_guides::storage_counts - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module storage_counts</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module storage_<wbr>counts</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#storage-counts" title="Storage Counts">Storage Counts</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>storage_<wbr>counts</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="storage-counts"><a class="doc-anchor" href="#storage-counts">§</a>Storage Counts</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>This SDK example logs three counters under the package ID
+<code>example/storage-counts</code>. All use the key <code>counter</code> and eight little-endian
+bytes. The inputs are the supplied Rust crate, its gatekit.toml and the
+SDK. No external assets or game modifications are required.</p>
+<p>Build from this directory with the SDK and Manager.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --locked --offline
+gatekit package --target gkm</code></pre></div>
+<p>Install the resulting GKM in an isolated profile. Use Host and a save
+with a verified GameSessionID. Start with no records from this example.</p>
+<div class="table"><table><thead><tr><th>Scope</th><th>Visibility</th><th>Update</th></tr></thead><tbody>
+<tr><td>Profile</td><td>Internal</td><td>Each verified world entry in the profile</td></tr>
+<tr><td>Campaign</td><td>Public</td><td>Each entry in this profile with the same GameSessionID</td></tr>
+<tr><td>Save</td><td>Public</td><td>Each confirmed save along the current branch</td></tr>
+</tbody></table>
+</div>
+<p>The log reports the committed value before each edit. Profile and Campaign
+writes return tickets. A queued value can still fail. Save writes are
+staged in BEFORE_SAVE and the new count is read after a successful
+AFTER_SAVE. An absent counter starts at zero. A malformed payload,
+unavailable context or incompatible schema is left untouched.</p>
+<ol>
+<li>Enter a world and make two saves A and B in different slots. Save counts
+are 1 and 2. A cancelled save does not advance the count.</li>
+<li>Load A, then B. The Save count follows each archive. The two personal
+counters continue across both loads when their publications succeed.</li>
+<li>Enter a second campaign. Its Campaign counter starts at zero. Return
+to A and check the first campaign’s count.</li>
+<li>Transfer just A to a fresh profile. Its Save count is 1. Both personal
+counts start at zero, even for the same GameSessionID.</li>
+</ol>
+<p>With the game stopped, inspect the selected profile with
+<code>gatekit saves storage profile</code>, <code>gatekit saves storage campaign --slot A</code>
+and <code>gatekit saves storage save --slot A</code>. Substitute the actual slot
+folder for A. Add <code>--owner example/storage-counts --key counter</code> to read
+the exact bytes. Internal records are readable but their schema is private
+to the owner and may change.</p>
+</div></details></section></div></main></body></html>

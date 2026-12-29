@@ -1,0 +1,273 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates\game\src\content\slots.rs`."><title>slots.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="gatekit_game" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">gatekit_game\content/</div>slots.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Save operations use real slot directories. Never traverse arbitrary folders
+<a href=#2 id=2 data-nosnippet>2</a>//! for deletion or overwrite a different save with a colliding slot name.
+<a href=#3 id=3 data-nosnippet>3</a></span><span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#4 id=4 data-nosnippet>4</a><span class="kw">use crate</span>::{
+<a href=#5 id=5 data-nosnippet>5</a>    move_new, packages,
+<a href=#6 id=6 data-nosnippet>6</a>    profile_shot::{drive_path, pin},
+<a href=#7 id=7 data-nosnippet>7</a>    profiles::{<span class="self">self</span>, Access},
+<a href=#8 id=8 data-nosnippet>8</a>    validate_private_handle,
+<a href=#9 id=9 data-nosnippet>9</a>};
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span>sha2::{Digest, Sha256};
+<a href=#11 id=11 data-nosnippet>11</a><span class="kw">use </span>std::{fs::File, io::Write, process::Command};
+<a href=#12 id=12 data-nosnippet>12</a>
+<a href=#13 id=13 data-nosnippet>13</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>story(a: <span class="kw-2">&amp;</span>Access) -&gt; io::Result&lt;PathBuf&gt; {
+<a href=#14 id=14 data-nosnippet>14</a>    profile::resolve(<span class="kw-2">&amp;</span>a.player.join(<span class="string">"PlayerProfiles/Public/Savegames/Story"</span>))
+<a href=#15 id=15 data-nosnippet>15</a>}
+<a href=#16 id=16 data-nosnippet>16</a><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">use </span>gatekit_session::saves::{archive_path, slot};
+<a href=#17 id=17 data-nosnippet>17</a><span class="kw">struct </span>Selection {
+<a href=#18 id=18 data-nosnippet>18</a>    name: String,
+<a href=#19 id=19 data-nosnippet>19</a>    members: Vec&lt;(PathBuf, File)&gt;,
+<a href=#20 id=20 data-nosnippet>20</a>    bytes: u64,
+<a href=#21 id=21 data-nosnippet>21</a>}
+<a href=#22 id=22 data-nosnippet>22</a>
+<a href=#23 id=23 data-nosnippet>23</a><span class="kw">fn </span>select(story: <span class="kw-2">&amp;</span>Path, name: <span class="kw-2">&amp;</span>str, deleting: bool) -&gt; io::Result&lt;Selection&gt; {
+<a href=#24 id=24 data-nosnippet>24</a>    <span class="kw">use </span>std::os::windows::fs::OpenOptionsExt;
+<a href=#25 id=25 data-nosnippet>25</a>    <span class="kw">use </span>windows_sys::Win32::Storage::FileSystem::{
+<a href=#26 id=26 data-nosnippet>26</a>        DELETE, FILE_FLAG_OPEN_REPARSE_POINT, FILE_GENERIC_READ, FILE_SHARE_READ,
+<a href=#27 id=27 data-nosnippet>27</a>    };
+<a href=#28 id=28 data-nosnippet>28</a>    <span class="kw">let </span>root = slot(story, name)<span class="question-mark">?</span>;
+<a href=#29 id=29 data-nosnippet>29</a>    <span class="kw">let </span>archive = archive_path(<span class="kw-2">&amp;</span>root)<span class="question-mark">?</span>;
+<a href=#30 id=30 data-nosnippet>30</a>    <span class="kw">let </span><span class="kw-2">mut </span>bytes = <span class="number">0u64</span>;
+<a href=#31 id=31 data-nosnippet>31</a>    <span class="kw">let </span><span class="kw-2">mut </span>members = Vec::new();
+<a href=#32 id=32 data-nosnippet>32</a>    <span class="kw">for </span>p <span class="kw">in </span>entries(<span class="kw-2">&amp;</span>root)<span class="question-mark">? </span>{
+<a href=#33 id=33 data-nosnippet>33</a>        <span class="kw">if </span>p != archive
+<a href=#34 id=34 data-nosnippet>34</a>            &amp;&amp; !(p.file_stem() == archive.file_stem()
+<a href=#35 id=35 data-nosnippet>35</a>                &amp;&amp; [<span class="string">"webp"</span>, <span class="string">"png"</span>, <span class="string">"jpg"</span>, <span class="string">"dds"</span>]
+<a href=#36 id=36 data-nosnippet>36</a>                    .iter()
+<a href=#37 id=37 data-nosnippet>37</a>                    .any(|ext| extension(<span class="kw-2">&amp;</span>p, ext)))
+<a href=#38 id=38 data-nosnippet>38</a>        {
+<a href=#39 id=39 data-nosnippet>39</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(fail(<span class="kw-2">&amp;</span><span class="macro">format!</span>(
+<a href=#40 id=40 data-nosnippet>40</a>                <span class="string">"Unrecognized file in {name}. Review it in Explorer before changing this slot."
+<a href=#41 id=41 data-nosnippet>41</a>            </span>)));
+<a href=#42 id=42 data-nosnippet>42</a>        }
+<a href=#43 id=43 data-nosnippet>43</a>        <span class="kw">let </span>file = <span class="kw">if </span>deleting {
+<a href=#44 id=44 data-nosnippet>44</a>            File::options()
+<a href=#45 id=45 data-nosnippet>45</a>                .read(<span class="bool-val">true</span>)
+<a href=#46 id=46 data-nosnippet>46</a>                .share_mode(FILE_SHARE_READ)
+<a href=#47 id=47 data-nosnippet>47</a>                .access_mode(FILE_GENERIC_READ | DELETE)
+<a href=#48 id=48 data-nosnippet>48</a>                .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+<a href=#49 id=49 data-nosnippet>49</a>                .open(<span class="kw-2">&amp;</span>p)<span class="question-mark">?
+<a href=#50 id=50 data-nosnippet>50</a>        </span>} <span class="kw">else </span>{
+<a href=#51 id=51 data-nosnippet>51</a>            pin(<span class="kw-2">&amp;</span>p, <span class="bool-val">false</span>)<span class="question-mark">?
+<a href=#52 id=52 data-nosnippet>52</a>        </span>};
+<a href=#53 id=53 data-nosnippet>53</a>        validate_private_handle(<span class="kw-2">&amp;</span>file, <span class="kw-2">&amp;</span>p)<span class="question-mark">?</span>;
+<a href=#54 id=54 data-nosnippet>54</a>        bytes = bytes
+<a href=#55 id=55 data-nosnippet>55</a>            .checked_add(file.metadata()<span class="question-mark">?</span>.len())
+<a href=#56 id=56 data-nosnippet>56</a>            .ok_or_else(|| fail(<span class="string">"Invalid slot size"</span>))<span class="question-mark">?</span>;
+<a href=#57 id=57 data-nosnippet>57</a>        members.push((p, file));
+<a href=#58 id=58 data-nosnippet>58</a>    }
+<a href=#59 id=59 data-nosnippet>59</a>    <span class="prelude-val">Ok</span>(Selection {
+<a href=#60 id=60 data-nosnippet>60</a>        name: name.into(),
+<a href=#61 id=61 data-nosnippet>61</a>        members,
+<a href=#62 id=62 data-nosnippet>62</a>        bytes,
+<a href=#63 id=63 data-nosnippet>63</a>    })
+<a href=#64 id=64 data-nosnippet>64</a>}
+<a href=#65 id=65 data-nosnippet>65</a>
+<a href=#66 id=66 data-nosnippet>66</a><span class="kw">pub fn </span>open(root: <span class="kw-2">&amp;</span>Path, name: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;) -&gt; io::Result&lt;Value&gt; {
+<a href=#67 id=67 data-nosnippet>67</a>    <span class="kw">let </span>ac = <span class="kw">crate</span>::appcontainer::Container::reopen(root)<span class="question-mark">?</span>;
+<a href=#68 id=68 data-nosnippet>68</a>    <span class="kw">let </span>story = profile::resolve(<span class="kw-2">&amp;</span>ac.player().join(<span class="string">"PlayerProfiles/Public/Savegames/Story"</span>))<span class="question-mark">?</span>;
+<a href=#69 id=69 data-nosnippet>69</a>    <span class="kw">let </span>target = <span class="kw">match </span>name {
+<a href=#70 id=70 data-nosnippet>70</a>        <span class="prelude-val">Some</span>(s) =&gt; slot(<span class="kw-2">&amp;</span>story, s)<span class="question-mark">?</span>,
+<a href=#71 id=71 data-nosnippet>71</a>        <span class="prelude-val">None </span>=&gt; story,
+<a href=#72 id=72 data-nosnippet>72</a>    };
+<a href=#73 id=73 data-nosnippet>73</a>    <span class="kw">let </span>path = drive_path(<span class="kw-2">&amp;</span>target)<span class="question-mark">?</span>;
+<a href=#74 id=74 data-nosnippet>74</a>    Command::new(<span class="string">"explorer.exe"</span>).arg(<span class="kw-2">&amp;</span>path).spawn()<span class="question-mark">?</span>;
+<a href=#75 id=75 data-nosnippet>75</a>    <span class="prelude-val">Ok</span>(<span class="macro">json!</span>({<span class="string">"path"</span>:path}))
+<a href=#76 id=76 data-nosnippet>76</a>}
+<a href=#77 id=77 data-nosnippet>77</a>
+<a href=#78 id=78 data-nosnippet>78</a><span class="kw">pub fn </span>import(root: <span class="kw-2">&amp;</span>Path, path: <span class="kw-2">&amp;</span>Path, step: Step&lt;<span class="lifetime">'_</span>&gt;) -&gt; io::Result&lt;Value&gt; {
+<a href=#79 id=79 data-nosnippet>79</a>    profiles::import_observed(root, <span class="prelude-val">None</span>, <span class="prelude-val">Some</span>(path), step)
+<a href=#80 id=80 data-nosnippet>80</a>}
+<a href=#81 id=81 data-nosnippet>81</a><span class="kw">pub fn </span>copy(root: <span class="kw-2">&amp;</span>Path, name: <span class="kw-2">&amp;</span>str, destination: <span class="kw-2">&amp;</span>Path, step: Step&lt;<span class="lifetime">'_</span>&gt;) -&gt; io::Result&lt;Value&gt; {
+<a href=#82 id=82 data-nosnippet>82</a>    <span class="kw">let </span>a = Access::lock(root)<span class="question-mark">?</span>;
+<a href=#83 id=83 data-nosnippet>83</a>    <span class="kw">let </span>story = story(<span class="kw-2">&amp;</span>a)<span class="question-mark">?</span>;
+<a href=#84 id=84 data-nosnippet>84</a>    <span class="kw">let </span>_pins = select(<span class="kw-2">&amp;</span>story, name, <span class="bool-val">false</span>)<span class="question-mark">?</span>;
+<a href=#85 id=85 data-nosnippet>85</a>    import(destination, <span class="kw-2">&amp;</span>story.join(name), step)
+<a href=#86 id=86 data-nosnippet>86</a>}
+<a href=#87 id=87 data-nosnippet>87</a>
+<a href=#88 id=88 data-nosnippet>88</a><span class="kw">pub fn </span>export(root: <span class="kw-2">&amp;</span>Path, name: <span class="kw-2">&amp;</span>str, output: <span class="kw-2">&amp;</span>Path, step: Step&lt;<span class="lifetime">'_</span>&gt;) -&gt; io::Result&lt;Value&gt; {
+<a href=#89 id=89 data-nosnippet>89</a>    <span class="kw">let </span>a = Access::lock(root)<span class="question-mark">?</span>;
+<a href=#90 id=90 data-nosnippet>90</a>    <span class="kw">let </span>source = select(<span class="kw-2">&amp;</span>story(<span class="kw-2">&amp;</span>a)<span class="question-mark">?</span>, name, <span class="bool-val">false</span>)<span class="question-mark">?</span>;
+<a href=#91 id=91 data-nosnippet>91</a>    <span class="kw">let </span>folder = ensure_dir(output)<span class="question-mark">?</span>;
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="kw">let </span>dest = folder.join(name);
+<a href=#93 id=93 data-nosnippet>93</a>    <span class="kw">if </span>dest.try_exists()<span class="question-mark">? </span>{
+<a href=#94 id=94 data-nosnippet>94</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(fail(<span class="string">"The export destination already has this slot"</span>));
+<a href=#95 id=95 data-nosnippet>95</a>    }
+<a href=#96 id=96 data-nosnippet>96</a>    <span class="kw">let </span>temp = ensure_dir(<span class="kw-2">&amp;</span>a.root.join(<span class="string">"GateKit/Temp"</span>))<span class="question-mark">?</span>.join(profile::unique()<span class="question-mark">?</span>);
+<a href=#97 id=97 data-nosnippet>97</a>    <span class="kw">let </span>staging = <span class="kw">if </span>folder.components().next() == temp.components().next() {
+<a href=#98 id=98 data-nosnippet>98</a>        temp
+<a href=#99 id=99 data-nosnippet>99</a>    } <span class="kw">else </span>{
+<a href=#100 id=100 data-nosnippet>100</a>        dest.clone()
+<a href=#101 id=101 data-nosnippet>101</a>    };
+<a href=#102 id=102 data-nosnippet>102</a>    fs::create_dir(<span class="kw-2">&amp;</span>staging)<span class="question-mark">?</span>;
+<a href=#103 id=103 data-nosnippet>103</a>    <span class="kw">let </span><span class="kw-2">mut </span>created = Vec::new();
+<a href=#104 id=104 data-nosnippet>104</a>    <span class="kw">let </span>result = (|| {
+<a href=#105 id=105 data-nosnippet>105</a>        <span class="kw">for </span>(src, <span class="kw-2">mut </span>file) <span class="kw">in </span>source.members {
+<a href=#106 id=106 data-nosnippet>106</a>            <span class="kw">let </span>dst = staging.join(src.file_name().unwrap());
+<a href=#107 id=107 data-nosnippet>107</a>            packages::write_new(<span class="kw-2">&amp;</span>dst, |out| transfer(<span class="kw-2">&amp;mut </span>file, out, step, name).map(drop))<span class="question-mark">?</span>;
+<a href=#108 id=108 data-nosnippet>108</a>            created.push(dst);
+<a href=#109 id=109 data-nosnippet>109</a>        }
+<a href=#110 id=110 data-nosnippet>110</a>        step(<span class="string">"Publishing save slot"</span>)<span class="question-mark">?</span>;
+<a href=#111 id=111 data-nosnippet>111</a>        <span class="kw">if </span>staging != dest {
+<a href=#112 id=112 data-nosnippet>112</a>            move_new(<span class="kw-2">&amp;</span>staging, <span class="kw-2">&amp;</span>dest)<span class="question-mark">?</span>;
+<a href=#113 id=113 data-nosnippet>113</a>        }
+<a href=#114 id=114 data-nosnippet>114</a>        <span class="prelude-val">Ok</span>(<span class="macro">json!</span>({<span class="string">"slot"</span>:name,<span class="string">"path"</span>:dest,<span class="string">"bytes"</span>:source.bytes}))
+<a href=#115 id=115 data-nosnippet>115</a>    })();
+<a href=#116 id=116 data-nosnippet>116</a>    <span class="kw">if </span>result.is_err() {
+<a href=#117 id=117 data-nosnippet>117</a>        <span class="kw">for </span>path <span class="kw">in </span>created {
+<a href=#118 id=118 data-nosnippet>118</a>            validate_writable_file(<span class="kw-2">&amp;</span>path)<span class="question-mark">?</span>;
+<a href=#119 id=119 data-nosnippet>119</a>            fs::remove_file(path)<span class="question-mark">?</span>;
+<a href=#120 id=120 data-nosnippet>120</a>        }
+<a href=#121 id=121 data-nosnippet>121</a>        fs::remove_dir(staging)<span class="question-mark">?</span>;
+<a href=#122 id=122 data-nosnippet>122</a>    }
+<a href=#123 id=123 data-nosnippet>123</a>    result
+<a href=#124 id=124 data-nosnippet>124</a>}
+<a href=#125 id=125 data-nosnippet>125</a>
+<a href=#126 id=126 data-nosnippet>126</a><span class="kw">pub fn </span>delete(
+<a href=#127 id=127 data-nosnippet>127</a>    root: <span class="kw-2">&amp;</span>Path,
+<a href=#128 id=128 data-nosnippet>128</a>    names: <span class="kw-2">&amp;</span>[String],
+<a href=#129 id=129 data-nosnippet>129</a>    campaign: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#130 id=130 data-nosnippet>130</a>    confirm: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#131 id=131 data-nosnippet>131</a>    step: Step&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#132 id=132 data-nosnippet>132</a>) -&gt; io::Result&lt;Value&gt; {
+<a href=#133 id=133 data-nosnippet>133</a>    <span class="kw">let </span>a = Access::lock(root)<span class="question-mark">?</span>;
+<a href=#134 id=134 data-nosnippet>134</a>    <span class="kw">let </span>story = story(<span class="kw-2">&amp;</span>a)<span class="question-mark">?</span>;
+<a href=#135 id=135 data-nosnippet>135</a>    <span class="kw">let </span><span class="kw-2">mut </span>requested = names.iter().cloned().collect::&lt;BTreeSet&lt;<span class="kw">_</span>&gt;&gt;();
+<a href=#136 id=136 data-nosnippet>136</a>    <span class="kw">if let </span><span class="prelude-val">Some</span>(id) = campaign {
+<a href=#137 id=137 data-nosnippet>137</a>        <span class="kw">let </span>group = <span class="kw">super</span>::saves::campaign_slots(<span class="kw-2">&amp;</span>story, id, step)<span class="question-mark">?</span>;
+<a href=#138 id=138 data-nosnippet>138</a>        <span class="kw">if </span>group.is_empty() {
+<a href=#139 id=139 data-nosnippet>139</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(fail(<span class="string">"No verified saves in the selected campaign"</span>));
+<a href=#140 id=140 data-nosnippet>140</a>        }
+<a href=#141 id=141 data-nosnippet>141</a>        requested.extend(group);
+<a href=#142 id=142 data-nosnippet>142</a>    }
+<a href=#143 id=143 data-nosnippet>143</a>    <span class="kw">if </span>requested.is_empty() {
+<a href=#144 id=144 data-nosnippet>144</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(fail(<span class="string">"Choose at least one slot or campaign"</span>));
+<a href=#145 id=145 data-nosnippet>145</a>    }
+<a href=#146 id=146 data-nosnippet>146</a>    remove_slots(<span class="kw-2">&amp;</span>a.root, <span class="kw-2">&amp;</span>story, <span class="kw-2">&amp;</span>requested, confirm, step)
+<a href=#147 id=147 data-nosnippet>147</a>}
+<a href=#148 id=148 data-nosnippet>148</a>
+<a href=#149 id=149 data-nosnippet>149</a><span class="kw">fn </span>remove_slots(
+<a href=#150 id=150 data-nosnippet>150</a>    root: <span class="kw-2">&amp;</span>Path,
+<a href=#151 id=151 data-nosnippet>151</a>    story: <span class="kw-2">&amp;</span>Path,
+<a href=#152 id=152 data-nosnippet>152</a>    requested: <span class="kw-2">&amp;</span>BTreeSet&lt;String&gt;,
+<a href=#153 id=153 data-nosnippet>153</a>    confirm: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>str&gt;,
+<a href=#154 id=154 data-nosnippet>154</a>    step: Step&lt;<span class="lifetime">'_</span>&gt;,
+<a href=#155 id=155 data-nosnippet>155</a>) -&gt; io::Result&lt;Value&gt; {
+<a href=#156 id=156 data-nosnippet>156</a>    <span class="kw">let </span><span class="kw-2">mut </span>slots = Vec::new();
+<a href=#157 id=157 data-nosnippet>157</a>    <span class="kw">let </span><span class="kw-2">mut </span>bytes = <span class="number">0</span>;
+<a href=#158 id=158 data-nosnippet>158</a>    <span class="kw">let </span><span class="kw-2">mut </span>hash = Sha256::new();
+<a href=#159 id=159 data-nosnippet>159</a>    hash.update(root.as_os_str().as_encoded_bytes());
+<a href=#160 id=160 data-nosnippet>160</a>    <span class="kw">for </span>name <span class="kw">in </span>requested {
+<a href=#161 id=161 data-nosnippet>161</a>        <span class="kw">let </span>item = select(story, name, confirm.is_some())<span class="question-mark">?</span>;
+<a href=#162 id=162 data-nosnippet>162</a>        <span class="kw">for </span>(path, file) <span class="kw">in </span><span class="kw-2">&amp;</span>item.members {
+<a href=#163 id=163 data-nosnippet>163</a>            hash.update(path.as_os_str().as_encoded_bytes());
+<a href=#164 id=164 data-nosnippet>164</a>            hash.update([<span class="number">0</span>]);
+<a href=#165 id=165 data-nosnippet>165</a>            <span class="kw">let </span><span class="kw-2">mut </span>data = Sha256::new();
+<a href=#166 id=166 data-nosnippet>166</a>            transfer(file, <span class="kw-2">&amp;mut </span>data, step, name)<span class="question-mark">?</span>;
+<a href=#167 id=167 data-nosnippet>167</a>            hash.update(data.finalize());
+<a href=#168 id=168 data-nosnippet>168</a>        }
+<a href=#169 id=169 data-nosnippet>169</a>        bytes += item.bytes;
+<a href=#170 id=170 data-nosnippet>170</a>        slots.push(item);
+<a href=#171 id=171 data-nosnippet>171</a>    }
+<a href=#172 id=172 data-nosnippet>172</a>    <span class="kw">let </span>token = <span class="macro">format!</span>(<span class="string">"{:x}"</span>, hash.finalize());
+<a href=#173 id=173 data-nosnippet>173</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(confirmation) = confirm <span class="kw">else </span>{
+<a href=#174 id=174 data-nosnippet>174</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="macro">json!</span>({<span class="string">"slots"</span>:requested,<span class="string">"bytes"</span>:bytes,<span class="string">"token"</span>:token,<span class="string">"deleted"</span>:<span class="bool-val">false</span>}));
+<a href=#175 id=175 data-nosnippet>175</a>    };
+<a href=#176 id=176 data-nosnippet>176</a>    <span class="kw">if </span>confirmation != token {
+<a href=#177 id=177 data-nosnippet>177</a>        <span class="kw">return </span><span class="prelude-val">Err</span>(fail(
+<a href=#178 id=178 data-nosnippet>178</a>            <span class="string">"Selection changed. Review the current slots and size before deleting."</span>,
+<a href=#179 id=179 data-nosnippet>179</a>        ));
+<a href=#180 id=180 data-nosnippet>180</a>    }
+<a href=#181 id=181 data-nosnippet>181</a>    <span class="comment">// Mark the exact reviewed handles, never reopened paths. If Windows
+<a href=#182 id=182 data-nosnippet>182</a>    // refuses a file, undo the previous marks before releasing any handle.
+<a href=#183 id=183 data-nosnippet>183</a>    </span><span class="kw">use </span>std::os::windows::io::AsRawHandle;
+<a href=#184 id=184 data-nosnippet>184</a>    <span class="kw">use </span>windows_sys::Win32::Storage::FileSystem::{
+<a href=#185 id=185 data-nosnippet>185</a>        FILE_DISPOSITION_INFO, FileDispositionInfo, SetFileInformationByHandle,
+<a href=#186 id=186 data-nosnippet>186</a>    };
+<a href=#187 id=187 data-nosnippet>187</a>    <span class="kw">let </span>mark = |file: <span class="kw-2">&amp;</span>File, delete: bool| -&gt; io::Result&lt;()&gt; {
+<a href=#188 id=188 data-nosnippet>188</a>        <span class="kw">let </span>info = FILE_DISPOSITION_INFO { DeleteFile: delete };
+<a href=#189 id=189 data-nosnippet>189</a>        <span class="comment">// The handle and the buffer remain alive throughout this synchronous call.
+<a href=#190 id=190 data-nosnippet>190</a>        </span><span class="kw">if unsafe </span>{
+<a href=#191 id=191 data-nosnippet>191</a>            SetFileInformationByHandle(
+<a href=#192 id=192 data-nosnippet>192</a>                file.as_raw_handle(),
+<a href=#193 id=193 data-nosnippet>193</a>                FileDispositionInfo,
+<a href=#194 id=194 data-nosnippet>194</a>                (<span class="kw-2">&amp;</span><span class="kw">raw const </span>info).cast(),
+<a href=#195 id=195 data-nosnippet>195</a>                size_of::&lt;FILE_DISPOSITION_INFO&gt;() <span class="kw">as </span>u32,
+<a href=#196 id=196 data-nosnippet>196</a>            )
+<a href=#197 id=197 data-nosnippet>197</a>        } == <span class="number">0
+<a href=#198 id=198 data-nosnippet>198</a>        </span>{
+<a href=#199 id=199 data-nosnippet>199</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(io::Error::last_os_error());
+<a href=#200 id=200 data-nosnippet>200</a>        }
+<a href=#201 id=201 data-nosnippet>201</a>        <span class="prelude-val">Ok</span>(())
+<a href=#202 id=202 data-nosnippet>202</a>    };
+<a href=#203 id=203 data-nosnippet>203</a>    step(<span class="string">"Deleting reviewed saves"</span>)<span class="question-mark">?</span>;
+<a href=#204 id=204 data-nosnippet>204</a>    <span class="kw">let </span><span class="kw-2">mut </span>pending = Vec::new();
+<a href=#205 id=205 data-nosnippet>205</a>    <span class="kw">for </span>(<span class="kw">_</span>, file) <span class="kw">in </span>slots.iter().flat_map(|s| <span class="kw-2">&amp;</span>s.members) {
+<a href=#206 id=206 data-nosnippet>206</a>        <span class="kw">if let </span><span class="prelude-val">Err</span>(e) = mark(file, <span class="bool-val">true</span>) {
+<a href=#207 id=207 data-nosnippet>207</a>            <span class="kw">for </span>earlier <span class="kw">in </span>pending {
+<a href=#208 id=208 data-nosnippet>208</a>                mark(earlier, <span class="bool-val">false</span>)<span class="question-mark">?</span>;
+<a href=#209 id=209 data-nosnippet>209</a>            }
+<a href=#210 id=210 data-nosnippet>210</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(e);
+<a href=#211 id=211 data-nosnippet>211</a>        }
+<a href=#212 id=212 data-nosnippet>212</a>        pending.push(file);
+<a href=#213 id=213 data-nosnippet>213</a>    }
+<a href=#214 id=214 data-nosnippet>214</a>    <span class="kw">for </span>item <span class="kw">in </span>slots {
+<a href=#215 id=215 data-nosnippet>215</a>        drop(item.members);
+<a href=#216 id=216 data-nosnippet>216</a>        fs::remove_dir(story.join(item.name))<span class="question-mark">?</span>;
+<a href=#217 id=217 data-nosnippet>217</a>    }
+<a href=#218 id=218 data-nosnippet>218</a>    <span class="prelude-val">Ok</span>(<span class="macro">json!</span>({<span class="string">"slots"</span>:requested,<span class="string">"bytes"</span>:bytes,<span class="string">"deleted"</span>:<span class="bool-val">true</span>}))
+<a href=#219 id=219 data-nosnippet>219</a>}
+<a href=#220 id=220 data-nosnippet>220</a>
+<a href=#221 id=221 data-nosnippet>221</a><span class="kw">pub fn </span>preview(root: <span class="kw-2">&amp;</span>Path, name: <span class="kw-2">&amp;</span>str, output: <span class="prelude-ty">Option</span>&lt;<span class="kw-2">&amp;</span>Path&gt;) -&gt; io::Result&lt;Value&gt; {
+<a href=#222 id=222 data-nosnippet>222</a>    <span class="kw">let </span>a = Access::lock(root)<span class="question-mark">?</span>;
+<a href=#223 id=223 data-nosnippet>223</a>    <span class="kw">let </span>slot = slot(<span class="kw-2">&amp;</span>story(<span class="kw-2">&amp;</span>a)<span class="question-mark">?</span>, name)<span class="question-mark">?</span>;
+<a href=#224 id=224 data-nosnippet>224</a>    <span class="kw">let </span>path = archive_path(<span class="kw-2">&amp;</span>slot)<span class="question-mark">?</span>;
+<a href=#225 id=225 data-nosnippet>225</a>    <span class="kw">let </span>bytes = <span class="kw">super</span>::saves::image(<span class="kw-2">&amp;</span>path)<span class="question-mark">?</span>;
+<a href=#226 id=226 data-nosnippet>226</a>    <span class="kw">let </span>decoded = artwork::decode(<span class="kw-2">&amp;</span>bytes)<span class="question-mark">?</span>;
+<a href=#227 id=227 data-nosnippet>227</a>    <span class="kw">let </span><span class="kw-2">mut </span>png = io::Cursor::new(Vec::new());
+<a href=#228 id=228 data-nosnippet>228</a>    decoded
+<a href=#229 id=229 data-nosnippet>229</a>        .thumbnail(<span class="number">960</span>, <span class="number">540</span>)
+<a href=#230 id=230 data-nosnippet>230</a>        .write_to(<span class="kw-2">&amp;mut </span>png, image::ImageFormat::Png)
+<a href=#231 id=231 data-nosnippet>231</a>        .map_err(io::Error::other)<span class="question-mark">?</span>;
+<a href=#232 id=232 data-nosnippet>232</a>    <span class="kw">let </span>bytes = png.into_inner();
+<a href=#233 id=233 data-nosnippet>233</a>    <span class="kw">let </span>path = <span class="kw">if let </span><span class="prelude-val">Some</span>(target) = output {
+<a href=#234 id=234 data-nosnippet>234</a>        <span class="kw">let </span>target = std::path::absolute(target)<span class="question-mark">?</span>;
+<a href=#235 id=235 data-nosnippet>235</a>        profile::resolve(
+<a href=#236 id=236 data-nosnippet>236</a>            target
+<a href=#237 id=237 data-nosnippet>237</a>                .parent()
+<a href=#238 id=238 data-nosnippet>238</a>                .ok_or_else(|| fail(<span class="string">"Expected an output file"</span>))<span class="question-mark">?</span>,
+<a href=#239 id=239 data-nosnippet>239</a>        )<span class="question-mark">?</span>;
+<a href=#240 id=240 data-nosnippet>240</a>        packages::write_new(<span class="kw-2">&amp;</span>target, |f| f.write_all(<span class="kw-2">&amp;</span>bytes))<span class="question-mark">?</span>;
+<a href=#241 id=241 data-nosnippet>241</a>        target
+<a href=#242 id=242 data-nosnippet>242</a>    } <span class="kw">else </span>{
+<a href=#243 id=243 data-nosnippet>243</a>        <span class="kw">let </span>cache = ensure_dir(<span class="kw-2">&amp;</span>a.root.join(<span class="string">"GateKit/Cache/Saves"</span>))<span class="question-mark">?</span>;
+<a href=#244 id=244 data-nosnippet>244</a>        <span class="kw">let </span>hash = <span class="macro">format!</span>(<span class="string">"{:x}"</span>, Sha256::digest(<span class="kw-2">&amp;</span>bytes));
+<a href=#245 id=245 data-nosnippet>245</a>        <span class="kw">let </span>target = cache.join(<span class="macro">format!</span>(<span class="string">"{hash}.png"</span>));
+<a href=#246 id=246 data-nosnippet>246</a>        <span class="kw">if </span>!target.try_exists()<span class="question-mark">? </span>{
+<a href=#247 id=247 data-nosnippet>247</a>            packages::write_new(<span class="kw-2">&amp;</span>target, |f| f.write_all(<span class="kw-2">&amp;</span>bytes))<span class="question-mark">?</span>;
+<a href=#248 id=248 data-nosnippet>248</a>        }
+<a href=#249 id=249 data-nosnippet>249</a>        validate_writable_file(<span class="kw-2">&amp;</span>target)<span class="question-mark">?</span>;
+<a href=#250 id=250 data-nosnippet>250</a>        <span class="kw">if </span><span class="kw">crate</span>::digest(<span class="kw-2">&amp;</span>target)<span class="question-mark">? </span>!= hash {
+<a href=#251 id=251 data-nosnippet>251</a>            <span class="kw">return </span><span class="prelude-val">Err</span>(fail(<span class="string">"Unexpected save cache contents"</span>));
+<a href=#252 id=252 data-nosnippet>252</a>        }
+<a href=#253 id=253 data-nosnippet>253</a>        <span class="kw">let </span><span class="kw-2">mut </span>list = Vec::new();
+<a href=#254 id=254 data-nosnippet>254</a>        <span class="kw">for </span>old <span class="kw">in </span>entries(<span class="kw-2">&amp;</span>cache)<span class="question-mark">? </span>{
+<a href=#255 id=255 data-nosnippet>255</a>            <span class="kw">if </span>old != target
+<a href=#256 id=256 data-nosnippet>256</a>                &amp;&amp; extension(<span class="kw-2">&amp;</span>old, <span class="string">"png"</span>)
+<a href=#257 id=257 data-nosnippet>257</a>                &amp;&amp; old.file_stem().is_some_and(|h| h.len() == <span class="number">64</span>)
+<a href=#258 id=258 data-nosnippet>258</a>            {
+<a href=#259 id=259 data-nosnippet>259</a>                list.push((checked(<span class="kw-2">&amp;</span>old)<span class="question-mark">?</span>.modified()<span class="question-mark">?</span>, old));
+<a href=#260 id=260 data-nosnippet>260</a>            }
+<a href=#261 id=261 data-nosnippet>261</a>        }
+<a href=#262 id=262 data-nosnippet>262</a>        list.sort();
+<a href=#263 id=263 data-nosnippet>263</a>        <span class="kw">for </span>(<span class="kw">_</span>, path) <span class="kw">in </span>list.iter().rev().skip(<span class="number">15</span>) {
+<a href=#264 id=264 data-nosnippet>264</a>            validate_writable_file(path)<span class="question-mark">?</span>;
+<a href=#265 id=265 data-nosnippet>265</a>            <span class="kw">if </span>path.file_stem().and_then(|v| v.to_str()) == <span class="prelude-val">Some</span>(<span class="kw-2">&amp;</span><span class="kw">crate</span>::digest(path)<span class="question-mark">?</span>) {
+<a href=#266 id=266 data-nosnippet>266</a>                fs::remove_file(path)<span class="question-mark">?
+<a href=#267 id=267 data-nosnippet>267</a>            </span>}
+<a href=#268 id=268 data-nosnippet>268</a>        }
+<a href=#269 id=269 data-nosnippet>269</a>        target
+<a href=#270 id=270 data-nosnippet>270</a>    };
+<a href=#271 id=271 data-nosnippet>271</a>    <span class="prelude-val">Ok</span>(<span class="macro">json!</span>({<span class="string">"path"</span>:path,<span class="string">"bytes"</span>:bytes.len()}))
+<a href=#272 id=272 data-nosnippet>272</a>}
+</code></pre></div></section></main></body></html>

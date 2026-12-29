@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["DXGI_PQ","DXGI_RGB10A2","HDR_FLAGS"],"enum":["Format"],"fn":["hdr_active"]};

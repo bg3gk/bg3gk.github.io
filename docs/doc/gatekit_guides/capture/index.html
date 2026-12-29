@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Capture protocol and validation"><title>gatekit_guides::capture - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module capture</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module capture</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#capture-protocol-and-validation" title="Capture protocol and validation">Capture protocol and validation</a><ul><li><a href="#windows-color-has-three-separate-inputs" title="Windows color has three separate inputs">Windows color has three separate inputs</a></li><li><a href="#renderer-protocol" title="Renderer protocol">Renderer protocol</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>capture</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="capture-protocol-and-validation"><a class="doc-anchor" href="#capture-protocol-and-validation">§</a>Capture protocol and validation</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>See the <a href="../capture_color/index.html">capture guide</a> for Manager and CLI controls.
+Use the <a href="../runtime/index.html#capture-acceptance">capture requirements</a>
+to select scenes, renderers and output sizes. Check acquisition time,
+source identity and file publication separately. A successful request
+does not establish what appeared on a display.</p>
+<p>Build the optional checker from the workspace root on Windows x64.
+Use the executable under <code>target/release</code> for the commands below, adjusting
+the path if you set <code>CARGO_TARGET_DIR</code>.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo build --release --locked --offline -p gatekit-game --bin gatekit-lab --features frame-research</code></pre></div><h3 id="windows-color-has-three-separate-inputs"><a class="doc-anchor" href="#windows-color-has-three-separate-inputs">§</a>Windows color has three separate inputs</h3>
+<p>The <a href="../files/sdk/capture/lib.rs">capture crate</a> owns the packed surface
+rules and color transform. Host verifies DXGI declarations and the Vulkan
+layer qualifies each swapchain. Manager decodes the resulting declaration
+without depending on a scene or a native screenshot request. A separate
+<a href="../files/sdk/capture/scene.rs">scene check</a> applies only to temporary engine
+targets. The linear window path uses its own display and white level.</p>
+<ol>
+<li><strong>The game surface.</strong> <a href="https://learn.microsoft.com/en-us/windows/win32/direct3darticles/high-dynamic-range">DXGI</a> treats an ordinary ten-bit UNORM swapchain as sRGB by default. Observe successful <a href="https://learn.microsoft.com/en-us/windows/win32/api/dxgi1_4/nf-dxgi1_4-idxgiswapchain3-setcolorspace1">color-space changes</a> over the lifetime of that chain. A late attachment may miss a change. <a href="https://docs.vulkan.org/refpages/latest/refpages/source/VkSwapchainCreateInfoKHR.html">Vulkan</a> supplies both image format and <a href="https://docs.vulkan.org/refpages/latest/refpages/source/VkColorSpaceKHR.html">color space</a>. A PQ transfer with BT.2020 primaries differs from linear extended sRGB.</li>
+<li><strong>The capture point.</strong> <a href="https://learn.microsoft.com/en-us/windows/apps/develop/media-authoring-processing/screen-capture">Windows Graphics Capture</a> can lose highlights in an eight-bit intermediate. Keep FP16 precision through acquisition and processing when extended range is possible. WGC delivers its own surface. Applying the game’s PQ decoder to a linear window sample would decode it twice. <a href="https://support.microsoft.com/en-us/windows/hardware/display-graphics/use-auto-hdr-for-better-gaming-in-windows">Auto HDR</a> can enhance an SDR game later in the path. The pre-enhancement game frame and a window sample may legitimately differ. Test where the effect is visible. Neither guarantees a match to panel processing.</li>
+<li><strong>The output containing the window.</strong> The <a href="https://github.com/microsoft/win32metadata/blob/91b85c95305645db8495f88c016dde0a1f324aab/generation/WinSDK/RecompiledIdlHeaders/um/wingdi.h#L3205-L3241">Windows SDK</a> distinguishes active SDR, wide-gamut SDR and HDR. Prefer <code>DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2</code> where available. On older systems use available output information and keep unresolved distinctions explicit. Match the greatest window intersection and actual display path. Refresh on monitor, mode, scale or profile changes. <a href="https://learn.microsoft.com/en-us/windows/win32/direct3darticles/high-dynamic-range">Advanced Color</a> can invalidate a cached DXGI factory. <a href="https://learn.microsoft.com/en-us/windows/win32/wcs/advanced-color-icc-profiles">ICC behavior</a> changes with system color management. Applying a monitor profile again or embedding it into a portable preview can distort colors.</li>
+</ol>
+<h4 id="ten-bit-dx11-control"><a class="doc-anchor" href="#ten-bit-dx11-control">§</a>Ten-bit DX11 control</h4>
+<p>Run <code>gatekit-lab dxgi</code> outside BG3. This creates a separate ten-bit composition
+swapchain and leaves it unattached. Record the DXGI image digest, table,
+method and declaration steps. The control reads the first 512 words after
+each request. Keep only offsets that agree with every successful declaration
+and retain the last successful value across rejected requests.</p>
+<p>Compare the DXGI image digest, interface table and <code>SetColorSpace1</code>
+method with the <a href="../files/crates/host/src/player/dx11/declaration.rs">Host declaration check</a>.
+The offsets are private to that implementation. Read both words at the
+qualified pair and require agreement. Cross-check the <a href="../runtime_notes/index.html#dx11-application-hdr-state">application HDR
+state</a> on the
+matching game image. Retained metadata alone cannot prove HDR. A missing
+declaration cannot prove SDR.</p>
+<h4 id="white-levels-and-reproducible-checks"><a class="doc-anchor" href="#white-levels-and-reproducible-checks">§</a>White levels and reproducible checks</h4>
+<p>Windows HDR scRGB assigns 80 cd/m² to linear neutral 1.0. On an SDR display, 1.0 is display-relative white. The <a href="https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-displayconfig_sdr_white_level">per-output SDR setting</a> expresses a multiplier in thousandths. A value of 2000 means 160 cd/m², so an SDR white already scaled by the HDR compositor can arrive as scRGB 2.0. Normalize that scale once for such a sample. An independent PQ render target has its own absolute scale. The 203 cd/m² reference is a <a href="https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-BT.2408-8-2024-PDF-E.pdf#page=15">production convention</a>, never a measurement of BG3’s chosen paper white.</p>
+<p>Use the following neutral full-range test vectors before the display transform. Values are rounded calculations from the <a href="../files/crates/game/src/capture/bridge.rs">ST 2084 decoder</a>. Use independent reference vectors in tests.</p>
+<div class="table"><table><thead><tr><th>10-bit PQ code</th><th style="text-align: right">Approximate cd/m²</th><th style="text-align: right">Equivalent HDR scRGB</th></tr></thead><tbody>
+<tr><td>0</td><td style="text-align: right">0</td><td style="text-align: right">0</td></tr>
+<tr><td>497</td><td style="text-align: right">79.98</td><td style="text-align: right">1.000</td></tr>
+<tr><td>594</td><td style="text-align: right">202.92</td><td style="text-align: right">2.536</td></tr>
+<tr><td>769</td><td style="text-align: right">998.93</td><td style="text-align: right">12.487</td></tr>
+<tr><td>1023</td><td style="text-align: right">10000</td><td style="text-align: right">125</td></tr>
+</tbody></table>
+</div>
+<p>The same code 497 in full-range ten-bit sRGB is about 124 on an eight-bit sRGB scale. This pair catches selection by bit depth. Separately test the SDR brightness slider with identical renderer pixels. Only sources that actually incorporate that scaling should change normalization.</p>
+<p>For a portable SDR image the target is fixed. Compare the current fixed shoulder against a reference conversion using <a href="https://www.itu.int/pub/R-REP-BT.2446-1-2021">ITU-R BT.2446</a> or a calibrated <a href="https://learn.microsoft.com/en-us/windows/win32/direct2d/hdr-tone-map-effect">Direct2D reference</a> with documented input and output levels. Choose by highlight separation, skin and saturated spell colors, static UI stability and cost. A different curve for each frame can make constant subtitles pulse during a bright flash.</p>
+<h3 id="renderer-protocol"><a class="doc-anchor" href="#renderer-protocol">§</a>Renderer protocol</h3>
+<p>The <a href="../files/crates/game/src/capture/service.rs">service</a> pins a game lifetime and its client window. The <a href="../files/crates/game/src/capture/api.rs">request API</a> separates acceptance from publication. The <a href="../files/crates/game/src/capture/admission.rs">session limit</a> admits two shots and one recording across processes. Each publisher takes a nonblocking <a href="https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-lockfileex">exclusive byte range</a> beyond the end of the verified game receipt. Its contents and length remain unchanged. Closing the handle releases the reservation even when the publisher exits without running destructors. A different session or profile has its own receipt. Within a process a worker combines pending requests with the same bounds and puts ordinary work ahead of periodic previews. The independent <a href="../files/crates/game/src/capture/observer.rs">incident observer</a> keeps its preview slots separate. It shares the renderer transport with CLI clients.</p>
+<h4 id="identity-and-transfer"><a class="doc-anchor" href="#identity-and-transfer">§</a>Identity and transfer</h4>
+<ol>
+<li>A non-vanilla Player plan selects a <a href="../files/crates/game/src/capture/bridge.rs">private renderer</a>. The session directory <code>GateKit/Player/Capture-&lt;player session&gt;</code> holds either <code>dx11.json</code> or a Vulkan loader manifest, and a single <code>ready.json</code> when available. Distinguish the 32-hex Player identity from the outer launch session reported in capture JSON. Vanilla does not activate this producer.</li>
+<li>The <a href="../files/crates/session/src/capture/transport.rs">transport</a> checks protocol <code>gatekit-surface-5</code>, Player session, renderer, PID and creation FILETIME. A pinned process supplies the unnamed section handle. The <code>GKFRAME5</code> header repeats the birth and session and identifies a reader mutex and completion event for each of two slots plus a command event. Build Host, Canary, the observer and consumers together. Files contain setup metadata only.</li>
+<li>Each slot has a 4,096-byte header and space for up to 4,096 × 2,160 × 4 bytes of top-down packed pixels. Dimensions must each fit 1–8,192. The first 256 bytes of each header stay outside the length-delimited UTF-8 JSON. Both sets of control words fit at the start of the first header. <a href="https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-createfilemappingw">Reserved page-file backing</a> commits only that header at startup. Each slot grows to its largest sampled extent. Both 4K UHD slots together take at most 66,363,392 committed bytes including headers. Larger supported shapes can reach 70,787,072 bytes. These pages remain committed until the <a href="https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile">views and mapping close</a>. GPU resources, conversion and encoding buffers are separate.</li>
+<li>The reader publishes the desired size, serial and earliest eligible performance-counter time. A recording can reserve the next scheduled sample in the other slot without waiting for the first transfer. It never waits for that extra reservation or reserves further ahead than one observer period. The producer claims at most one due request per presentation. A triggered shot has priority over the earliest ordinary request. The surface generation, source frame number, wall time and performance-counter time belong to that presentation.</li>
+<li>The worker writes pixels and metadata before signalling completion. Check lengths, serial, dimensions, generation, positive frame ID and source counter against the request before decoding. Delivery follows request order even when workers finish out of order. After the sampling window closes, drain a previously claimed final frame without issuing another request. An unclaimed reservation can be cancelled immediately. Cancellation of a claimed transfer leaves ownership with the writer until it retires. Neither a timeout nor an abandoned reader proves the GPU has finished.</li>
+<li>The <a href="../files/crates/host/src/player/dx11.rs">DX11 path</a> checks the oldest pending event without flushing, maps with <code>DO_NOT_WAIT</code>, respects row pitch and copies on a worker. The owning context unmaps. In that same Present it can submit the next copy to a separate staging texture. Retain at most two staging textures and queries, each with a single-sample resolve texture only for multisampling. <a href="../files/crates/vulkan-canary/src/capture.rs">Vulkan</a> requires a readable, exclusive, opaque, single-layer image. Its <a href="../files/crates/vulkan-canary/src/capture/transfer.rs">transfer</a> consumes the original waits and signals a replacement for presentation. A <a href="../files/crates/vulkan-canary/src/capture/bridge.rs">worker</a> handles fence completion. Reuse of a presentation semaphore depends on reacquiring its image.</li>
+</ol>
+<p>The periodic incident observer can take an already completed sample under the reader mutex. This avoids a second GPU transfer while another client records a clip. The slot must be idle, with matching serial, generation and size. Its source counter must advance beyond the last preview and fall within one observer period. <code>shared_sample</code> records reuse. Preserve the original timestamp for incident age. Shots, series and clips always require a sample at or after their request.</p>
+<p>A timed <a href="../files/crates/game/src/capture.rs">series</a> uses half-open intervals. A reservation
+retains its own requested deadline even if the reader collects it late.
+For example, at 205 ms the reader may still collect the reserved 100 ms
+sample and ask for a successor in the open 200–300 ms interval. Without
+that reservation, the new request belongs to 200 ms. The worker checks
+the deadline again after gaining a reader mutex. An expired successor
+reports <code>expired_successor</code>. Completion of work already sent can still
+fall in a later interval. A count-limited request keeps its fixed number
+of attempts. Measure coverage with a duration-limited series.</p>
+<h5 id="incident-age"><a class="doc-anchor" href="#incident-age">§</a>Incident age</h5>
+<p>The <a href="../files/crates/game/src/launch/monitor.rs">launcher</a> keeps the two most recent validated
+CPU previews with their own dimensions, pixels and metadata. The reader
+checks the session-bound digest before recording readiness. The
+<a href="../files/crates/session/src/fault.rs">exception filter</a> samples QPC before file or
+dump work. Its fixed <code>GKFAULT2</code> notice carries that reading. Build the
+filter and launcher together. On a verified notice the <a href="../files/crates/game/src/incidents/runtime.rs">launcher</a> freezes
+the previews before collecting the dump.</p>
+<p>Read <code>age_reference</code> in the <a href="../files/crates/game/src/incidents.rs">incident report</a>.
+<code>exception_filter</code> means handler entry. <code>exit_observed</code> marks the launcher’s
+observation of process exit, which can be later than the failure.
+<code>timeout_observed</code> marks a launch timeout and leaves the game running.
+The incident, source sample, preview readiness and reporting timestamps
+use the same performance counter in 100 ns units. <code>age_ms</code> spans sample to
+incident. <code>report_delay_ms</code> spans incident to report preparation. File
+times and wall clock adjustments affect neither. A client paint carries
+<code>sample_clock = readback_estimate</code> and cannot establish presentation age.</p>
+<p><code>preview_slot</code> identifies the newest retained image verified strictly
+before the incident. The older slot can qualify when the most recent
+verification finished too late. If both candidates fall outside the
+boundary or the clock is unavailable, retain the reason and omit the
+image. An individual incident cannot establish the p95 preview budget.</p>
+<p>The <a href="../files/crates/session/src/capture/transport/commands.rs">command channel</a> reserves a separate 16 KiB after the two pixel planes. The observer and in-game controls commit this part of the section on connection. An unnamed event wakes the observer between previews. It also checks the queue before each wait. The observer submits captures to the same session service as Manager. It keeps sampling previews while files are being encoded. A staged command dropped before submission causes no capture. A request expires after the normal surface response deadline if the observer has not claimed it. The observer checks the bounded options again before admission. No in-game request can select a path or invoke a program.</p>
+<p>Each ticket identifies the Player session and a serial. The two still slots and one recording slot retain their latest receipts until reuse. Recheck the serial after reading the atomic reply. A stale serial, a missing observer or a busy publisher yields an explicit failure. A successful queue operation alone establishes neither service acceptance nor publication. Check the receipt for a completed file, partial playback, warning and missed slots. See <a href="../trace/index.html#capture-from-the-game">developer commands</a> and <a href="../capture_color/index.html#in-game-controls">ordinary controls</a>.</p>
+<p>Use <code>color.transport_slot</code>, <code>prefetched</code> and <code>next_reserved</code> to identify overlaps. For a new request, subtract <code>eligible_qpc_100ns</code> from <code>source_qpc_100ns</code> and divide by ten for <code>wait_present_us</code>. A reserved frame can be ready before its decoder starts. <code>transport_us</code> measures time spent by that decoder acquiring the sample, while <code>readback_us</code> measures time from presentation to the worker copy. These durations overlap.</p>
+<h4 id="verify-the-sampling-schedule"><a class="doc-anchor" href="#verify-the-sampling-schedule">§</a>Verify the sampling schedule</h4>
+<p>Run the <a href="../files/crates/game/src/bin/gatekit-lab/cadence.rs">cadence check</a> on a completed,
+duration-based series from a renderer. Pass the actual manifest path.
+Use <code>--pixels</code> to decode the numbered lossless PNGs beside it. Other
+paths inside the manifest do not select files. The separate replay
+check also requires the corresponding <code>replay.gif</code>.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-lab cadence path/to/manifest.json --pixels
+gatekit-lab replay path/to/manifest.json
+gatekit-lab replay path/to/manifest.json --region 500,250,220,260 --region 1090,32,128,90</code></pre></div>
+<p>Choose up to 16 <a href="../files/crates/game/src/bin/gatekit-lab/regions.rs">rectangles</a> inside the
+output image in top-left X,Y,width,height pixels. Place one over a flash
+and one over an unchanged HUD element. Check the sample’s frame ID,
+<code>source_qpc_100ns</code>, mean and maximum linear sRGB luminance, black and
+white counts, channel errors and changes at stationary pixels. Compare
+the first maximum of the mean (<code>peak_mean</code>) and its time integral
+(<code>integral_y_ms</code>) on the PNG timeline and the rounded GIF timeline.
+Timing quantization can omit a very short flash. In that case the
+one-based sample appears in <code>zero_delay_samples</code> and its <code>gif</code> is null.
+These comparisons measure the SDR image after conversion. They cannot
+recover highlights lost before the PNG or identify a scene by themselves.</p>
+<ul>
+<li>The requested window is half-open. Slots start at zero and occur
+every <code>interval_ns</code> before <code>duration_ns</code>. A series with a fixed frame
+count has different overrun semantics and no such window.</li>
+<li>In <code>frames[].color.schedule</code>, add <code>epoch_ns</code> to <code>scheduled_ns</code> for the
+deadline or to <code>dispatch_ns</code> for the instant the scheduler entered
+that iteration. A prefetched presentation can precede dispatch.
+<code>sampled_ns</code> is the source instant relative to recording start.
+Rounding down to whole milliseconds must reproduce <code>elapsed_ms</code>.</li>
+<li><code>missing_slots</code> refers to request deadlines. <code>presentations_per_slot</code>
+counts actual source samples in each time bucket. A late response
+can leave one bucket empty, double another or fall beyond the window.
+Samples use one-based numbering matching the PNG names.</li>
+<li><code>fresh</code> counts distinct presentation IDs before GIF coalescing.
+Identical pixels on two fresh frames are valid. The optional
+<code>rgb_hashes_sha256</code> is SHA-256 of the ordered concatenation of the
+binary SHA-256 digests of the decoded RGB8 frames. Check the reported
+dimensions, aggregate PNG lengths and duplicate pairs as well.</li>
+<li><code>complete</code> indicates a valid audit with no repeated IDs. Check
+<code>missed</code> independently. The checker rejects changed source identity,
+nonmonotonic clocks, inconsistent durations and malformed payloads.</li>
+<li>A successful reservation is <code>immediate</code>, <code>reader_released</code> during
+current readback, or <code>abandoned_reader</code> after reclaiming an idle
+plane. If both handles signal, the current frame wins. The current
+deadline never moves. <code>reader_busy</code> means that the other plane was
+busy when first checked and no handoff occurred. <code>transfer_retiring</code>
+indicates a live transfer still owns the pixels. <code>no_successor</code>
+and <code>outside_horizon</code> are normal limits. Investigate <code>invalid_gate</code>
+and <code>clock_unavailable</code> as acquisition faults.</li>
+</ul>
+<p>Check <code>origin_qpc_100ns</code> against the source timestamps. For each source
+time Q in 100 ns units and elapsed milliseconds M, a common start must
+satisfy <code>Q - 10000 M - 9999 &lt;= start &lt;= Q - 10000 M</code>. Prefer recorded
+scheduler timestamps. A deadline inferred from eligibility is an estimate
+because a late request can become eligible after a later deadline.
+Playback duration alone cannot recover the requested window.</p>
+<h4 id="inspect-unscaled-pixels"><a class="doc-anchor" href="#inspect-unscaled-pixels">§</a>Inspect unscaled pixels</h4>
+<p>Use <a href="../files/crates/game/src/bin/gatekit-lab/fragment.rs">fragment</a> for a small effect
+inside a large GateKit RGB8 PNG. Coordinates are zero-based pixels
+measured from the top left of the recorded image. Supply one rectangle
+fully inside the source and a new directory below an existing parent.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-lab fragment shot.png --region 2300,800,256,192 --output detail
+gatekit-lab fragment series/000024.png --manifest series/manifest.json --region 500,250,220,260 --output pair</code></pre></div>
+<p>The first command saves unchanged RGB samples as <code>source.png</code>. The
+second checks a complete renderer series, including sample order,
+clock, identity, dimensions and total PNG bytes. A six-digit frame
+name requires its adjacent manifest. For a lossless series with a GIF,
+keep <code>replay.gif</code> and every numbered PNG in that directory. The lab
+composites the changed GIF rectangles and extracts the corresponding
+region to <code>gif.png</code>. It locates the sample by its rounded playback
+interval. A coalesced image can cover several samples. A split hold
+can span multiple encoded frames. A sample rounded to zero duration
+has no unambiguous peer and the command fails.</p>
+<p>Read <code>fragment.json</code> only after successful publication. It includes the
+input file hash, rectangle, original dimensions, output PNG hashes and
+hashes of top-down RGB bytes. For a series it adds the manifest hash
+and selected presentation identity. For GIF comparisons it adds the
+animation hash, one-based inclusive encoded frame range, half-open
+playback times, luminance and channel errors. These hashes identify the
+files used for this check. Keep the original capture and its evidence
+for verifying provenance. A portable SDR crop cannot recover the
+original HDR signal.</p>
+<h4 id="capture-the-first-eligible-scan"><a class="doc-anchor" href="#capture-the-first-eligible-scan">§</a>Capture the first eligible scan</h4>
+<p>The <a href="../trace/index.html#capture-a-world-transition">developer command</a>
+uses the <a href="../files/crates/session/src/capture/transport/commands/event.rs">event reader</a>. The
+observer admits it as one ordinary still. Its output thread reserves
+plane 1 without waiting for another reader. A separate thread on an
+inactive desktop performs the same operation there. Plane 0 remains
+available to previews, recordings and ordinary shots. An armed request
+uses no extra image plane. It can prevent a recording from reserving a
+successor while its current transfer runs.</p>
+<ol>
+<li>Verify the capture observer, command serial, client epoch, active
+world and renderer generation. Recheck window identity and dimensions
+around readback. Publishing <code>armed</code> requires the reader lease.</li>
+<li>The <a href="../files/crates/host/src/player/developer.rs">Host</a> samples QPC at its world
+event boundary before enqueueing inspector work. It replaces the
+specific armed ticket with the source timestamp in one atomic
+transition. Inspector delivery can lag or drop a record.</li>
+<li>DX11 scans under the renderer state guard before staging. Vulkan
+scans after confirming a supported presentation, chain and queue.
+The optional CPU timing marker precedes this scan on both paths. The previous
+armed scan must precede the source stamp and the scan claiming the
+signal must follow it strictly. A late producer whose timestamp
+crosses another armed scan cannot establish first-frame order.</li>
+<li>The first scan owning the signal must produce the transfer. An early
+return, failed copy, invalidation or missing response ends the request.
+Reader cancellation during a transfer keeps the plane unavailable
+until the writer retires. The reader never substitutes a later frame.</li>
+</ol>
+<p>Preserve the receipt with the PNG. The trigger records submission,
+arming, deadline, the last observed armed boundary, the event and the
+claiming scan in QPC units of 100 ns. Match its profile ID, Player
+session, image digest and decimal process creation FILETIME against the
+independent launch receipt. The armed boundary starts at the
+arming time if no intervening scan observed the reservation. The proof
+is limited to scanned callbacks on one captured surface. It excludes
+calls outside that phase, visible scene changes and physical display
+timing. Use <a href="../files/crates/session/src/capture/transport/commands/event/tests.rs">separate observation tests</a>
+for the counter race, a missed first copy, two waiting readers, stale
+worlds, command exhaustion, explicit cancellation and the notification
+rights of a separately connected Host.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --locked --offline -p gatekit-session --lib capture::transport::commands</code></pre></div>
+<p>For a live check, start the test profile with <code>--develop</code>. Supply the
+private game view’s <code>Workspace</code> directory, launch session and PID to the
+<a href="../files/crates/game/src/bin/gatekit-lab/performance.rs">performance checker</a>. Collect the
+frame markers across the transition. Save the published ticket as UTF-8
+JSON and one or more recent <code>gatekit-dev</code> results as UTF-8 JSON lines.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-lab performance WORKSPACE SESSION PID --frames --duration-ms 10000 &gt; frames.json
+gatekit-lab edge receipt.json frames.json --events observations.jsonl --png shot.png</code></pre></div>
+<p>The <a href="../files/crates/game/src/bin/gatekit-lab/edge.rs">checker</a> recomputes the full timing
+report before looking for the previous callback and the selected copy
+on the same surface. It requires consecutive frame IDs, a successful
+callback on each side, a copy flag and the claimed sample counter
+inside the marked capture interval. The signal must fall strictly
+between the previous return and the next entry for independent
+confirmation. A tie or an event inside either callback leaves the
+local check incomplete. A later gap still makes <code>window_complete</code>
+false. Such a run cannot serve as a complete performance pair.</p>
+<p>With <code>--events</code> the checker also requires the matching Player identity,
+profile and exact Host world leave followed by its retirement on the
+same thread and counter. Without those records <code>host_verified</code> stays
+false. The checker hashes the supplied files and never opens the path
+inside a ticket. The output worker hashes the encoded bytes once before
+atomic publication. With <code>--png</code>, the checker requires the matching
+<code>result.trigger.png_sha256</code>, byte count, dimensions and RGB8 sRGB tag.
+It decodes the PNG and reports the pixel digest separately. A missing
+or mismatched digest fails that check. Omit <code>--png</code> for an independent
+timing check with <code>png_verified=false</code>. Inspect the separately retained
+PNG for scene content.</p>
+<h4 id="relate-developer-observations-to-captured-frames"><a class="doc-anchor" href="#relate-developer-observations-to-captured-frames">§</a>Relate developer observations to captured frames</h4>
+<p>In one developer session record a timed PNG series and save the output
+from <a href="../trace/index.html#capture-from-the-game">gatekit-dev</a> as UTF-8
+JSON lines. Include at least one <code>{"op":"results"}</code> response taken while
+the relevant events are still in the recent window. For an optional
+callback comparison, collect overlapping <a href="#capture-the-first-eligible-scan">presentation markers</a>
+from the same launch and renderer.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-lab correlate path/to/manifest.json observations.jsonl --pixels
+gatekit-lab correlate path/to/manifest.json observations.jsonl --event Drawn --timing frames.json
+gatekit-lab correlate path/to/manifest.json observations.jsonl --event mark --timing frames.json --require-first</code></pre></div>
+<p>The <a href="../files/crates/game/src/bin/gatekit-lab/correlate.rs">correlator</a> checks the recorded
+schedule and requires distinct, increasing frame IDs on one surface
+generation. Each sample needs the selected profile ID, 32-hex Player
+session, PID, process creation FILETIME and executable digest. The
+manifest also records the outer launch session and renderer. Offline
+replays and mixed identities are rejected. The optional <code>--pixels</code> check
+decodes the numbered PNGs beside the manifest. Without that option the
+command checks metadata only. Preserve both input hashes.</p>
+<p>Read the signed source offsets in 100 ns units. A negative value precedes
+the observation. Equal counter readings establish no order. Separate
+<code>missed_slots</code> in the requested schedule from <code>unsampled_frame_ids</code>
+between available images. The tool counts repeated records in overlapping
+result windows once. A sequence number reused with conflicting data is
+invalid. <code>qpc_reorders</code> counts decreases in source time across delivery
+order. Check <code>dropped</code> and <code>command_errors</code>. A bounded results window
+can omit earlier events even with zero dropped work.</p>
+<p>With the <code>frame-research</code> feature, <code>--timing</code> also verifies the saved
+marker report. It requires the same launch and workspace and a complete
+callback sequence with at least one matching sampled frame. For each
+overlap the copy stamp must fall between callback entry and forwarding.
+<code>callback_at_or_after</code> identifies the first recorded forwarding time at
+or after the observation within the covered range. Its <code>sample</code> is null
+when that callback has no image in the series. The callback and source
+times can straddle the observation. None of these timestamps establishes
+the first visible game change or the scan-out time.</p>
+<p><code>first_eligible</code> asks a stricter question. Did the PNG series include
+the first observed presentation callback beginning after the event?
+Require the event stamp strictly between the previous callback’s return
+and the next one’s entry on the same surface generation. Without both
+neighbors the event is <code>outside_window</code>. An event inside a callback or
+exactly on a boundary reports <code>inside_callback</code> or <code>same_counter</code>.
+<code>missing_sample</code> means that the first candidate has no matching frame
+in this series. A recorded world change or retirement of the selected
+instance can invalidate the association. Equipment transitions require
+an object token and the equipment world generation.</p>
+<p>Use <code>--require-first</code> to decode the numbered PNGs and fail unless every
+selected event has status <code>matched</code>. The JSON retains each result even
+on a mismatch. This is a retrospective check of delivered observations
+and recorded callbacks only. Work lost before observation, changes
+outside the recent snapshots and renderer calls skipped before the
+instrumented phase remain unknown. Verify the appearance independently.</p>
+<h4 id="signals"><a class="doc-anchor" href="#signals">§</a>Signals</h4><div class="table"><table><thead><tr><th>Producer</th><th>Eligible format and space pairs</th></tr></thead><tbody>
+<tr><td>Vulkan</td><td>Formats 58 and 64 with space 1000104008 for HDR10. Space 0 for SDR formats 37, 43, 44, 50, 58 and 64.</td></tr>
+<tr><td>DX11</td><td>Format 24 and space 12 require the verified BG3 image, active HDR flags and valid HDR10 metadata for this chain. Formats 28, 29, 87, 88, 91 and 93 use the SDR default with HDR inactive. Format 24 and space 0 require the qualified ten-bit declaration pair and inactive HDR.</td></tr>
+<tr><td>Windows Graphics Capture</td><td>FP16 linear scRGB with the matched output mode. Use the target’s SDR white multiplier on HDR, 1 on SDR and wide-gamut SDR. Composite premultiplied color over black. Reject nonfinite input.</td></tr>
+<tr><td>PrintWindow</td><td>Limited BGRX8 client preview. Ignore unused alpha. Verify that a paint occurred without rejecting a painted black image. Source freshness and original range remain unverified.</td></tr>
+</tbody></table>
+</div>
+<p>For WGC, require the <a href="../files/crates/game/src/capture/color/window.rs">physical client rectangle</a>
+to fit entirely inside one monitor. Windows can return a monitor for a
+partial intersection. Its white setting cannot describe a split client.
+Resolve the GDI source against the active paths before and after sampling.
+Reuse the enumeration buffers and read the current mode and white every
+time. An unreadable source name, multiple targets for a cloned source,
+missing physical coordinates or an ambiguous mode can leave only a
+limited paint preview.</p>
+<p>Use the DWM frame relative to the client origin when the capture item
+includes borders. Check its dimensions against ContentSize and exclude
+all non-client pixels. Discard a read spanning a change of origin,
+framing, visibility, DPI, output or white level. A move within one output
+between requests can reuse the pool if the relative framing is unchanged.
+An observed change of visibility, minimization, DWM cloaking, DPI, framing
+or display reopens source selection on the same HWND, even after an
+initial pool creation failure. An unchanged failure does not start an
+allocation loop. These checks sample window state at acquisition time.
+They cannot detect a transition reversed between observations. Losing
+a running pool retires it. A generation or source change ends a series
+before appending a frame with a different interpretation.</p>
+<p>In SDR and wide-gamut SDR, <code>scrgb_white</code> is 1 and <code>sdr_white_nits</code> is
+null because the reference is display-relative. In HDR, the Windows
+white level sets both values. The renderers use their own declared
+signal before any compositor adjustment.</p>
+<p>The <a href="../files/crates/game/src/capture/bridge/references.rs">reference fixtures</a> pass HDR10
+PQ triples through both packed Vulkan layouts and DXGI. A short flash
+changes two pixels while the reference patch stays fixed. The fixture
+checks output codes against double-precision values and decodes both
+numbered PNGs and the composited GIF. Its palette fits within 256
+colors so any difference would expose a sample or transfer mismatch.
+This fixture cannot establish palette error in a high-color scene.</p>
+<p>The <a href="../files/crates/game/src/capture/packed.rs">packed converter</a> decodes full-range PQ with a reusable table, divides absolute light by 203 cd/m² and converts BT.2020 to linear BT.709. Filter in linear light. Compress out-of-gamut channels toward an equal-luminance neutral. For HDR, preserve a maximum channel up to 0.65. Above that, map the maximum <code>x</code> to <code>0.65 + 0.35 × (x − 0.65) / (x − 0.30)</code> with a common gain for all channels. The <a href="../files/crates/game/src/capture/color.rs">window converter</a> uses the same shoulder on HDR. A normalized HDR white of 1.0 becomes 0.825, about 234 in sRGB8. Full-size opaque SDR white must remain 255. Keep the exposure fixed through a clip.</p>
+<p>The <a href="../files/crates/game/src/capture.rs">encoder</a> writes RGB8 PNG with an <a href="https://www.w3.org/TR/png-3/#11sRGB">sRGB tag</a>. A two-job queue separates collection from frame publication. Retained RGB or losslessly compressed samples feed the <a href="../files/crates/game/src/capture/animation.rs">GIF encoder</a> before any JPEG loss. One palette covers the clip. Consecutive identical indexed images share a delay, and changed rectangles preserve the surrounding pixels. Round cumulative boundaries to <a href="https://www.w3.org/Graphics/GIF/spec-gif89a.txt">GIF centiseconds</a>, including the final hold.</p>
+<h4 id="output-lifetime"><a class="doc-anchor" href="#output-lifetime">§</a>Output lifetime</h4>
+<p>A request rechecks the pinned process and the session receipt after
+reserving its output slot. The lease covers collection and publication.
+Queued acquisitions check the process handle before inspecting the
+renderer or window. An already acquired image can finish encoding after
+the game exits. The independent incident observer can also retain the
+last complete image.</p>
+<p>The <a href="../files/crates/session/src/publication.rs">streaming publisher</a> writes each requested still,
+numbered frame, GIF and manifest into a unique sibling file. It syncs the
+bytes, verifies the staged object and moves it into place without replacing
+another file. GIF encoding streams into the stage. A failed write or name
+collision retires only the owned staging handle. Forced process exit can
+leave a sibling temporary file but cannot expose incomplete bytes at the
+final name. Publication is per file. A recording directory with completed
+frames can survive interruption before its manifest is available.</p>
+<p>Private renderer records and incident folders use stricter directory
+pins that exclude rename. The <a href="../files/crates/session/src/paths.rs">exclusive writer</a>
+marks a new file for deletion before writing bytes and cancels deletion
+after sync. A failure between creation and the first disposition call can
+leave an empty internal file. Validate the contents before accepting it.</p>
+<h4 id="offline-acceptance-checks"><a class="doc-anchor" href="#offline-acceptance-checks">§</a>Offline acceptance checks</h4>
+<p>From the workspace run</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --locked --offline -p gatekit-game -p gatekit-session -p gatekit-vulkan-canary --lib capture::
+cargo test --locked --offline -p gatekit-host --lib player::dx11::
+cargo test --locked --offline -p gatekit-game --bin gatekit-lab</code></pre></div>
+<p>The <a href="../files/crates/game/src/capture/bridge/references.rs">color fixtures</a> decode the PNG
+output and check its sRGB tag. They cover the full eight-bit opaque
+ramps in both channel orders. For HDR10, compare both packed orders
+against a separate double-precision reference at all 1,024 codes on
+neutral, red, green, blue and mixed ramps. Allow one sRGB8 level of
+rounding. The <a href="../files/crates/game/src/capture/color.rs">window tests</a> vary the declared
+display mode, SDR white and FP16 samples independently. These checks
+do not establish physical monitor behavior, Auto HDR output, or
+continuity during live mode changes.</p>
+<p>The <a href="../files/crates/game/src/capture/tests.rs">animation fixtures</a> exercise all 256 palette
+entries, holds, sub-tick samples, flashes, cuts, fades and a static HUD.
+The <a href="../files/crates/game/src/bin/gatekit-lab/replay.rs">replay checker</a> requires complete LZW
+streams, opaque rectangles within the canvas, one palette and an
+infinite loop. A duration longer than 65,535 centiseconds can continue
+across an extra rectangle only when the first delay is maximal and
+the pixels remain unchanged. Retain each PNG when comparing timing
+and per-channel errors against a real recording.</p>
+<p>The <a href="../files/crates/vulkan-canary/src/capture/transfer.rs">Vulkan dispatch fixtures</a>
+simulate a timeout and device loss. A timeout leaves a transfer pending.
+For resource lifetimes, <a href="https://docs.vulkan.org/spec/latest/chapters/devsandqueues.html#devsandqueues-lost-device">device loss</a>
+on <a href="https://docs.vulkan.org/refpages/latest/refpages/source/vkQueueSubmit.html">queue submission</a>
+has the same effect as successful submission. Keep that slot until
+device teardown and propagate the failure through the <a href="../files/crates/vulkan-canary/src/capture.rs">present
+result</a> to prevent reuse of its waits.
+On a lost device during <a href="https://docs.vulkan.org/refpages/latest/refpages/source/vkWaitForFences.html">fence wait</a>,
+retire the active generation. A <a href="https://docs.vulkan.org/refpages/latest/refpages/source/vkMapMemory.html">mapping failure</a>
+following a completed fence alone does not establish device loss.
+These fixtures cannot identify the cause of a driver failure in BG3.</p>
+<h4 id="cpu-reference-checks"><a class="doc-anchor" href="#cpu-reference-checks">§</a>CPU reference checks</h4>
+<p>The <a href="../files/crates/game/src/capture/packed/avx2.rs">AVX2 path</a> handles complete eight-pixel groups on packed eight-bit SDR and both ten-bit signals. Runtime dispatch keeps the scalar filter for other CPUs and tail pixels. Check both component orders, padded and inverted rows, the histogram, peaks, over-white count and per-channel differences against the scalar implementation. A change in floating-point summation order permits up to one sRGB8 code value on the HDR fixture. The full-size opaque SDR8 check remains byte-exact.</p>
+<p>Run the conversion and transport checks separately in release mode.
+These fixtures exercise CPU work and shared memory. Measure the live
+renderer cost independently with <a href="../runtime/index.html#performance-and-author-effort">matched controls</a>.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --locked --offline --release -p gatekit-game --lib capture::bridge::tests::packed_scaling -- --ignored --nocapture
+cargo test --locked --offline --release -p gatekit-session --lib idle_and_4k_transfer_cost -- --ignored --nocapture</code></pre></div></div></details></section></div></main></body></html>

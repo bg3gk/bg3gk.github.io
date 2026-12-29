@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Trace a change across game events"><title>gatekit_guides::trace - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module trace</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module trace</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#trace-a-change-across-game-events" title="Trace a change across game events">Trace a change across game events</a><ul><li><a href="#inspect-equipment" title="Inspect equipment">Inspect equipment</a></li><li><a href="#capture-from-the-game" title="Capture from the game">Capture from the game</a></li><li><a href="#investigate-one-transition" title="Investigate one transition">Investigate one transition</a></li><li><a href="#build-and-test" title="Build and test">Build and test</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>trace</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="trace-a-change-across-game-events"><a class="doc-anchor" href="#trace-a-change-across-game-events">§</a>Trace a change across game events</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../developer/index.html">Developer sessions</a> · <a href="../developer/index.html#connect-to-the-game">Connect</a> · <a href="../developer/index.html#inapi-catalog">Live help</a></p>
+<h3 id="inspect-equipment"><a class="doc-anchor" href="#inspect-equipment">§</a>Inspect equipment</h3><div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;identity&quot;}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;objects&quot;,&quot;args&quot;:[&quot;item&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;selectUnique&quot;,&quot;args&quot;:[&quot;item&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;selectedItem&quot;}</code></pre></div>
+<p>If several items match, pass one listed <code>token</code> to <code>select</code>. An empty list means the inspector has no
+observations for that kind. An equipment provider supplies observations
+during the visibility phase. A row identifies the displayed character,
+item, view, slot and any available model and skeleton. Its camera describes
+the sample. All of these identifiers are opaque and local to the session.
+One row cannot establish ownership of a cinematic copy or a final render.
+Reports describe the last supplied sample. A partial batch does not indicate
+that omitted actors have disappeared.</p>
+<p>Use <code>objects</code> to discover other kinds. Select a sheathed weapon and issue
+these requests before drawing it. The one-shot watch retains its own
+baseline until delivery, cancellation, instance replacement or world exit.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;mark&quot;,&quot;args&quot;:[&quot;Bow sheathed&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;once&quot;,&quot;args&quot;:[&quot;Drawn&quot;,[&quot;drawn&quot;,&quot;visible&quot;,&quot;visual&quot;],&quot;Bow drawn&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;begin&quot;,&quot;args&quot;:[5000]}
+{&quot;op&quot;:&quot;results&quot;}</code></pre></div>
+<p>Only one semantic observation can run at a time. To end it before its
+deadline, call <code>finish</code> with the ticket from <code>begin</code>. To cancel a watch,
+pass the original token and event name to <code>cancel</code>. The <code>results</code> command reports recent events, changes, dropped work and completion
+reasons. A comparison requires the same surviving snapshot references,
+object instance and field set. Reselect after a generation or world change.
+Marks inherit their callback target even if the user changes selection.
+Field availability depends on the provider. Tick and frame appear only
+when actually supplied. The source thread and timestamp precede worker
+delivery. Sequence numbers order processing on the inspector thread.
+Live results include the Player identity and each available
+<code>qpc_100ns</code> reading at the observation source. This is the same
+performance counter as <code>frames[].color.source_qpc_100ns</code> in a renderer
+series. Several item observations can share the stamp of one batch.
+An explicit <code>mark</code> is stamped where the command runs. Offline replay
+has no live source counter.
+Results report <code>world</code> for the local Host generation and
+<code>equipmentWorld</code> for the independent equipment provider. Zero means no
+current observation in that domain. Equipment can appear before the local
+server qualifies. Compare identifiers only within their own domain.
+A world departure expires selections and callbacks for its objects.</p>
+<p>The inspector holds up to 128 objects, 32 snapshots, 16 one-shot watches, 128
+event records and 64 queued work items. One record carries up to 4 KiB
+of details. Recent results include at most 16 events and 24,000 bytes of event
+data. A semantic window lasts 1–10,000 ms. Selection, snapshots and
+Rust values live only for this developer session.</p>
+<h4 id="read-an-event-page"><a class="doc-anchor" href="#read-an-event-page">§</a>Read an event page</h4>
+<p>Before an action, record <code>epoch</code>, <code>sequence</code> and <code>dropped</code> from
+<code>{"op":"results"}</code> on the same connection. After the action, use that
+epoch and sequence as shown here for epoch 7 and sequence 42.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;results&quot;,&quot;args&quot;:[{&quot;epoch&quot;:7,&quot;after&quot;:42,&quot;event&quot;:&quot;fit&quot;}]}</code></pre></div>
+<p>Pages scan the retained events of the current epoch in processing order.
+The optional <code>event</code> matches one exact name before the row and byte limits
+apply. Omit it to read all event types. Use <code>after: 0</code> to start at the
+beginning of the epoch. A stale epoch fails the request.</p>
+<p>The interval excludes <code>after</code> and includes <code>through</code>, which defaults to the
+current sequence. While <code>more</code> is true, repeat the call with <code>after</code> set to
+<code>next</code> and <code>through</code> fixed at the first reply’s value. A page does not pin
+records. A true <code>gap</code> means the interval overlaps evicted history, even
+if the missing event types are unknown. An increase in <code>dropped</code> signals
+lost work independently of eviction. Neither case establishes complete
+coverage. Reading a page leaves Rust subscriptions unchanged.</p>
+<h4 id="identify-a-fit-contributor"><a class="doc-anchor" href="#identify-a-fit-contributor">§</a>Identify a fit contributor</h4>
+<p>In <code>results</code>, select a <code>fit</code> event for the current world, operation,
+provider generation and service revision. Match <code>request_sha256</code> against
+the provider’s SDK-encoded request, including its pass identity. Each
+entry in <code>replies</code> identifies a native or Wasm handler by package and
+generation. It includes the SHA-256 of the entire encoded response.
+Entries follow delivery order. The inspector
+keeps the first eight entries. A nonzero <code>omitted</code> count means attribution
+is incomplete.</p>
+<p>Host reports delivery after copying the batch to the provider. A service
+revision change during dispatch suppresses the receipt. An absent event
+cannot prove that a handler was idle. Check the provider’s input and output,
+publication and subsequent engine observation to establish an effect.</p>
+<h3 id="capture-from-the-game"><a class="doc-anchor" href="#capture-from-the-game">§</a>Capture from the game</h3>
+<p>In a live session, choose one capture request. Replace <code>&lt;returned ticket&gt;</code>
+in the following status query with the ticket from that command.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;capture&quot;,&quot;args&quot;:[&quot;shot&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;captureStatus&quot;,&quot;args&quot;:[&quot;&lt;returned ticket&gt;&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;capture&quot;,&quot;args&quot;:[{&quot;kind&quot;:&quot;gif&quot;,&quot;duration_ms&quot;:5000,&quot;fps&quot;:10}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;captureStatus&quot;,&quot;args&quot;:[&quot;&lt;returned ticket&gt;&quot;]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;capture&quot;,&quot;args&quot;:[{&quot;kind&quot;:&quot;series&quot;,&quot;duration_ms&quot;:5000,&quot;interval_ms&quot;:100,&quot;size&quot;:&quot;1280x720&quot;,&quot;gif&quot;:true}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;captureStatus&quot;,&quot;args&quot;:[&quot;&lt;returned ticket&gt;&quot;]}</code></pre></div><div class="table"><table><thead><tr><th>Short name</th><th>Default</th><th>Schedule options</th></tr></thead><tbody>
+<tr><td><code>shot</code></td><td>One full-size PNG</td><td>None</td></tr>
+<tr><td><code>gif</code></td><td>Five seconds at 10 fps inside 1280 × 720</td><td><code>fps</code> from 1 to 100 and <code>duration_ms</code></td></tr>
+<tr><td><code>series</code></td><td>Five seconds of full-size PNGs at 500 ms intervals</td><td><code>interval_ms</code> and either <code>duration_ms</code> or <code>count</code>. Add <code>"gif":true</code> for a replay of the same frames.</td></tr>
+</tbody></table>
+</div>
+<p>Use 1–60,000 for durations and intervals in milliseconds. Keep the
+schedule within one minute and 1,000 samples. Set <code>size</code> for a bounding
+box. To select a renderer surface, pass <code>"presented":true</code> and optionally
+a positive <code>generation</code>. The observer chooses the session directory.
+Paths and isolated layers are unavailable here.</p>
+<p>Only a successful command submits the capture. Failure releases its
+reservation. Event callbacks and offline replay cannot submit captures.
+Check for <code>queued</code>, <code>accepted</code>, <code>published</code> or <code>failed</code>. A published GIF
+can be partial. Inspect <code>result.complete</code>, <code>result.missed_intervals</code> and
+any error or warning. Status expires when the slot is reused. Use a
+new ticket for another session.</p>
+<h4 id="capture-a-world-transition"><a class="doc-anchor" href="#capture-a-world-transition">§</a>Capture a world transition</h4>
+<p>Keep one developer connection open while a Host world is active.
+Arm one PNG before leaving that world. The deadline runs from successful
+submission and defaults to 30,000 ms. Choose 1–30,000 ms.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;capture&quot;,&quot;args&quot;:[{&quot;kind&quot;:&quot;shot&quot;,&quot;event&quot;:&quot;world.leave&quot;,&quot;deadline_ms&quot;:30000}]}
+{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;captureStatus&quot;,&quot;args&quot;:[&quot;&lt;returned ticket&gt;&quot;]}</code></pre></div>
+<p>Wait for <code>armed</code> before initiating the transition. Check the returned
+world and surface generation. <code>accepted</code> only reserves output capacity.
+Repeat the status command after leaving the world. <code>resolving</code> means
+the observer still owes a result. Save the <code>published</code> receipt and PNG
+together. When available, match the counter in <code>result.trigger.event_qpc_100ns</code>
+to the Host world leave record in <code>{"op":"results"}</code>.
+Match the <code>profile_id</code>, <code>player_session</code>, <code>image_sha256</code> and
+<code>process_creation_filetime</code> fields of <code>result.trigger</code> to the developer
+session. Compare the process birth as decimal text to keep every digit.</p>
+<p>The signal comes from the Host when it observes the previous world
+ending. It selects the first qualified renderer capture scan after the
+signal. An input timestamp, the first visible pixels of the new world
+and actual display time are separate observations. An occupied plane,
+uncertain ordering, a missed first transfer, a different surface or a
+new world before acquisition can prevent capture. Disconnecting retires
+pending event requests. Event captures require a renderer and never
+switch to window pixels. Other events, GIFs and series cannot use this
+trigger.</p>
+<p>For an independent check collect an overlapping <code>performance --frames</code>
+report and save the published receipt and results. Use
+<a href="../capture/index.html#capture-the-first-eligible-scan"><code>gatekit-lab edge</code></a>
+to compare the Host counter and the adjacent presentation callbacks.
+Supply <code>--png</code> with the saved image to check the exact encoded bytes
+against <code>result.trigger.png_sha256</code> and decode the RGB pixels.</p>
+<h4 id="correlate-a-recording"><a class="doc-anchor" href="#correlate-a-recording">§</a>Correlate a recording</h4>
+<p>To time an observation during a recording, wait for <code>accepted</code>, mark the
+transition and save the JSON lines from <code>gatekit-dev</code>. Request results
+promptly and again after the event. The recent window is bounded.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;mark&quot;,&quot;args&quot;:[&quot;Inspect the shield&quot;]}
+{&quot;op&quot;:&quot;results&quot;}</code></pre></div>
+<p>The source workspace includes <code>gatekit-lab correlate</code> for matching these
+results to a timed PNG series. It reports counter order and gaps.
+Verify the corresponding PNG before asserting that a change was visible.</p>
+<h3 id="investigate-one-transition"><a class="doc-anchor" href="#investigate-one-transition">§</a>Investigate one transition</h3>
+<p>The coordinator loads the Tools catalog from <code>data/catalog.jsonl</code> into
+memory when present. To use your own findings, supply <code>--candlekeep</code>.
+The coordinator opens that database read-only instead of loading the
+bundled catalog. A malformed catalog fails the connection.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit-dev Lab --candlekeep PATH_TO_CATALOG.sqlite</code></pre></div>
+<p>Use <code>{"op":"changes","after":0}</code> to read up to 64 revisions. For an exact
+location, pass a decimal RVA in <code>lookup</code>. The result includes symbol names,
+aliases, revisions, notes and the evidence for that offset in the running
+executable. An empty <code>symbols</code> array means the database has no match.
+Without a database the result contains only the location. A match alone
+establishes neither safe access nor permission to invoke a function.</p>
+<p>In the panel enter <code>tools help</code>. Use <code>tools lookup 0x1e240</code> to check an
+offset or <code>tools resolve NAME</code> to limit matches to the running image.
+Pass up to 64 space-separated offsets to <code>tools lookup</code> for a single
+database snapshot. Multiple offsets return an array in request order,
+including duplicates and entries with no matching symbols. With a catalog
+attached, each row includes the same <code>catalog_revision</code>. For another
+registered image, copy a full digest from <code>tools images</code> and use
+<code>tools lookup --image SHA256 RVA</code> or <code>tools resolve --image SHA256 NAME</code>.
+<code>tools resolve --all NAME</code> returns bindings across images. These selections
+apply only to the current catalog query. Live review stays bound to the
+running executable.
+<code>tools search TEXT</code> searches names and aliases across images and returns
+up to 64 symbols. <code>tools show ck:1</code> displays a complete symbol record.
+Use <code>tools images</code> to inspect image identities and <code>tools changes 0</code>
+to read a revision batch. <code>tools tadpole</code> lists the protocol reference.
+Append an operation name for its descriptor or <code>--full</code> for the entire
+catalog. These queries only display help. The feature flags describe
+the library linked into <code>gatekit-dev</code>. Run <code>tadpole api --full</code> to check
+the standalone executable’s build separately.</p>
+<p>For <a href="../candlekeep/index.html#read-observations-and-reviews">operation evidence</a>,
+use <code>tools subjects NAME</code> to find
+stable subject IDs and <code>tools history SUBJECT</code> to inspect their history.
+<code>tools receipt SUBJECT KEY</code> reads a recorded observation and its current
+reviews. <code>tools review SUBJECT read</code> selects the current review for the
+session renderer and primary executable. Use <code>location</code> or <code>action</code>
+instead of <code>read</code> for the other independent reviews. A null review
+means no decision was recorded for this exact combination.</p>
+<p>The external client accepts the same queries in a JSON line.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;tools&quot;,&quot;source&quot;:&quot;lookup 0x1e240&quot;}</code></pre></div>
+<p>Results over 4096 UTF-8 bytes include a <code>next</code> command. Press Ctrl+J
+or click Next in the panel. In the external console, remove the leading
+<code>tools </code> from that command and send the rest as <code>source</code>. Concatenate
+the <code>text</code> slices without separators. Each connection retains one result
+of up to 8 MiB. A newer tool result, world change or disconnect expires it.</p>
+<h4 id="inspect-the-executable-on-disk"><a class="doc-anchor" href="#inspect-the-executable-on-disk">§</a>Inspect the executable on disk</h4>
+<p>Use the start RVA of a function in the selected renderer’s unwind table.
+Replace the example offset with one verified for that image. In the panel
+enter <code>tools inspect 0x3ac8210 report xrefs</code>. The external equivalent is</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;tools&quot;,&quot;source&quot;:&quot;inspect 0x3ac8210 report xrefs&quot;}</code></pre></div>
+<p>Tools pins the file selected at connection and checks its SHA-256. The
+command accepts an RVA, a view and optional <code>xrefs</code> for the report.
+It reads no process memory. The panel receives a text page directly.
+The external client gets <code>started</code> followed by an <code>inspect</code> event with
+the page in <code>value</code>, or an error. Each page holds up to 18 lines or
+4096 UTF-8 bytes. Reading subsequent pages reuses the exact listing.</p>
+<p>The default <code>report</code> combines Ghidra pseudocode, available Candlekeep
+notes, memory operands and instructions. Add <code>xrefs</code> for static references.
+Choose <code>code</code> for pseudocode and its notes alone. Check the image hash,
+function RVA and catalog revision. Use <code>tools lookup RVA</code> for missing
+annotations. Check reconstructed types and branches against instructions
+and separate runtime evidence. File analysis cannot establish execution.</p>
+<p>The <code>asm</code>, <code>fields</code> and <code>rust</code> views show instructions, explicit memory
+operands and a Rust-style sketch of those accesses respectively. These
+views skip Ghidra. The sketch omits values and control flow. Without a
+packaged Tadpole worker, JDK or Ghidra, <code>report</code> explains the gap and
+still shows machine details. A <code>code</code> request requires pseudocode.</p>
+<p>Tools runs one file inspection at a time. The first import can take
+minutes. Ordinary catalog queries remain available. Each import uses a
+private project under <code>Developer/Ghidra/&lt;image-sha256&gt;</code> in the profile.
+Repeat the inspection to read committed SQLite changes. A changed
+packaged catalog requires reconnection. Disconnecting releases the
+Developer connection before waiting for the worker to close its project.</p>
+<h4 id="observe-an-instruction"><a class="doc-anchor" href="#observe-an-instruction">§</a>Observe an instruction</h4>
+<p>Select the target in the console first. Replace the illustrative RVA
+below with a reviewed instruction boundary from the exact executable.
+Check the lookup result before starting the observation.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;lookup&quot;,&quot;rva&quot;:123456}
+{&quot;op&quot;:&quot;observe&quot;,&quot;rva&quot;:123456,&quot;duration_ms&quot;:5000,&quot;max_hits&quot;:4,&quot;until&quot;:&quot;Drawn&quot;}
+{&quot;op&quot;:&quot;status&quot;}</code></pre></div>
+<p>The coordinator checks the pinned process, creation time, module hash and
+PE function range. It samples up to 16 live bytes for location provenance.
+The request starts a hardware execution breakpoint for 1–10,000 ms and
+1–128 hits. The host receives a readiness event once the debugger reports
+ready. With <code>until</code>, the host marks the first matching <code>Drawn</code>, <code>Sheathed</code>,
+<code>Changed</code> or <code>mark</code> on that token after arming. A short job may finish
+before the coordinator arms a transition. <code>{"op":"stop"}</code> requests early
+completion. A disconnect cancels and joins an outstanding job on graceful
+tool exit. A lost client cannot supply a final cleanup report.</p>
+<p>The final <code>observation</code> line contains the full JSON evidence, its SHA-256
+over compact serialized <code>evidence</code>, and delivery status. Retain that line
+with the control run. Check readiness, completion, cancellation, dropped
+events, lost threads, <code>stop_error</code>, <code>detached</code>, <code>registers_restored</code> and
+<code>cleanup_errors</code> independently. Missing coverage limits negative findings.
+Coincident execution and a transition establish timing only. The console
+receives a bounded summary if the original object is still current.</p>
+<p>For a completed hit with confirmed cleanup and a current target,
+<code>candlekeep</code> offers a draft note, image and RVA, plus any symbols and
+revisions found at that location. Refresh the revision feed, review aliases
+and control evidence, and attach the reviewed text to the intended symbol
+with <a href="../candlekeep/index.html#record-a-finding">Candlekeep’s <code>note</code> command</a>.
+<code>gatekit-dev</code> reads the catalog without modifying it.</p>
+<h3 id="build-and-test"><a class="doc-anchor" href="#build-and-test">§</a>Build and test</h3>
+<p>Build Host and the optional Workbench client from the same source revision.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo build --release --locked -p gatekit-host --lib
+cargo build --release --locked -p gatekit-workbench --bin gatekit-dev
+cargo test --locked -p gatekit-game --lib inspector::tests
+cargo test --locked -p gatekit-session --lib inspector::tests
+cargo test --locked -p gatekit-overlay --features visual-tests
+cargo test --locked -p gatekit-host --lib
+cargo test --locked -p gatekit-workbench --bin gatekit-dev
+cargo run --locked -p gatekit-workbench --bin gatekit-ui -- controller-fixture
+cargo run --locked -p gatekit-workbench --bin gatekit-ui -- layout-fixture
+cargo test --locked -p gatekit-manager --lib cli_tests</code></pre></div>
+<p>The input bridge test reads the <a href="../interaction/index.html#session-local-controllers">controller example</a> and checks the
+requests delivered to a simulated adapter. The <a href="../host_ui/index.html#check-layout-ownership">layout examples</a>
+print JSON receipts for two simulated mode transitions. These checks
+run without a game installation. The source guide
+at <code>crates/host/src/player/virtual_input/pad/README.md</code> covers separate
+checks against the game’s SDL binary and its public procedure list.</p>
+<p>For a separate process and independent build of the server, build
+<code>cargo build --locked -p gatekit-game --example inspector_fixture</code>.
+Set <code>GATEKIT_INSPECTOR_FIXTURE</code> to the resulting executable and
+<code>GATEKIT_INSPECTOR_SHA256</code> to its file digest. Run
+<code>cargo test --locked -p gatekit-session --lib inspector::tests -- --include-ignored</code>.
+The client checks the server process and the current protocol, rejects
+an incompatible descriptor, then requests shutdown and checks its exit.
+When an installed client reports an incompatible inspector protocol,
+use the matching Host and tool builds and restart the selected session.</p>
+<p>The fixtures cover channel exchange on Windows, abandoned client ownership,
+semantic events, stale selections, input delivery, catalog publication
+and interpretation of synthetic debugger reports. They do not establish
+rendering of the console or adapter behavior in a running game.</p>
+</div></details></section></div></main></body></html>

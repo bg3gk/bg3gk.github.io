@@ -1,0 +1,174 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Try InAPI in a running game"><title>gatekit_guides::inapi - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module inapi</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module inapi</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#try-inapi-in-a-running-game" title="Try InAPI in a running game">Try InAPI in a running game</a><ul><li><a href="#inspect-the-character-you-control" title="Inspect the character you control">Inspect the character you control</a></li><li><a href="#discover-operations" title="Discover operations">Discover operations</a></li><li><a href="#check-the-input-recipient" title="Check the input recipient">Check the input recipient</a></li><li><a href="#share-ui-observations" title="Share UI observations">Share UI observations</a></li><li><a href="#observe-a-key-in-a-rust-task" title="Observe a key in a Rust task">Observe a key in a Rust task</a></li><li><a href="#watch-a-change-and-remove-a-rule" title="Watch a change and remove a rule">Watch a change and remove a rule</a></li><li><a href="#apply-and-remove-a-game-effect" title="Apply and remove a game effect">Apply and remove a game effect</a></li><li><a href="#check-the-phase-and-outcome" title="Check the phase and outcome">Check the phase and outcome</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>inapi</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="try-inapi-in-a-running-game"><a class="doc-anchor" href="#try-inapi-in-a-running-game">§</a>Try InAPI in a running game</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../sdk/index.html">SDK</a> · <a href="../world/index.html">World examples</a> · <a href="../ui/index.html">UI and input</a> · <a href="../extensions/index.html">Publish an extension</a></p>
+<p>In a running developer session, press <strong>Ctrl+Shift+F12</strong> and run
+<code>inapi.summary</code> in Console to inspect your character without reloading.
+Use the reference Steam build, Vulkan or DX11, offline with one local player.
+For a new session launch a modded profile with
+<code>gatekit run -p PROFILE --develop</code> and enter a world.</p>
+<h3 id="inspect-the-character-you-control"><a class="doc-anchor" href="#inspect-the-character-you-control">§</a>Inspect the character you control</h3>
+<p>From the separate Tools directory run <code>.\gatekit-dev.exe PROFILE</code> with
+the full profile path. No checkout or <code>--candlekeep</code> argument is needed.
+Tools reads its bundled <code>data/catalog.jsonl</code> when present. Keep <code>cells/</code>
+beside the executable and the connection open for Rust compilation.
+Install the pinned toolchain and <code>wasm32-unknown-unknown</code> through rustup.</p>
+<p>Paste this into <strong>Script</strong> and choose <strong>Run</strong>. Check <code>tasks</code> in the
+command tab for output or errors.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let summary = game.summary().await?;
+emit(summary.to_string());
+let target = summary.hero?.target();
+let view = game.inspect(target, None).await?;
+emit(view.to_string());</code></pre></div>
+<p>Expect the world, player, character UUID, ordinary HP, position and nearby
+counts. The second read checks control again and identifies the instance.
+<a href="../world/index.html#inspect-the-hero">Inspect further pages</a> if you see <em>More sections</em>.
+Mods can publish sections. An error in a section leaves its value unknown.</p>
+<h3 id="discover-operations"><a class="doc-anchor" href="#discover-operations">§</a>Discover operations</h3><div class="table"><table><thead><tr><th>Question</th><th>Where to look</th></tr></thead><tbody>
+<tr><td>What is registered now?</td><td>Run <code>inapi.help</code> in Console for built-ins and live extensions. In <code>gatekit-dev</code>, send <code>{"op":"call","name":"inapi.help","args":[]}</code> on one line. Try <code>"args":["summary"]</code> for details. For mod operations follow the returned <code>gatekit_dev</code> request. Rediscover after reload.</td></tr>
+<tr><td>What does this SDK ship?</td><td>In the SDK archive search <code>sdk/inapi.json</code> for an <code>operations</code> entry by name. Check <code>console_example</code>, <code>native</code> and <code>guest</code>. A null <code>guest</code> gives no task mapping for that command. Resolve method names in <code>methods.native</code> or <code>methods.wasm</code> after <a href="../sdk/index.html#browse-the-rust-api">building rustdoc</a>.</td></tr>
+<tr><td>Where is the contract defined?</td><td>Follow <code>OPERATIONS</code> in <a href="../files/sdk/rust/inapi.rs">the SDK source</a> to each built-in’s declaration, conditions, examples and errors. A mod defines its own <a href="../extensions/index.html">extension contracts</a>. Neither source files nor the generated index establish current availability.</td></tr>
+</tbody></table>
+</div>
+<p><a href="../sdk/index.html#read-the-controlled-character">Choose native or Wasm</a> for world reads.
+An installed <a href="../world/index.html#use-input-from-wasm-at-startup">session task</a> can
+observe UI and use input before a world exists, without developer mode.</p>
+<h3 id="check-the-input-recipient"><a class="doc-anchor" href="#check-the-input-recipient">§</a>Check the input recipient</h3>
+<p>Before loading a save, open <strong>Load Game</strong> and confirm that Escape is
+bound to Back. In Console run <code>inapi.input.keyboard</code> to identify the
+recipient. Quick input commands close the panel. Reopen Console to read
+the result. If <code>surface</code> is <code>LoadGame</code>, try
+<code>inapi.input.keyboard.send ["LoadGame",{"key":"Escape"}]</code> once.
+Host closes Console and checks the exact widget name again. Read
+<code>inapi.input.keyboard</code> separately to verify the return to <code>MainMenu</code>.</p>
+<p>From Tools use <code>{"op":"call","name":"inapi.input.keyboard","args":[]}</code>
+with Console closed. Run <code>inapi.help ["input.keyboard.watch"]</code> for a
+watch example. Use <code>.next</code> for an observation and <code>.stop</code> to release
+the reader. Check <code>.status</code> or request <code>.cancel</code> with the entire ticket. Keep
+the same connection. Each task and Console have their own tickets.
+The <a href="../ui/index.html#send-a-key-and-verify-the-games-response">Item Labels</a>
+native mod holds a key and checks the resulting labels. With the game
+in the background, parked by <code>--hidden</code> or on a separate <code>--inactive</code>
+desktop you can also
+<a href="../ui/index.html#use-the-virtual-mouse">operate the in-game pointer</a> and
+<a href="../ui/index.html#use-a-virtual-controller">connect a virtual controller</a>.</p>
+<p>Use <code>gatekit hide -p PROFILE</code> and <code>gatekit show -p PROFILE</code> to switch
+visibility on the interactive desktop. Read the recipient and logical
+window size again after either command. A resize invalidates coordinates.
+Keep the game window open and unminimized. Host resolves the renderer
+on its own window thread. A change in window activation can invalidate
+the observation. Recheck the game surface, player and field focus before
+acting. Delivery does not guarantee the current bindings will respond.</p>
+<h3 id="share-ui-observations"><a class="doc-anchor" href="#share-ui-observations">§</a>Share UI observations</h3>
+<p>For native <a href="../ui/index.html#observe-the-main-menu-and-change-an-editor-option">character creation</a>,
+<a href="../ui/index.html#add-and-remove-an-item-in-barter">trade</a> and
+<a href="../ui/index.html#follow-a-dialogue-and-request-one-action">dialogue</a>, use one page
+reader per source and package generation.</p>
+<ol>
+<li>Call <code>watch()?</code> once. On later callbacks, <code>next(watch)</code> consumes the
+initial observation and subsequent changes. Changes between UI samples
+can merge. Use <code>read()</code> for an independent observation.</li>
+<li>On <code>Busy</code>, return to the game and collect on a later callback. The reader
+may be occupied or have no update yet. <code>Ok(None)</code> means no supported
+page was observed. An error leaves the page state unknown.</li>
+<li>Call <code>stop(watch)</code> when finished. On <code>Stale</code>, rediscover the source
+before starting another watch.</li>
+</ol>
+<p>Host samples a requested property or field focus once per live <code>UiKey</code>
+in each UI pass. Subscribers share the snapshot and drain independently.
+The same package can observe several keys. Keep one watch per key and
+package generation. An unrelated read or watch does not redirect a
+pending reply. Collect each read with its original key.</p>
+<div class="table"><table><thead><tr><th>Resource</th><th>Limit and recovery</th></tr></thead><tbody>
+<tr><td>Property or focus targets</td><td>32 distinct keys per source. Only supported visuals can return a state. Release an unused watch and collect pending reads to free a key.</td></tr>
+<tr><td>Readers and reads</td><td>128 simultaneous owner and target pairs per source, including outstanding reads. A read and a watch on the same pair share a slot.</td></tr>
+<tr><td>Reader history</td><td>16 observations including the initial sample. On <code>Changed</code>, stop that watch and start a new one. Other readers keep their positions.</td></tr>
+<tr><td>Completed reads</td><td>Host keeps up to 128 recent delivery records outside active readers. A newer observation or pressure on the target or delivery cache can invalidate a revision. Read again on <code>Stale</code> before planning a new action.</td></tr>
+<tr><td>Dispatch</td><td>One queued action per source. Up to 128 owners with receipts per source, each retaining the last 16 tickets until retirement, source loss or world change. A pending result cannot be evicted to admit another action.</td></tr>
+</tbody></table>
+</div>
+<p>The reader, delivery and ticket limits apply separately to each page
+source above, split screen, checks, keyboard, mouse and each virtual
+controller slot. These sources identify their own targets. A competing
+input to a focused text box, pointer or controller can fail even with a
+current row.</p>
+<p>Collect an outstanding operation before starting another on the same
+key. <code>Capacity</code> rejects the new request
+without cancelling existing subscriptions. Stop unused watches, drain
+replies and release owners with outstanding ticket histories as needed.
+Keep the original ticket to check dispatch even after switching keys.
+After <code>Unknown</code> or a lost receipt, verify the current state independently.
+Never replay a possible write. Discard old keys and watches on world change.</p>
+<h3 id="observe-a-key-in-a-rust-task"><a class="doc-anchor" href="#observe-a-key-in-a-rust-task">§</a>Observe a key in a Rust task</h3>
+<p>With <strong>Load Game</strong> open, verify that Escape closes it in your bindings.
+Run this task from Tools with Console closed. It subscribes before pressing
+Escape, reports the first observed change and reads the recipient again.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let input = game.input();
+let watch = input.watch().await?;
+let before = input.next(watch).await?;
+if before.recipient()? != KeyboardPage::LoadGame {
+    return Err(&quot;Open Load Game first&quot;.into());
+}
+let ticket = input.tap(before, Key::Escape).await?;
+let changed = input.next(watch).await?;
+emit(format!(&quot;{:?} {:?}&quot;, input.status(ticket).await?, changed.recipient()?));
+emit(format!(&quot;{:?}&quot;, input.keyboard().await?.recipient()?));
+input.stop(watch).await?;</code></pre></div>
+<p>An edge can arrive before the page changes. Only a separate observation
+of Main Menu confirms the return. If a change never arrives, check the
+task and the live UI, then cancel the task. Never repeat an uncertain
+press. Keep the task alive for delivery. Cancellation, completion or
+replacement withdraws its pending input and releases held controls.
+Installed session and world tasks can use the same input methods. Keep
+tickets with their original task and acquire a new watch on world entry.</p>
+<h3 id="watch-a-change-and-remove-a-rule"><a class="doc-anchor" href="#watch-a-change-and-remove-a-rule">§</a>Watch a change and remove a rule</h3>
+<p>Start with <a href="../reputation/index.html#build-and-run">Reputation</a>
+enabled and a fresh score. Leave other providers of these operations
+and other score modifiers disabled. Unrelated mods can stay active.
+These fictional guild points live in memory. BG3 approval stays unchanged.
+Keep control of the same character throughout.</p>
+<ol>
+<li>Run <code>inapi.help ["gatekit/reputation/read",1]</code>. Run its <code>console_example</code>
+and match the queued ticket to the <code>extension</code> result. Expect <code>value</code>
+and <code>revision</code> zero. Replace <code>read</code> in the help command with each
+operation below to get its own example.</li>
+<li>In the <code>written</code> example for <code>inapi.event</code>, substitute <code>uuid</code> and
+<code>instance</code> from the read. Keep the event’s token and world. Wait for
+<code>Ready</code> before making a change.</li>
+<li>Run the <a href="../files/sdk/examples/reputation/transform.txt">complete Rust rule</a> in
+<strong>Script</strong>. Confirm <code>sample/rule</code> in <code>tasks</code>. During <code>change</code> it proposes
+six extra points before the write. This synchronous Transform cannot
+suspend or query the game.</li>
+<li>In the <code>change</code> example copy <code>world</code>, <code>uuid</code>, <code>instance</code> and <code>revision</code>
+from the read. Send <code>"amount":12</code> and <code>"key":"1"</code> once. Match the
+<code>Fact</code> key and provider ticket to <code>result</code> for that key. Expect
+<code>decided</code> 18 and <code>applied</code> 1. Run <code>read</code> again for 18 at revision 1.</li>
+<li>Run <code>cancel-task ID GENERATION</code> with the rule’s current pair from
+<code>tasks</code>. Repeat step 4 with the fresh revision and key <code>"2"</code>.
+Expect a change of 12 and a score of 30 at revision 2. Stop delivery
+with <code>inapi.unevent</code>. Removing a rule leaves previous writes intact.</li>
+</ol>
+<h3 id="apply-and-remove-a-game-effect"><a class="doc-anchor" href="#apply-and-remove-a-game-effect">§</a>Apply and remove a game effect</h3>
+<p>In a test profile, <a href="../world/index.html#runtime-status-example">Runtime Status</a>
+uses <a href="../files/sdk/examples/runtime-status/flow.rs">native Rust</a> to subscribe before
+granting +2 Intelligence. Compare the Story event with a fresh server
+read. Remove the instance, verify the original score and unsubscribe.
+This Cheat leaves the definition registered until process exit.
+The CLI triggers the package. Only native Rust exposes <code>status_request</code>.</p>
+<h3 id="check-the-phase-and-outcome"><a class="doc-anchor" href="#check-the-phase-and-outcome">§</a>Check the phase and outcome</h3>
+<ul>
+<li>Read characters after world entry. Discard targets on world exit.
+A listed operation can still reject a particular target.</li>
+<li>For <a href="../ui/index.html#follow-a-dialogue-and-request-one-action">keyboard dialogue</a>
+watch the native UI before skipping one permitted line. Choose an enabled
+answer by node. Match the <a href="../ui/index.html#follow-a-skill-check">check</a> to the
+actor and dialogue. Start the roll only on request. Accelerate its
+animation separately when permitted. Read the game’s result and wait
+for the player’s decision to continue.</li>
+<li>On <code>Busy</code>, yield to the game. On a gap, renew the subscription and
+establish a fresh baseline. On <code>Stale</code>, rediscover the target. A lost
+reply leaves the outcome unknown. Check the same target independently
+and never replay an uncertain action.</li>
+</ul>
+</div></details></section></div></main></body></html>

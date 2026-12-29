@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="InAPI extensions"><title>gatekit_guides::extensions - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module extensions</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module extensions</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#inapi-extensions" title="InAPI extensions">InAPI extensions</a><ul><li><a href="#declare-an-extension" title="Declare an extension">Declare an extension</a></li><li><a href="#publish-changes-and-watch-a-query" title="Publish changes and watch a query">Publish changes and watch a query</a></li><li><a href="#publish-from-console" title="Publish from Console">Publish from Console</a></li><li><a href="#publish-a-summary-section" title="Publish a summary section">Publish a summary section</a></li><li><a href="#propose-a-correction-from-console" title="Propose a correction from Console">Propose a correction from Console</a></li><li><a href="#publish-from-a-rust-guest" title="Publish from a Rust guest">Publish from a Rust guest</a></li><li><a href="#call-another-package-from-a-rust-guest" title="Call another package from a Rust guest">Call another package from a Rust guest</a></li><li><a href="#wait-for-another-package-from-a-rust-guest" title="Wait for another package from a Rust guest">Wait for another package from a Rust guest</a></li><li><a href="#propose-a-correction-from-a-rust-guest" title="Propose a correction from a Rust guest">Propose a correction from a Rust guest</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>extensions</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="inapi-extensions"><a class="doc-anchor" href="#inapi-extensions">§</a>InAPI extensions</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../sdk/index.html">SDK</a> · <a href="../inapi/index.html#discover-operations">Discover operations</a> · <a href="../inapi/index.html#watch-a-change-and-remove-a-rule">Test a rule</a></p>
+<p>Use the <a href="../files/sdk/rust/extensions.rs">typed extension API</a> to expose mod state.
+<a href="../reputation/index.html">Reputation</a> includes a Wasm provider,
+native and Wasm callers and three packages proposing corrections.
+Build from the SDK root. In a developer session run
+<code>inapi.help ["gatekit/reputation/read"]</code> for a callable example.
+A registration can exist while no world is available.</p>
+<h3 id="declare-an-extension"><a class="doc-anchor" href="#declare-an-extension">§</a>Declare an extension</h3>
+<p>All providers share step 1. For <a href="#publish-from-console">Console</a> or
+<a href="#publish-from-a-rust-guest">Wasm</a>, continue with the linked examples.
+Steps 2–4 use native Rust.</p>
+<ol>
+<li>Declare a client-side <code>service!</code> with a package-qualified name and a
+phase of <code>query</code>, <code>action</code>, <code>event</code> or <code>transform</code>. Use <code>extension!</code> to add the
+author’s Fair or Cheat label and one JSON request example. Each packed
+record supports 1–64 named fields and up to 4,096 bytes. Use <code>u8</code>,
+<code>i32</code>, <code>u32</code>, <code>i64</code>, <code>u64</code> or fixed arrays of these. In JSON, quote
+every 64-bit integer as a decimal string, including array elements.</li>
+<li>For a query or action, call <code>publish</code> with <code>export_service!</code> and a typed
+<code>extension_handler!</code>. Each callback receives a <code>Call</code> with the caller,
+live world and invocation ID. Retain registration tokens to withdraw
+individual operations using <code>remove_extension</code>. The DLL stays loaded.</li>
+<li>In a running world, call <code>lookup</code> from a <code>KEY_DOWN</code>, <code>RESEARCH</code> or
+<code>INAPI_WAKE</code> callback, then <code>call</code> on the returned reference. Dynamic
+lookup checks the shared declaration and needs no startup dependency.
+Rediscover after replacement or a world change. A request key for a
+repeatable action belongs in its input. Record the outcome separately
+in the provider so a lost reply can be investigated without resubmitting.</li>
+<li>For a synchronous correction call <code>publish_transform</code> and keep its token.
+In an action, call <code>resolve</code> before writing. Each participant registers
+with <code>participate</code>, <code>import_service!</code> and a typed handler. Supply the old
+participant token to replace a handler. A failed replacement leaves it
+registered. The next decision uses the new set of participants.</li>
+</ol>
+<p>Every participant receives the same request including <code>original: i32</code>.
+Return only <code>kind: u8, value: i32</code>. Kind 0 abstains, 1 replaces the value
+and 2 requests cancellation. Use zero for unused values. Declare <code>cancel</code>
+in <code>extension!</code> to allow cancellation. Invalid offers or unauthorized
+cancellation invalidate the decision. Otherwise cancellation takes priority,
+equal replacements agree and conflicting replacements retain the original.
+Skip writes for invalid or cancelled decisions. Check arithmetic, target,
+revision and <code>Call::current</code> at the write. Never wait, perform I/O or call
+Host from a proposal handler. Native handlers run in the game process.</p>
+<h3 id="publish-changes-and-watch-a-query"><a class="doc-anchor" href="#publish-changes-and-watch-a-query">§</a>Publish changes and watch a query</h3>
+<p>Use the event’s request record as an exact routing key and its response
+as the immutable fact. Call <code>publish_event</code> with the export and <code>None</code> for a
+new source. Pass its current token instead to replace the source. A failed
+replacement keeps the old token live.</p>
+<p>For a reactive watch, link the event to a query with <code>with_query</code>. Publish
+the query first. Both declarations must belong to the same package and
+have identical key layouts. The <a href="../files/sdk/examples/reputation/contracts.rs">Reputation declarations</a>
+use a character’s UUID and instance. The provider prepares a decision,
+deduplicates its request key and checks the target, revision and arithmetic
+before committing. Call <code>emit</code> once inside the action under the provider’s
+state guard. Include the new query result for a linked event. On success
+finish installing the corresponding state and receipt before releasing
+the guard. On error leave the write unapplied. Delivery can fail after a
+commit. Resolve an uncertain outcome through the provider’s receipt.</p>
+<p>Use <code>subscribe</code> for future facts or <code>watch</code> for a query snapshot and a
+pure predicate. The <a href="../files/sdk/examples/observer/streams.rs">Observer</a> waits for
+<code>next().await</code> from native callbacks. <code>initial()</code> establishes a baseline.
+Each later write supplies its own state, so a crossing and a return can
+both arrive after one wake. Dropping a pending future cancels that wait.
+Drop the reader to discard its position. On <code>Changed</code> history was lost.
+A new watch recovers current state only. On <code>Stale</code> rediscover the source.
+See the <a href="../reputation/index.html#observe-writes-and-crossings">observer walkthrough</a>
+for Console and gatekit-dev commands.</p>
+<h3 id="publish-from-console"><a class="doc-anchor" href="#publish-from-console">§</a>Publish from Console</h3>
+<p>Start a developer session, enter a world and connect <code>gatekit-dev PROFILE</code>.
+Open Console with <strong>Ctrl+Shift+F12</strong>, switch to the script tab and enter
+this complete document. Leave the first line in place.</p>
+<div class="example-wrap"><pre class="language-text"><code>:provider sample/shop
+use gatekit_sdk::{self as sdk, extensions::provider::Provider};
+
+sdk::service! {
+    pub mod count {
+        operation: &quot;sample/shop/count&quot;, generation: 1,
+        side: &quot;client&quot;, phase: &quot;query&quot;, description: &quot;Read the stock of bin 1.&quot;,
+        request Bin { id: u8 }, response Stock { total: u32 }
+    }
+}
+
+fn shop() -&gt; Provider&lt;u32&gt; {
+    let mut provider = Provider::new(|_| 8);
+    provider.query(sdk::extension!(count, Fair, r#&quot;{&quot;id&quot;:1}&quot;#), |stock, _, bin| {
+        if bin.id != 1 { return Err(sdk::inapi::Error::Invalid); }
+        Ok(count::Stock { total: *stock })
+    });
+    provider
+}
+
+sdk::wasm_provider!(publish u32, shop, [count]);</code></pre></div>
+<p><strong>Preview</strong> compiles the Rust source to Wasm and lists exports. <strong>Run</strong>
+asks Host to load it, run the factory and check its live declarations.
+In the command tab run <code>inapi.help ["sample/shop/count"]</code>. Submit the
+returned <code>console_example</code> and check for a total of 8. Enter <code>tasks</code> for
+the provider’s ID and generation. Append both numbers, separated by
+spaces, to the first line. Change 8 to 15 and run again. Rediscover the
+query to read 15 using the new registration. Stop that generation with
+<code>cancel-task ID GENERATION</code> using the current pair from <code>tasks</code>.</p>
+<p>Use a free owner name and qualify every operation with it. Compile only
+trusted Rust. The compiler can read local files. A <code>:provider</code> script can
+publish queries, actions, events and correction points. Use a package
+for a provider that calls other services. See <a href="../reputation/index.html#publish-the-ledger-from-console">the complete award script</a>
+for receipts, a watch, independent clients and replacement failures.</p>
+<h3 id="publish-a-summary-section"><a class="doc-anchor" href="#publish-a-summary-section">§</a>Publish a summary section</h3>
+<p>Use <code>summary_section!</code> for a small record that readers should see in
+<a href="../world/index.html#read-a-game-summary">every summary</a>. Host reads the last publication
+without calling your code. Update the record when your source changes.
+Use a query instead when each read needs a fresh computation.</p>
+<p>Try this <a href="#publish-from-console">Console provider</a> in a running world.
+The action records a fictional guild’s badge count for the controlled
+character. It changes no game or save data.</p>
+<div class="example-wrap"><pre class="language-text"><code>:provider sample/guild
+use gatekit_sdk::{self as sdk, extensions::provider::Provider, inapi::Error};
+
+sdk::summary_section! {
+    pub mod badges {
+        operation: &quot;sample/guild/badges&quot;, generation: 1, policy: Fair,
+        description: &quot;Number of badges held by this character.&quot;,
+        response Count { badges: u32 },
+    }
+}
+
+sdk::service! {
+    pub mod record {
+        operation: &quot;sample/guild/record&quot;, generation: 1,
+        side: &quot;client&quot;, phase: &quot;action&quot;, description: &quot;Record a badge count.&quot;,
+        request Set { count: u32 }, response Recorded { count: u32 },
+    }
+}
+
+fn guild() -&gt; Provider&lt;()&gt; {
+    let mut provider = Provider::new(|_| ());
+    provider.event(badges::SECTION);
+    provider.action(sdk::extension!(record, Fair, r#&quot;{&quot;count&quot;:3}&quot;#), |_, ctx, req| {
+        let hero = ctx.controlled.ok_or(Error::Unavailable)?;
+        let value = badges::Count { badges: req.count };
+        let event = badges::SECTION.stage_summary(hero, Ok(value))?;
+        Ok((record::Recorded { count: req.count }, Some(event)))
+    });
+    provider
+}
+
+sdk::wasm_provider!(publish (), guild, [badges, record]);</code></pre></div>
+<ol>
+<li>Preview both exports, then Run. In the command tab enter <code>inapi.summary</code>.
+The new section is <code>Unavailable</code> until the first publication.</li>
+<li>Run <code>inapi.help ["sample/guild/record"]</code>. Submit its <code>console_example</code>.
+Wait for the matching successful receipt. Run <code>inapi.summary</code> again
+and compare the section’s <code>badges</code> with the receipt’s <code>count</code>.</li>
+<li>Repeat with <code>{"count":0}</code> in the action. Zero is a valid count.
+To replace the provider, append the current task ID and generation
+from <code>tasks</code> to the first line and Run again. The new registration
+starts without data. Rediscover the action before publishing again.
+Use <code>cancel-task ID GENERATION</code> with the current pair from <code>tasks</code>.
+The next summary omits the section.</li>
+</ol>
+<p>For a <a href="#publish-from-a-rust-guest">packaged Wasm provider</a>, omit the
+header and use the package ID as the operation prefix. A successful
+action can stage one event. If it already publishes a different fact,
+publish the summary in a separate action. To report missing data, pass
+<code>Err(Error::Unavailable)</code> in place of <code>Ok(value)</code>.</p>
+<p>In a native provider use the same <code>badges</code> declaration. Register with
+<code>badges::SECTION.publish_event(client, sdk::export_service!(badges), None)?</code>
+and keep the token. In the owner’s action call
+<code>badges::SECTION.emit_summary(client, token, target, Ok(value))?</code> with
+the full target and the count for that character. Keep the encoded
+schema within 512 bytes and the response within four fields and 128 bytes.
+These bounds leave room for decoding and compact formatting in a Wasm turn.</p>
+<h3 id="propose-a-correction-from-console"><a class="doc-anchor" href="#propose-a-correction-from-console">§</a>Propose a correction from Console</h3>
+<p>With Reputation installed, run <code>inapi.help ["gatekit/reputation/adjust",1]</code>
+in a world. Check the point’s <code>kind</code> (<code>transform</code>), <code>side</code>, <code>mode</code>,
+<code>cancel</code> permission and record layouts. Only the publisher can open
+the point during its action. Use the publisher’s <a href="../files/sdk/examples/reputation/adjust.rs">typed declaration</a>
+in a separate script under your own name.</p>
+<p>Paste <a href="../files/sdk/examples/reputation/transform.txt">this complete script</a> into Script.
+Its first line, <code>:transform sample/rule</code>, names the participant.
+The body uses the same <code>wasm_transform!</code> as a <a href="#propose-a-correction-from-a-rust-guest">packaged guest</a>.
+<strong>Preview</strong> checks the compiled import. <strong>Run</strong> requires one enabled
+handler and a matching live point. The handler returns a proposal from
+owned inputs during the action. It cannot await a task or query the game.</p>
+<p>Use <code>tasks</code> to find the rule’s ID and generation. Append that pair to the
+header for an edit or use <code>cancel-task ID GENERATION</code> to remove the rule.
+Each successful edit gets a new generation. A rule survives disconnect
+but expires with its world or the point’s registration. Discover the
+point again before starting a new rule. <a href="../reputation/index.html#try-a-console-rule">Compare votes and receipts</a>
+to check agreement, conflict and removal.</p>
+<h3 id="publish-from-a-rust-guest"><a class="doc-anchor" href="#publish-from-a-rust-guest">§</a>Publish from a Rust guest</h3>
+<p>Install the pinned toolchain’s <code>wasm32-unknown-unknown</code> target. Use a Rust
+<code>cdylib</code> with the SDK’s <code>provider</code> feature, the standard library and no
+WASI or other imports. Set a <code>.wasm</code> entry and the Cargo package name in
+<a href="../files/sdk/examples/reputation/gatekit.toml">gatekit.toml</a>. From the SDK root run</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit --project sdk/examples/reputation/gatekit.toml package</code></pre></div>
+<p>Use <a href="../files/sdk/rust/extensions/provider/guest.rs"><code>Provider</code></a> to register queries,
+actions and events. Export one <code>gatekit_provider</code> function with
+<code>wasm_provider!</code>. List all service modules there, including a watch’s linked
+query and each transform point. The package reader checks the function
+signature and reads the operation names and generations from the generated
+<code>.gkops</code> section without running the guest. Host validates the full catalog
+at activation. Inspect installed dependencies with
+<code>gatekit -p NAME --json packages operations gatekit/reputation/adjust</code>.
+Use <code>inapi.help ["gatekit/reputation"]</code> for live registrations.</p>
+<p>All the provider’s operations share one instance and a single state value
+initialized on first use in each world. The provider counts as one instance
+under the <a href="../plugins/index.html#rust-guests">guest limits</a>. Host supplies the caller, world,
+call ID and optional controlled character as owned data. The guest has no
+native client. For a correction, return an immutable snapshot from
+<code>transformed</code>’s preparation step. Host collects the offers after
+the guest returns. Check the target and revision again when applying the
+decision. A retry can return a saved ticket during preparation.</p>
+<p>Return the action response together with at most one staged fact and
+its linked query state. Validate before changing state. A rejected request
+must leave state unchanged. A trap, malformed reply or failed journal
+commit retires the provider and ends its readers. Its private mutations
+become inaccessible. Keep any required recovery data outside the instance.
+Successful <a href="../plugins/index.html#replacing-rust-guests">replacement</a> starts a fresh instance
+with new registrations. Look up references again and start new watches.</p>
+<h3 id="call-another-package-from-a-rust-guest"><a class="doc-anchor" href="#call-another-package-from-a-rust-guest">§</a>Call another package from a Rust guest</h3>
+<p>The <a href="../files/sdk/examples/courier/lib.rs">Courier</a> publishes an action with
+<code>Provider::relay</code>. Its async Rust function calls a provider that can be
+native or Wasm. Use the <a href="#publish-from-a-rust-guest">Wasm provider setup</a>. Put the
+operations you publish in the first list and the shared service modules
+you call in the second list of <code>wasm_provider!</code>. The second list generates
+optional dependencies. To require an operation at startup, also declare
+it as required in <code>package.contracts.imports</code>.</p>
+<ol>
+<li>Call <code>contract.acquire().await?</code> to resolve a Query or Action for this
+world. Resolve the result query before submitting a change.</li>
+<li>Call <code>reference.send(input).await?</code> for each typed request. For a
+single lookup and call, use <code>contract.request(input).await?</code>.</li>
+<li>Read the result by key and compare it with a fresh query. After a lost
+reply, check the key before considering another request. A trap in the
+caller can leave a completed write in the other package. Host reports
+<code>OutcomeUnknown</code> when a relay fails after the other package accepted
+the action or reported an uncertain result. Never repeat the action
+automatically. A stale reference cannot follow a replacement.</li>
+</ol>
+<p>Each await returns control to Host. Issue one lookup or call at a time,
+up to 16 per action. Host supplies the calling package’s identity.
+Calling your own package or forwarding again from the called provider
+returns <code>Busy</code>.</p>
+<h3 id="wait-for-another-package-from-a-rust-guest"><a class="doc-anchor" href="#wait-for-another-package-from-a-rust-guest">§</a>Wait for another package from a Rust guest</h3>
+<p>Use <a href="../files/sdk/examples/lookout/lib.rs">Lookout</a> for a long-lived subscription.
+Register an action with <code>Provider::listener</code>. Declare the event and its
+linked query in the import list of <code>wasm_provider!</code>. A native provider
+and a Wasm provider can satisfy the same contracts.</p>
+<ol>
+<li>Capture the target key. Open <code>WRITTEN.listen(key).await?</code> for future
+facts or <code>WRITTEN.observe(key, |score| score.value &gt;= 20).await?</code> for
+transitions. A watch’s <code>initial()</code> gives the snapshot at its starting
+cursor. An initially true predicate produces no entry.</li>
+<li>Save <code>ctx.call.id</code> in your package and call <code>ready.started(output)?</code>
+with the typed response. Await <code>next()</code> in a loop. Host acknowledges
+the starting action when the first wait is armed. Local variables stay
+in the guest across notifications. Start a separate listener for each
+independent wait. Opening a new cursor in the same listener supersedes
+its previous position.</li>
+<li>Process each delivered row in order. A fact carries the original call
+ID. A query issued from the continuation can already see a later write.
+Use the transition’s own state for the crossing. On <code>Changed</code>, report
+the gap and open a fresh watch. On <code>Stale</code>, rediscover the provider.</li>
+<li>To stop one listener, call <code>extensions::consumer::cancel(id).await?</code>
+from another action in the same guest. Replacing the listener package
+or leaving the world retires its waits. Save any required results
+before replacing the package.</li>
+</ol>
+<p>Only SDK requests can suspend these handlers. Host resumes a parked wait
+on notification. It supplies no general Rust executor, timer or WASI
+imports. See the <a href="../reputation/index.html#follow-from-wasm">walkthrough</a>
+for starting, observing and cancelling two readers.</p>
+<p>Host admits up to 32 parked guest listeners per package within 256
+pending waits shared with native readers in a session. An event keeps
+64 writes across all keys. Writes for other keys can therefore cause
+a gap. Each listener receives at most one matching row per delivery
+boundary and can make up to 16 requests per continuation. Count lookups,
+opens and cancellations, and leave one request for the next wait.
+Remaining rows arm the next delivery. If a continuation fails after submitting
+an action, check the listener’s <code>plugin.log</code> for an unknown outcome and
+reconcile the request by key. The start receipt cannot report later faults.</p>
+<h3 id="propose-a-correction-from-a-rust-guest"><a class="doc-anchor" href="#propose-a-correction-from-a-rust-guest">§</a>Propose a correction from a Rust guest</h3>
+<p>The <a href="../files/sdk/examples/bonus/lib.rs">Bonus</a> package uses
+<code>wasm_transform!(adjust, ADJUST, offer)</code> to declare a required dependency
+and a separate callback. Its handler receives a <code>Call</code> and the same typed
+snapshot as every native participant. Return a <code>Proposal</code> from these inputs
+alone. The callback has its own instance under the <a href="../plugins/index.html#rust-guests">guest limits</a>.
+To withdraw the offer, pass <code>false</code> as the fourth argument and
+<a href="../plugins/index.html#replacing-rust-guests">reload the package</a>. Keep the service declaration
+and callback in the module. To change the offer, reload a new handler
+with the same declaration.</p>
+</div></details></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["closed_artifact","confirm_artifact","move_new","new_artifact","publish_private","publish_private_with","remove_artifact","unique","unique_stamp","write_json","write_private"]};

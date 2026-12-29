@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["VISIBILITY_SLOTS"],"mod":["receipt","visibility","withdraw"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Action","Kind","Reason"],"fn":["resolve","resolve_inputs"],"mod":["prepare"],"struct":["Contribution","Decision","Explanation","Field","File","Index","Key","Native","Operation","Override","Record","Resolution","Schema"]};

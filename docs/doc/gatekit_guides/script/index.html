@@ -1,0 +1,386 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Rust in the developer console"><title>gatekit_guides::script - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module script</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module script</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#rust-in-the-developer-console" title="Rust in the developer console">Rust in the developer console</a><ul><li><a href="#rust-submissions-in-tools" title="Rust submissions in Tools">Rust submissions in Tools</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>script</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="rust-in-the-developer-console"><a class="doc-anchor" href="#rust-in-the-developer-console">§</a>Rust in the developer console</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../developer/index.html">Developer sessions</a> · <a href="../developer/index.html#connect-to-the-game">Connect</a> · <a href="../developer/index.html#inapi-catalog">Live help</a></p>
+<h3 id="rust-submissions-in-tools"><a class="doc-anchor" href="#rust-submissions-in-tools">§</a>Rust submissions in Tools</h3>
+<p>Use the pinned Rust toolchain with the <code>wasm32-unknown-unknown</code> target.
+Tools resolves the guest libraries in <code>cells</code> beside <code>gatekit-dev.exe</code>.
+The compiler runs outside the game. Submit only trusted local Rust.
+An ordinary cell reads copied observations and has no game imports.
+For live InAPI access or work that survives disconnecting, use a
+<a href="#host-owned-rust-tasks">Host-owned Rust task</a>.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;rust&quot;,&quot;source&quot;:&quot;let mut draws = 0_u64;&quot;}
+{&quot;op&quot;:&quot;rust&quot;,&quot;source&quot;:&quot;:on Drawn { draws += 1; (draws, sequence) }&quot;}
+{&quot;op&quot;:&quot;rust&quot;,&quot;source&quot;:&quot;draws&quot;}
+{&quot;op&quot;:&quot;rust&quot;,&quot;source&quot;:&quot;:off Drawn&quot;}</code></pre></div>
+<p>In a live session, matching events arrive automatically, sometimes in
+batches. Look for <code>event</code> set to <code>rust</code> for handler output or a gap.
+<a href="../developer/index.html#offline-replay">Offline replay</a> delivers pending events
+before the next Rust submission.</p>
+<p>Check <code>gap</code>, <code>lost</code>, <code>through</code> and <code>deliveries</code> before interpreting a
+count. Tools fills missing parts of the interval from retained history.
+A gap means coverage remains incomplete. Newer events go to the next
+delivery. The expression’s <code>obs</code> keeps its original snapshot.</p>
+<p>Use <code>obs</code> to inspect results, <code>:vars</code> for owned values and <code>:handlers</code>
+for subscriptions. A world change retires handlers. A failed handler
+reports its error and retires. A rejected submission preserves committed
+values. Check the inner <code>error</code> or <code>value</code> as well as the transport reply.
+See the <a href="../cells/index.html">Rust cell compiler</a>
+for setup and limits.</p>
+<p>With Tools connected, enter <code>rust let before = obs;</code> in the panel.
+Use <code>rust before</code> or send <code>{"op":"rust","source":"before"}</code> from the same
+Tools connection to retrieve the value. Disconnecting releases the
+workbench. The panel rejects replies belonging to another editor or world.
+Built-in commands remain available without Tools.</p>
+<h4 id="preview-and-scripts"><a class="doc-anchor" href="#preview-and-scripts">§</a>Preview and scripts</h4>
+<p>Try <code>preview obs["events"].as_array().map(Vec::len)</code>. Preview is explicit.
+It uses the same Rust compiler and copied observations as execution.
+A preview never installs handlers or commits functions, variable changes
+or evaluation history. Live subscriptions keep receiving events.
+A multi-statement script runs as a Rust block with private locals and
+returns its final expression. To keep a variable or function available
+to later commands and handlers, submit its declaration on its own.
+For example, paste this block into the script tab.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>events = obs[<span class="string">"events"</span>].as_array().unwrap();
+<span class="kw">let </span>last = events.last().cloned();
+(events.len(), last)</code></pre></div>
+<p>Tools lists UTF-8 Rust files below <code>Scripts</code> in the selected profile.
+Use <code>scripts</code>, <code>open kit/events.rs</code> and <code>save kit/events.rs</code> in the panel.
+<code>save</code> accepts up to 8 KiB and checks the SHA-256 revision read by the
+editor. New files require an unused name. Files above 8 KiB and up to
+16 KiB open by reference.
+Use Ctrl+P on a reference to preview the complete file. An editable
+script previews the current draft, including unsaved changes. To select
+a saved revision explicitly, use <code>preview-file kit/events.rs SHA256</code> or
+<code>run-file kit/events.rs SHA256</code>. A changed file must be opened again.
+A script only runs on explicit request.</p>
+<p>The live JSON interface accepts <code>preview</code>, <code>scripts</code>, <code>open</code>, <code>save</code>,
+<code>preview-file</code> and <code>run-file</code> as operations. Send command arguments in <code>source</code>.
+For example, <code>{"op":"save","source":"kit/events.rs -\nobs"}</code> creates
+a file. Supply its returned revision in place of <code>-</code> for an update.</p>
+<h4 id="host-owned-rust-tasks"><a class="doc-anchor" href="#host-owned-rust-tasks">§</a>Host-owned Rust tasks</h4>
+<p><a href="../developer/index.html#connect-to-the-game">Connect Tools</a> and keep stdin open
+while submitting from Console. In the <strong>Rust</strong> tab (Script), use
+<code>:task</code> on the first line and write the body of a Rust async function
+below it. <strong>Preview</strong> compiles the draft without sending code to Host.
+<strong>Run</strong> asks Host to start a new independent instance, even if the same
+source is already running. The ordinary <code>open</code>, <code>save</code>, <code>preview-file</code>
+and <code>run-file</code> commands work with the same header and revision checks.
+Compilation needs the pinned toolchain and Tools. After disconnecting,
+running tasks continue in Host. Console still accepts <code>tasks</code>,
+<code>cancel-task</code> and direct <code>inapi.*</code> commands. Offline replay cannot start
+Host tasks.</p>
+<h5 id="read-the-current-character"><a class="doc-anchor" href="#read-the-current-character">§</a>Read the current character</h5>
+<p>Enter a world with one local player offline. This example needs no
+provider mod. Paste the block and choose <strong>Run</strong> to print ordinary HP.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let hero = game.party().controlled().await?;
+let hp = hero.health().await?;
+emit(format!(&quot;{}/{}&quot;, hp.current, hp.maximum));</code></pre></div>
+<p>From <code>gatekit-dev</code>, send the same source on one line.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;rust&quot;,&quot;source&quot;:&quot;:task\nlet hero = game.party().controlled().await?;\nlet hp = hero.health().await?;\nemit(format!(\&quot;{}/{}\&quot;, hp.current, hp.maximum));&quot;}
+{&quot;op&quot;:&quot;tasks&quot;}</code></pre></div>
+<p>In a <code>:task</code> or <code>:replace</code> draft, type part of a method name such as
+<code>hero.hea</code>. Press <strong>Tab</strong> to complete it or choose <strong>Help</strong> to see the
+SDK description and a complete script. Use <code>tasks</code> in Console to check
+the output or error.</p>
+<p>Switching control leaves <code>hero</code> on the original character. Call
+<code>game.party().controlled().await?</code> again for the new one. Use
+<code>hero.position().await?</code> for position or <code>hero.snapshot().await?</code>
+for both HP and position. Check <code>revision</code> and <code>age_micros</code> on any
+result. The same <a href="../observe/index.html#read-the-same-character-after-switching-control">units and errors</a>
+apply to direct commands and Rust.</p>
+<h5 id="await-a-container-opening"><a class="doc-anchor" href="#await-a-container-opening">§</a>Await a container opening</h5>
+<p>In <strong>Console</strong>, enter <code>inapi.help ["character.open_with"]</code>. In
+<code>gatekit-dev</code>, use the <a href="../observe/index.html#open-a-placed-container">same help entry</a>.
+Copy its <code>script</code> including the <code>:task</code> line into <strong>Script</strong> or pass the
+string as <code>source</code> to <code>preview</code> and then <code>rust</code>. Choose one way to run it.
+Each Run reserves a new key and expresses a new intention.</p>
+<p>The <a href="../world/index.html#from-a-console-task">example</a> chooses the
+container with UUID <code>a0a59732-eb0c-489c-a8cb-488ab858de28</code> on the
+Nautiloid. Start within 30 metres with the container closed and no
+dialogue or modal window. Change the UUID for another placed container.
+The script checks for a unique match before reserving anything. The
+character can walk to the target. Keep the original session, world,
+player, actor, container and key from the task output for
+<a href="../observe/index.html#recover-a-missing-open-ticket">recovery after a lost reply</a>.</p>
+<p>Check <code>tasks</code> for the ticket and result. <code>game.open_wait(ticket).await?</code> waits
+for the outcome once. <code>game.open_status(ticket).await?</code> reads the
+current record and requests fresh observations after dispatch and
+completion. To inspect the same ticket later, replace both numbers in
+this example with the ones reported in this session.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let ticket = OpenTicket { world: 1, id: 1 };
+let check = game.open_status(ticket).await?;
+emit(check.state_name());
+emit(format!(&quot;world {} at {} us, UI {} at {} us&quot;,
+    check.world_now, check.world_sample_micros,
+    check.ui_now, check.ui_sample_micros));</code></pre></div>
+<p>Compare each sample time with the previous reading. Only an advanced
+time establishes a new observation. Values are <code>YES</code> (2), <code>NO</code> (1)
+or <code>UNKNOWN</code> (0). The current window and world can change independently
+of the recorded outcome. On <code>UnknownCompletion</code>, keep the original
+ticket and avoid a new attempt. Stopping a task detaches its wait.
+To request cancellation before dispatch use <code>game.open_cancel(ticket).await?</code>.
+Check <code>dispatched</code> because the game can already be acting.</p>
+<h5 id="await-a-reaction"><a class="doc-anchor" href="#await-a-reaction">§</a>Await a reaction</h5>
+<p>Equip a melee weapon, enable <strong>Ask</strong> for Opportunity Attack and take
+control of the intended reactor. Use the same
+<a href="../observe/index.html#answer-an-opportunity-attack">conditions and recovery keys</a> as for
+direct commands. This read-only task reports the initial snapshot and
+waits for one change. Start it before the enemy leaves reach or during
+the question.</p>
+<p>Call <code>subscribe().await?</code> once. While Host connects the source, <code>tasks</code>
+shows <code>AwaitSnapshot</code> without a cursor position. You can close Console
+and disconnect Tools. Host resumes the task on the first verified
+snapshot or an error. <code>Snapshot(None)</code> confirms an empty server list.
+<code>Snapshot(Some(offer))</code> includes the current question. Changes after
+that position are available through <code>next()</code>. A failed subscription
+releases the reader. Cancelling the task also releases a pending reader.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let mut stream = game.combat().subscribe().await?;
+let first = stream.initial();
+let choice = stream.current()?.map(|row| (row.question, row.option));
+emit(format!(&quot;initial={} {} {choice:?}&quot;, first.cursor.position, first.event.name()));
+let update = stream.next().await?;
+let choice = update.event.offer().map(|offer| offer.map(|row| (row.question, row.option)));
+emit(format!(&quot;{} {} {choice:?}&quot;, update.cursor.position, update.event.name()));</code></pre></div>
+<p>To answer once, copy the <code>script</code> from <code>inapi.help ["combat.accept"]</code>
+or <code>inapi.help ["combat.decline"]</code>. In <code>gatekit-dev</code> request that same
+field with <code>{"op":"call","name":"inapi.help","args":["combat.accept"]}</code>.
+Preview checks the source. <strong>Run</strong> authorizes the chosen answer for the
+current or next question. Each example checks the initial character,
+player, Interrupt, availability, answer permission, known action and
+an affordable price of at most one Reaction Point. An incomplete offer
+can become usable on <code>Changed</code>. A gap ends the example.</p>
+<p>The task emits the choice and key before submission. Keep that record
+for recovery. <code>combat.wait(ticket).await?</code> delivers the outcome even
+if the ticket finished early. After <code>Confirmed</code> the example reads the
+matching <code>Ended</code> from the stream separately. A miss can still spend a
+point. Read the ticket after a lost event or a stopped task. Stopping
+the task detaches its waits and leaves the answer with Host.</p>
+<p>If the reply was lost, use this recovery task in the same session and
+world. Supply all five original numbers and the original <code>ACCEPT</code> or
+<code>DECLINE</code>. A retained answer returns its existing ticket. An unused key
+can still submit the request. Never guess a field or reserve a fresh key.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let key = ReactionKey { world: 0, session: 0, id: 0 };
+let request = ReactionRequest {
+    world: key.world, session: key.session, question: 0, option: 0, decision: ACCEPT,
+};
+let combat = game.combat();
+let ticket = combat.answer(request, key).await?;
+emit(format!(&quot;{ticket:?}&quot;));
+let result = combat.wait(ticket).await?;
+emit(result.state_name());</code></pre></div><h5 id="wait-for-healing"><a class="doc-anchor" href="#wait-for-healing">§</a>Wait for healing</h5>
+<p>Run this block on a character who can take damage and heal. Check
+<code>tasks</code> for the initial HP and <code>Pending</code>. You can then close Console
+and disconnect Tools. After the character loses ordinary HP and later
+regains some, open Console and enter <code>tasks</code> again. For separate
+publications of 10, 7 and 9 HP, expect <code>initial=10</code>, <code>hp=7 delta=-3</code>
+and <code>hp=9 delta=+2</code>. The first increase ends this task.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let hero = game.party().controlled().await?;
+let mut watch = hero.watch_health().await?;
+let mut previous = watch.initial().event.current()?.ok_or(&quot;Target lost&quot;)?.current;
+emit(format!(&quot;initial={previous}&quot;));
+loop {
+    let hp = match watch.next().await?.event {
+        HealthEvent::Changed(hp) =&gt; hp.current,
+        HealthEvent::Gap(_) =&gt; return Err(&quot;Lost updates, start a new watch&quot;.into()),
+        HealthEvent::Ended =&gt; return Err(&quot;Target lost&quot;.into()),
+        HealthEvent::Snapshot(_) =&gt; return Err(&quot;Unexpected snapshot&quot;.into()),
+    };
+    let delta = i64::from(hp) - i64::from(previous);
+    emit(format!(&quot;hp={hp} delta={delta:+}&quot;));
+    if delta &gt; 0 { break; }
+    previous = hp;
+}</code></pre></div>
+<p>A change to maximum HP alone gives a zero delta. Temporary HP and
+selection changes do not wake the task. A loss and gain can merge
+before publication. The task stops on a <a href="../observe/index.html#watch-ordinary-hit-points">health watch gap</a>
+because the previous baseline is invalid.</p>
+<h5 id="watch-a-package-operation"><a class="doc-anchor" href="#watch-a-package-operation">§</a>Watch a package operation</h5>
+<p>For this example, install the <a href="../reputation/index.html#build-and-run">Reputation provider</a>
+alone in a fresh modded profile. Enter a world and check
+<code>inapi.party.controlled</code> and <code>inapi.help ["gatekit/reputation/written"]</code>.
+Use a controlled character with a zero score. Paste the entire block.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let key = start[&quot;controlled&quot;].clone();
+if key.is_null() { return Err(&quot;No controlled character&quot;.into()); }
+let initial = watch(&quot;gatekit/reputation/written&quot;, 1, key, &quot;value&quot;, 10).await?;
+let mut total = initial[&quot;state&quot;][&quot;value&quot;].as_i64().ok_or(&quot;Missing snapshot&quot;)?;
+emit(format!(&quot;initial={total}&quot;));
+for _ in 0..2 {
+    let row = next().await?;
+    let score = row[&quot;state&quot;][&quot;value&quot;].as_i64().ok_or(&quot;Missing score&quot;)?;
+    if score &gt; 0 { total += score; }
+}
+emit(format!(&quot;sum={total}&quot;));</code></pre></div>
+<p>In the <strong>Console</strong> tab, enter <code>tasks</code>. Wait for <code>Pending</code> and <code>initial=0</code>.
+Close the panel and disconnect Tools if desired. Using the
+<a href="../reputation/index.html#read-request-confirm">provider’s change command</a>,
+add 12 and then subtract 7. Use a fresh key and current revision for
+each change. The score enters the range at 12 and leaves it at 5.
+Run <code>tasks</code> again to see <code>Completed</code> and <code>sum=17</code>. The ledger belongs to
+this example mod and has no effect on BG3 approval.</p>
+<h5 id="replace-or-stop-a-task"><a class="doc-anchor" href="#replace-or-stop-a-task">§</a>Replace or stop a task</h5>
+<p>To replace a <strong>Pending</strong> task, copy its decimal <code>id</code> and <code>generation</code> from
+<code>tasks</code>. Change the first line to <code>:replace ID GENERATION</code>, edit the
+formula and Run again. For example, <code>total += 2 * score;</code> gives 34 from
+the same starting values. <code>Preparing</code> means the first package subscription
+is still being checked. Wait for the new generation to reach <code>Pending</code> or
+<code>Completed</code> and the old one to become <code>Replaced</code>. The new generation
+starts with fresh locals and a new baseline. It does not replay the
+previous reader’s queue. A compilation error or failed preparation
+leaves the old one running. Read back the generation after each edit.
+The candidate can submit an action on its first poll, before activation
+finishes. A failed replacement does not undo an accepted action. Keep its
+key or ticket and check the outcome before considering another request.
+Numbers can skip and stale commands are rejected.
+If the reply is lost, check <code>tasks</code> before submitting again. Stop just
+one generation with <code>cancel-task ID GENERATION</code>. During replacement,
+cancelling the candidate keeps the original, while cancelling the original
+also withdraws its pending replacement. Closing Console or Tools
+leaves Host tasks active until return, cancellation, failure, replacement
+or game exit. Host retains up to eight live tasks, one replacement
+candidate and the last eight terminal records. Check <code>error</code> on each
+row, <code>gaps</code> for lost stream history and <code>evicted</code> for expired records.
+If the full list exceeds the Console transcript limit, the index keeps
+every retained ID and generation. Use Inspect to open a row’s output or
+error, or send <code>{"op":"tasks"}</code> through Tools for the complete result.</p>
+<p>In <code>gatekit-dev</code>, start a task that waits for the next world. Substitute
+the actual ID and generation for the sample strings before cancelling.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;preview&quot;,&quot;source&quot;:&quot;:task\nlet entry = world().await?; emit(entry);&quot;}
+{&quot;op&quot;:&quot;rust&quot;,&quot;source&quot;:&quot;:task\nlet entry = world().await?; emit(entry);&quot;}
+{&quot;op&quot;:&quot;tasks&quot;}
+{&quot;op&quot;:&quot;cancelTask&quot;,&quot;id&quot;:&quot;9007199254740993&quot;,&quot;generation&quot;:&quot;1&quot;}</code></pre></div>
+<p>Check the Rust reply’s <code>value</code> or <code>error</code>. The reported <code>compile_us</code>
+includes cache lookup. <code>transfer_us</code> includes transmission and the initial
+Host reply. In the task record, <code>load_us</code> measures Wasmi loading,
+<code>last_us</code> the most recent run up to suspension or exit, and <code>polls</code>
+the number of guest invocations. <code>reads</code> and <code>read_ns</code> include the
+startup selection. <code>registrations</code> and <code>register_ns</code> measure health
+registrations. <code>updates</code> counts subsequent health deliveries, including
+buffered ones. <code>wakes</code> and <code>delivery_ns</code> cover nonempty health wakeups
+from reading the journal through guest execution. They exclude display
+and time before Host handles the notification.</p>
+<p>To <a href="#preview-and-scripts">save and run a revision</a>, send
+<code>{"op":"save","source":"kit/tasks.rs -\n:task\nemit(start);"}</code>, then
+<code>{"op":"run-file","source":"kit/tasks.rs SHA256"}</code> with the returned digest.
+The compiler and Script tab accept up to 16 KiB of source.
+Host accepts up to 1 MiB of Wasm per candidate. Tasks have no
+WASI access and share neither Rust cell bindings nor guest memory.
+Each task has up to 4 MiB of linear memory and one million fuel units
+per poll. Host also limits immediate requests to 16 between genuine
+wakeups. Typed reads, action requests, health registrations and buffered health updates
+use this allowance. Wait for a change instead of repeatedly querying.
+Keep each poll’s output within 2,048 UTF-8 bytes. The retained output
+is limited to 2,048 JSON-escaped bytes. Check <code>dropped_bytes</code>
+for the number of original bytes omitted from the beginning.</p>
+<h5 id="task-inputs-and-lifetime"><a class="doc-anchor" href="#task-inputs-and-lifetime">§</a>Task inputs and lifetime</h5>
+<p>The body returns <code>Result&lt;(), String&gt;</code> and ends with an implicit <code>Ok(())</code>.
+Use <code>emit</code> for output. The prelude includes <code>Value</code> and <code>json!</code>.
+The <code>game</code> methods return typed values. Use <code>?</code> to report an InAPI
+error in <code>tasks</code> or match it explicitly, for example against
+<code>InApiError::NoWorld</code>. On world exit discard the old character.
+Use <code>world().await?</code> to wait for entry and select a character again.</p>
+<p>Each task can hold one reader for health, reactions or package events.
+A new health or reaction reader replaces the previous reader. Starting
+a package subscription releases a health or reaction reader. If a
+package subscription is already active, continue it with <code>next()</code>.
+A world wait releases the subscription. Reading a character leaves it
+intact.</p>
+<p>For package events and watches, the following helpers use JSON values.
+<code>start["controlled"]</code> is a snapshot key with UUID bytes and a decimal
+instance string, or null when no controlled character is available.
+Changing control does not move an existing watch.</p>
+<div class="table"><table><thead><tr><th>Await</th><th>Delivery</th></tr></thead><tbody>
+<tr><td><code>event(name, generation, key).await?</code></td><td><code>Ready</code> for an exact key</td></tr>
+<tr><td><code>watch(name, generation, key, field, minimum).await?</code></td><td><code>Snapshot</code> from the event’s linked query</td></tr>
+<tr><td><code>next().await?</code></td><td><code>Fact</code> with <code>fact</code>, or <code>Entered</code> and <code>Left</code> with <code>state</code> as the scalar crosses the inclusive minimum</td></tr>
+<tr><td><code>world().await?</code></td><td><code>WorldEntered</code> with a new <code>controlled</code> key</td></tr>
+</tbody></table>
+</div>
+<p>Use the event’s contract generation from <code>inapi.help</code>. Encode 64-bit
+fields and thresholds as decimal strings. Only one wait is outstanding
+per task. A gap ends reliable delivery. A new snapshot can establish
+current state but cannot recover missed changes. On world exit,
+the old subscription ends with <code>WorldLeft</code>. To continue, handle that
+error explicitly and subscribe again using the new world. For example,
+this task waits for one fact in each world where control is available.</p>
+<div class="example-wrap"><pre class="language-text"><code>:task
+let mut entry = start;
+loop {
+    let key = entry[&quot;controlled&quot;].clone();
+    if !key.is_null() {
+        let delivery = async {
+            event(&quot;gatekit/reputation/written&quot;, 1, key).await?;
+            next().await
+        }.await;
+        match delivery {
+            Ok(row) =&gt; emit(&amp;row[&quot;fact&quot;]),
+            Err(reason) if reason.starts_with(&quot;WorldLeft&quot;) =&gt; emit(reason),
+            Err(reason) =&gt; return Err(reason),
+        }
+    }
+    entry = world().await?;
+}</code></pre></div><h4 id="publish-operations-from-script"><a class="doc-anchor" href="#publish-operations-from-script">§</a>Publish operations from Script</h4>
+<p>Enter a world, connect <code>gatekit-dev</code> and paste the complete
+<a href="../files/sdk/examples/reputation/console.txt">Reputation source</a> into Script.
+Leave the Reputation package uninstalled. Its consumers can already be
+running with optional imports. The header <code>:provider gatekit/reputation</code>
+names the owner of every export. See the <a href="../extensions/index.html#publish-from-console">SDK guide</a>
+for a smaller example.</p>
+<p><strong>Preview</strong> compiles and inspects declarations in Tools. <strong>Run</strong> also
+uploads Wasm. Host checks the actual guest catalog and publishes the group
+in the current world. In Console enter <code>inapi.help ["gatekit/reputation"]</code>.
+Rows with <code>source</code> equal to <code>console</code> include the owning task key.
+Use the <a href="../reputation/index.html#read-request-confirm">live walkthrough</a>
+to read a score and change it. Disconnecting Tools leaves the group active.</p>
+<p>Use <code>tasks</code> to find the pending provider. Append its decimal ID and task
+generation to the header, separated by spaces, and run an edited draft.
+Keep the same owner and schemas. A failed preparation leaves the previous
+group running. A successful replacement starts fresh state and invalidates
+existing tokens and readers. Rediscover before calling again.
+Use <code>cancel-task ID GENERATION</code> with the current key to remove the group.
+Leaving the world or a guest fault also retires it. A busy provider can
+reject replacement or cancellation during a call. Check the current key
+before trying again. Never replay an action with an unknown outcome.</p>
+<p>For providers, <code>load_us</code> measures module and catalog preparation,
+<code>last_us</code> measures publication and <code>polls</code> remains zero. The exchange
+invokes handlers on demand. Tools reports <code>compile_us</code> and <code>transfer_us</code>
+for direct Rust submissions. The transfer includes Host preparation.
+Use a package to declare imports for calls from a provider.</p>
+<h4 id="join-a-transform-from-script"><a class="doc-anchor" href="#join-a-transform-from-script">§</a>Join a Transform from Script</h4>
+<p>Install the provider and enter a world. For the <a href="../reputation/index.html#try-a-console-rule">award example</a>,
+run <code>inapi.help ["gatekit/reputation/adjust",1]</code>. Check the world, token,
+contract generation and cancellation permission. The token identifies the
+publisher’s registration. The rule has a separate owner and task key.</p>
+<p>Connect Tools and paste <a href="../files/sdk/examples/reputation/transform.txt">transform.txt</a>
+into Script. Use <code>:transform sample/rule</code> on the first line and a complete
+Rust crate with one enabled <code>wasm_transform!</code> handler below it. <strong>Preview</strong>
+shows the compiled operation and contract generation. <strong>Run</strong> checks the
+live schema and binds that registration. A missing or incompatible point
+cannot accept the rule. Trigger the publisher’s action to test delivery.</p>
+<p>In <code>tasks</code>, find the <code>Pending</code> entry whose <code>transform</code> names the rule
+owner. Use <strong>Inspect</strong> to check the target <code>operation</code>. A published rule
+runs on demand, so <code>polls</code> stays zero. Append the task ID and generation
+to the header to replace the handler. Keep the owner and point unchanged.
+A failed edit preserves the previous live rule.
+To remove it, use <code>cancel-task ID GENERATION</code>
+with the current pair. A call in progress can reject an edit or removal.
+Check the task again before retrying. Committed actions and other
+participants survive removal.</p>
+<p>Closing Tools leaves the rule running. World exit ends it. Read current
+targets again after a transition. A stored snapshot grants no access to
+the new world. For a failed task check <code>error</code> and the publisher’s receipt.</p>
+<ul>
+<li><code>Transform provider changed or unavailable</code> means the original binding
+is gone. Even a matching replacement has a different token. Rediscover
+the point and run a fresh script without the old pair.</li>
+<li><code>Transform retired</code> includes the guest failure. An invalid proposal,
+trap or exhausted fuel invalidates the decision and retires that rule.
+Fix the handler before registering again.</li>
+</ul>
+</div></details></section></div></main></body></html>

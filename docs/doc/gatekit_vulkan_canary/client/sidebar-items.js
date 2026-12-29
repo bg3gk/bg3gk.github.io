@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["CellOperation","CellOutcome","CellRequest","Request","Response","TraceCompletion","Unavailable"],"fn":["cli"],"struct":["Capture","CellEvent","CellObservation","Endpoint","ImageByteRun","ImageCardSnapshot","PresentEvent","Receipt","Trace"],"type":["Result"]};

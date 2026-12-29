@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["parse_command","validate_spatial_payload"],"struct":["Inspector","Observation","Stamp"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["capture","compare","inspect","read_range"],"struct":["Candidate","Capture","Chunk","Comparison"]};

@@ -1,0 +1,127 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Build a mod"><title>gatekit_guides::projects - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module projects</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module projects</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#build-a-mod" title="Build a mod">Build a mod</a><ul><li><a href="#author-projects" title="Author projects">Author projects</a></li><li><a href="#native-projects" title="Native projects">Native projects</a></li><li><a href="#first-build" title="First build">First build</a></li><li><a href="#resources-and-prepare" title="Resources and Prepare">Resources and Prepare</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>projects</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="build-a-mod"><a class="doc-anchor" href="#build-a-mod">§</a>Build a mod</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../sdk/index.html">SDK</a> · <a href="../plugins/index.html">Plug-in contracts</a> · <a href="../world/index.html#use-input-from-wasm-at-startup">Wasm tasks</a></p>
+<h3 id="author-projects"><a class="doc-anchor" href="#author-projects">§</a>Author projects</h3>
+<p>In a fresh directory, run <code>gatekit init --data --id example/lights</code> to
+create a working data project with one Boolean field. Edit
+<code>gatekit.toml</code>, run <code>gatekit validate gatekit.toml</code>, then
+<code>gatekit package</code>. This workflow needs no Cargo installation or SDK
+download.</p>
+<p>Use a matching Manager and SDK. In the extracted SDK root, these commands
+build two data-only examples. The first also works as a standalone BG3
+PAK. The second needs GateKit to apply its field operation.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit validate sdk/examples/native-project/gatekit.toml
+gatekit --project sdk/examples/native-project/gatekit.toml package --target both
+gatekit --project sdk/examples/spell-patch/gatekit.toml package</code></pre></div>
+<p>Each example owns one UTF-8 <code>gatekit.toml</code>. Start with <a href="../native_project/index.html">Lanterns</a>
+for native metadata and <a href="../spell_patch/index.html">Pulse</a> for a spell
+patch. Pick a permanent lowercase <code>publisher/package</code> ID and a unique
+BG3 module UUID. Include a version and attribution. Keep the same ID and
+native keys across targets and languages.</p>
+<ul>
+<li><code>[package]</code> declares identity, optional entry, compatibility and dependencies.
+<code>[package.resources]</code> maps package-local names to files or directories.
+Keep extra assets in <code>package/</code>. Place your mod’s <code>LICENSE</code> and dependency
+notices (<code>THIRD_PARTY.md</code>) beside <code>gatekit.toml</code>. GateKit copies each
+file into the GKM if present.</li>
+<li><code>[content]</code> describes targets, schemas, requirements and ordered operations.
+Put native resources under <code>Data/BG3</code> with their original game paths.
+Declare a module in <code>[[content.modules]]</code> to generate its meta.lsx.</li>
+<li><code>[build]</code> selects the SDK release and Cargo package for a Rust entry.
+The <code>package.entry</code> suffix selects Windows x64 for <code>.dll</code> or
+<code>wasm32-unknown-unknown</code> for <code>.wasm</code>. Cargo.toml and Cargo.lock own
+Rust dependency resolution. Omit <code>[build]</code> for data-only projects
+and prebuilt entries. A prebuilt entry still needs <code>package.entry</code>.</li>
+</ul>
+<p><code>gatekit package</code> generates the delivery manifest and a deterministic
+<code>index.cbor</code>, validates them and writes to <code>dist/</code>. In JSON output,
+<code>package</code> reports the SHA-256 of the archive file in <code>sha256</code>. With
+both targets, this is the GKM digest and <code>native.sha256</code> covers the PAK.
+When checking a GKM, <code>validate</code> and <code>gatekit-validate</code> report the indexed
+build identity in <code>sha256</code>. Use that digest to compare package contents.</p>
+<p>Never add generated service members to <code>package/</code>.
+<code>gatekit validate gatekit.toml</code> checks author inputs without running
+Cargo or guest code. A Cargo project’s index stays provisional until
+the build finishes. Validate the resulting GKM to check the compiled entry.</p>
+<h4 id="edit-a-distributed-package"><a class="doc-anchor" href="#edit-a-distributed-package">§</a>Edit a distributed package</h4>
+<p>Choose fresh destinations. Importing a native PAK preserves its bytes
+under <code>package/content.pak</code>. For direct projection the input must be a
+single-part, non-solid LSPK v18. Unpacking a GKM reconstructs
+<code>gatekit.toml</code>, the native files in <code>Data/BG3</code> and the remaining assets
+in <code>package/</code>. A preserved inner PAK stays intact. The original Rust,
+comments and editable sources of compiled assets cannot be inferred.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit import-pak Lights.pak Imported --id example/lights
+gatekit --project Imported/gatekit.toml package --target both
+gatekit unpack Lights.gkm Editable
+gatekit validate Editable/gatekit.toml --json
+gatekit --project Editable/gatekit.toml package
+gatekit --project Editable/gatekit.toml -p Study run</code></pre></div>
+<p>The final command packages the edited project as a GKM and deploys it
+to the selected modded profile. A bundled DLL or Wasm module stays
+<a href="#author-projects">prebuilt</a>. Validation reads
+the compiled entry without loading it. Running the project executes the
+entry, so choose a package you intend to run. Use a clean test profile
+when the installed build has a different version or is unmanaged.</p>
+<p>For a patch, only the owner declares its schema. Use
+<code>gatekit validate Patch/gatekit.toml --schema Lights.gkm --json</code> or
+<code>gatekit --project Patch/gatekit.toml package --schema Editable/gatekit.toml</code>.
+Repeat <code>--schema</code> to supply additional owner packages, assembled loose
+folders or project files. GateKit verifies the pinned digest and checks
+the field paths, original values and actions. The report lists checked
+and unchecked external schema IDs. With no owner, the index, metadata
+and binary files remain available and field validity is unconfirmed.
+These checks do not resolve the final queue or execute generators.</p>
+<h3 id="native-projects"><a class="doc-anchor" href="#native-projects">§</a>Native projects</h3>
+<p>Run <code>gatekit init</code> in an empty directory. To work offline with a local SDK,
+supply <code>--sdk-archive PATH --sha256 HASH</code> and have the pinned Rust dependencies
+available. Change the generated plugin ID, title, description, author and
+DLL name. Keep the build package name and version consistent with Cargo.
+Commit the project, toolchain pin and Cargo.lock. Exclude <code>.gatekit</code>,
+<code>target</code> and <code>dist</code>.</p>
+<p><code>build.sdk</code> selects the development kit independently of the runtime ABI.
+Optional <code>build.features</code> lists single diagnostic Cargo features accepted by
+<code>gatekit package --feature NAME</code>. The selected feature identifies the variant.
+Both exports append <code>-NAME</code> before the extension. Unpacking preserves
+the variant in <code>content.variant</code> so rebuilding keeps the same suffix.
+Optional <code>build.files</code> lists exact relative paths under <code>package/</code>. An empty
+list accepts all regular files.</p>
+<h3 id="first-build"><a class="doc-anchor" href="#first-build">§</a>First build</h3>
+<p>Build the two cooperating native examples from the SDK root. Manager uses
+their enclosing SDK when the version matches.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit --project sdk/examples/first/gatekit.toml package
+gatekit --project sdk/examples/second/gatekit.toml package
+gatekit validate sdk/examples/first/dist/Gatekit_First-1.0.0.gkm</code></pre></div>
+<p>Install and enable both GKM files in one modded profile. On startup look
+for <code>Suggested brightness 0.75</code> in First Light’s log. This is Observer’s
+reply to the <a href="../plugins/index.html#typed-services">typed service</a> request.
+For examples with no executable entry, try <a href="../files/sdk/examples/data/gatekit.toml">Palette</a> and
+<a href="../files/sdk/examples/resources/gatekit.toml">Arcana</a>. The kit also ships <code>gatekit-validate.exe</code> for
+checking a GKM or an already assembled loose package independently of Manager.
+Use <code>gatekit-validate --pack FOLDER NEW.gkm</code> to pack that loose package.
+See <code>sdk/PACKAGES.md</code> in the extracted SDK for distribution and update rules.</p>
+<h3 id="resources-and-prepare"><a class="doc-anchor" href="#resources-and-prepare">§</a>Resources and Prepare</h3>
+<p>A type ID is <code>publisher/package/type</code>. Only its owner declares the schema
+in <code>[[content.schemas]]</code>. A patch pins the schema digest reported by
+<code>gatekit validate</code> under <code>[content.requires]</code>. Use <code>[content.directories]</code>
+to map a directory below Data to a declared or required type. Unknown and
+ambiguous mappings fail validation. Each TOML document contains ordered
+<code>[[records]]</code> with an ID, a field path and an action. Use <code>content.operations</code>
+for explicit operations or <code>content.sources</code> for additional TOML files
+containing operations. Omission, empty text, zero and false are distinct.
+Reset uses the field’s declared default. Delete removes the specified value.
+Add avoids repeating a list item. Append preserves repetitions. Relative
+insertions require a unique anchor. Native adapters support a subset of
+these operations.</p>
+<p>A Prepare generator declares its Wasm member, reads and writes under
+<code>[package.generators.NAME]</code>. Build a Rust guest for <code>wasm32-unknown-unknown</code>
+with private memory, no imports and no start function. Export
+<code>gatekit_buffer</code> for 65,536 writable bytes and <code>gatekit:prepare@1</code> for the
+callback ABI. Input is deterministic CBOR containing ordered pairs of a
+declared key and its resolved value. Write a CBOR operation array to the
+same buffer and return the byte count. Supply every declared output, with
+ordinals starting at zero. Prepare runs before launch in dependency order.
+Results contribute at their owner’s position. Invalid graphs, budget
+exhaustion and failed guests prevent publication of the new group.
+See <a href="../prepare/index.html">Camp Supplies</a> for a standalone Rust
+generator that reads two records and creates their total.</p>
+</div></details></section></div></main></body></html>

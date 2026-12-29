@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="GateKit developer tools and release builds"><title>gatekit_guides::scripts - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module scripts</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module scripts</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#gatekit-developer-tools-and-release-builds" title="GateKit developer tools and release builds">GateKit developer tools and release builds</a><ul><li><a href="#install-and-verify" title="Install and verify">Install and verify</a></li><li><a href="#developer-console" title="Developer console">Developer console</a></li><li><a href="#build-manager-and-the-sdk" title="Build Manager and the SDK">Build Manager and the SDK</a></li><li><a href="#third-party-notices" title="Third-party notices">Third-party notices</a></li><li><a href="#prepare-tools-inputs" title="Prepare Tools inputs">Prepare Tools inputs</a></li><li><a href="#build-and-verify-tools" title="Build and verify Tools">Build and verify Tools</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>scripts</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="gatekit-developer-tools-and-release-builds"><a class="doc-anchor" href="#gatekit-developer-tools-and-release-builds">§</a>GateKit developer tools and release builds</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<h3 id="install-and-verify"><a class="doc-anchor" href="#install-and-verify">§</a>Install and verify</h3>
+<p>After installation, run <code>gatekit tool NAME</code> from any folder with <code>gatekit</code> on PATH. Use <code>tadpole</code>, <code>candlekeep</code>, <code>dev</code> or <code>i18n</code> for NAME. The examples below use the standalone programs.</p>
+<p><code>GateKit-Tools.zip</code> includes <a href="../candlekeep/index.html">Candlekeep</a>, <a href="../tadpole/index.html">Tadpole</a> with DBI, its C ABI and header, <code>gatekit-dev</code>, <code>gatekit-i18n</code>, NASM, Ghidra, a JDK and guides. Players need only Manager. Mod authors can install the SDK separately.</p>
+<p>Use <strong>Dev Tools</strong> in GateKit Manager or the adjacent <code>gatekit.exe</code>. The default installation directory is <code>Tools</code> beside the manager. To choose another location, add <code>--dest DIR</code> to the install command. Choose a separate tools folder outside game profiles.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit tools install --from GateKit-Tools.zip
+gatekit --json tools status
+gatekit --json tools verify
+gatekit tools repair --from GateKit-Tools.zip
+gatekit tools update --from GateKit-Tools.zip
+gatekit tools remove --confirm</code></pre></div>
+<p>Status and verification report the version, directory, allocated bytes, readiness and any missing or changed files. Close running tools before replacing them. Repair restores missing files. If you changed a managed file, preserve your copy and reconcile it before updating. Removal leaves unrelated files in place.</p>
+<p>For online updates, set a public GitHub repository with <code>gatekit settings --repository https://github.com/OWNER/REPOSITORY</code>. Run <code>gatekit --json tools update --check</code> to inspect the latest stable SemVer release. GateKit requires a matching <code>GateKit-Tools.zip</code> and SHA-256 digest. A check reports why no update is available when any requirement is missing. Run <code>gatekit tools update</code> to install an available release.</p>
+<p>For standalone use, extract the whole ZIP into an empty writable directory. Keep its layout intact, then run <code>tadpole.exe doctor</code> and <code>candlekeep.exe --version</code> from that directory. Candlekeep requires an explicit <code>--db</code> path for catalog operations. Tadpole keeps Ghidra caches and temporary files inside the selected project. The manager CLI ships in <code>GateKit-Manager.zip</code>. No installer, service or PATH change is required.</p>
+<h3 id="developer-console"><a class="doc-anchor" href="#developer-console">§</a>Developer console</h3>
+<p>From the installed Tools directory, replay the <a href="../files/crates/workbench/examples/inspect.jsonl">bow example</a> with <code>gatekit-dev.exe --offline examples/inspect.jsonl</code>. The final record reports the change in <code>drawn</code> from false to true. The replay needs neither a game session nor an SDK.</p>
+<p>For <a href="../developer/index.html">live inspection</a>, start a test profile with <code>gatekit run -p Lab --develop</code>. Set <code>GATEKIT_HOME</code> to the absolute Manager directory and run <code>gatekit-dev Lab</code> in a second terminal. An absolute profile path also works without setting this variable.</p>
+<h3 id="build-manager-and-the-sdk"><a class="doc-anchor" href="#build-manager-and-the-sdk">§</a>Build Manager and the SDK</h3>
+<p>Use the pinned Rust MSVC toolchain on Windows x64 with the
+<code>wasm32-unknown-unknown</code> target installed. Run the build commands from
+the GateKit workspace root. Fetch dependencies before working offline.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo fetch --locked
+cargo run --release --locked --offline -p gatekit-game --bin gatekit-package</code></pre></div>
+<p>The packager builds Manager and the validator, checks the extracted
+Manager and builds native and Wasm examples against the extracted SDK.
+Run from an x64 MSVC developer prompt to check the extracted SDK header
+in C17 and C++20. The packager uses <code>GATEKIT_CL</code> if set, otherwise it
+looks for <code>cl.exe</code> on PATH and reports a skipped check if unavailable.
+Check <code>GateKit-Manager.zip</code> and <code>GateKit-SDK.zip</code> against
+<code>target/dist/GateKit-Bundles.sha256</code>. To check only the SDK, append
+<code>-- --sdk-only</code> to the command. This places the SDK and its checksums
+under <code>target/dist/sdk</code>. Set <code>CARGO_TARGET_DIR</code> to choose a different
+output root. Manager and the SDK build independently of the Tools bundle.</p>
+<p>The SDK check rebuilds both rustdoc references from the extracted archive
+and compares the InAPI catalog with <code>sdk/inapi.json</code>. To generate the
+references and print just the catalog as JSON from a checkout, append
+<code>-- --inapi-catalog</code> instead. Its links start at the Cargo target directory.</p>
+<h3 id="third-party-notices"><a class="doc-anchor" href="#third-party-notices">§</a>Third-party notices</h3>
+<p>Keep the project inventory in <code>THIRD_PARTY.md</code>. Each packager selects
+the relevant entries and appends required texts to its copy. Components
+such as the JDK, Ghidra and rustdoc retain their original notices.</p>
+<p>When updating Frida devkits, compare
+both libraries with the release’s releng submodule and its
+<a href="https://github.com/frida/releng/blob/a76acfc2b5f42ec11a630b98ee86fb494764ca6c/deps.toml">dependency pins</a>.
+Refresh the texts and index under <code>scripts/notices/frida</code>. Coverage includes
+library inputs that the final linker may discard.</p>
+<p>Both packagers use Cargo’s compiler artifacts, including cached outputs,
+build dependencies and procedural macros. This covers the Windows
+builds and Tools’ Wasm libraries, including code the linker may discard. The SDK inventory
+covers the shipped validator. Dependencies compiled later by SDK users,
+the Rust sysroot and internals of separately supplied binary tools are
+outside the Cargo inventory.</p>
+<p>The standard library inventory covers the whole library across platforms.
+When updating Rust, compare the inventory and license files under
+<code>share/doc/rust</code> in <code>rustc --print sysroot</code> with the previous release.
+Update paths and SHA-256 values in <code>scripts/notices/rust/library.json</code>.</p>
+<p>Keep the standard crates.io cache from <code>cargo fetch --locked</code> available
+when packaging. The packagers check each cached <code>.crate</code> against the
+corresponding lockfile and read notice files at any depth.
+For new dependencies check embedded components
+and license alternatives. Record source comments as inclusive line ranges
+in <code>scripts/notices/rust/embedded.json</code>. For missing or additional texts
+save original bytes under <code>scripts/notices</code> and record the source URL,
+version, path and SHA-256 in <code>scripts/notices/rust/index.json</code>. Mark
+<code>package_license</code> only for the package’s own license. Recheck these
+entries when updating a crate. File names alone cannot identify all
+attributions or establish distribution rights.</p>
+<p>After building all three archives, set <code>GATEKIT_DIST</code> to their absolute
+directory and run <code>cargo test --locked --offline -p gatekit-game --test notices -- --ignored</code>
+to check the text references, supplemental sources and shipped Wasm libraries.</p>
+<h3 id="prepare-tools-inputs"><a class="doc-anchor" href="#prepare-tools-inputs">§</a>Prepare Tools inputs</h3>
+<p>Use Windows x64 with the system <code>tar.exe</code> (XZ support) and WinLibs NASM 3.01 with zlib1.dll 1.3.2 on PATH. The Tools packager downloads the Windows archives pinned in <code>scripts/tools.json</code> from GitHub Releases and PyPI. It checks the size and SHA-256 before extraction on every build. No Python installation is needed.</p>
+<div class="table"><table><thead><tr><th>Input</th><th>Local override</th></tr></thead><tbody>
+<tr><td>Temurin JDK 25.0.5+8 and Ghidra 12.2</td><td><code>--tool-bundle DIR</code></td></tr>
+<tr><td>Frida Core 17.9.5 x64 devkit</td><td><code>--devkit DIR</code></td></tr>
+<tr><td>Frida Gum 17.9.5 x64 devkit</td><td><code>--gum-devkit DIR</code></td></tr>
+<tr><td>libclang 18.1.1</td><td><code>--lib-clang DIR</code> containing libclang.dll</td></tr>
+</tbody></table>
+</div>
+<p>Only missing inputs without an override are downloaded. A DBI-only build needs both Frida devkits and libclang. The packager builds the Rust agent with Gum and embeds its DLL in both <code>tadpole.exe</code> and <code>gatekit_tadpole.dll</code>. Both use Frida Core. No separate agent file is needed in Tools.</p>
+<p>For a custom tool bundle, verify its origin independently. Each item in <code>INTEGRITY.json</code> under <code>entries</code> must provide a relative <code>path</code> and its <code>sha256</code> digest. The packager checks each selected file under <code>tools/jdk</code> and <code>tools/ghidra</code>.</p>
+<p>The output root is <code>CARGO_TARGET_DIR</code> or <code>target</code>. It contains <code>portable</code>, <code>tadpole-sdk</code>, <code>dist</code> and <code>tools-cache</code>. Only verified archives persist in the cache between builds. If verification fails, remove the named corrupt archive and rebuild online. To reclaim all cache space, remove <code>tools-cache</code> while no Tools build is active. An interrupted build may leave a <code>staging</code> directory there.</p>
+<p>Cargo’s <code>--offline</code> controls Rust dependencies only. After a successful online build, pass <code>--offline</code> <strong>after</strong> the argument separator as well to prohibit Tools downloads. For example, end the command with <code>-- --offline --quick</code>.</p>
+<p>The build also pins both devkits’ headers and libraries, NASM and zlib by SHA-256.</p>
+<h3 id="build-and-verify-tools"><a class="doc-anchor" href="#build-and-verify-tools">§</a>Build and verify Tools</h3><div class="example-wrap"><pre class="language-text"><code>cargo fetch --locked
+cargo test --locked --offline --workspace --all-targets -- --test-threads=1
+cargo run --release --locked --offline -p gatekit-game --bin gatekit-tools-package -- --check-install</code></pre></div>
+<p>The packager builds Candlekeep and <a href="../tadpole/index.html">Tadpole with DBI</a> from this checkout and verifies each ZIP member. The optional <code>--check-install</code> exercises the manager’s local installation code under the build directory. It verifies installed files, compares the installed <code>tadpole api --full</code> catalog with <code>api.json</code> and checks the reported DBI build flag. This check reads descriptors without running the listed operations. It also restores and exports the Candlekeep catalog, replays the bow example with an empty PATH, repairs a missing <code>gatekit-dev.exe</code>, removes the tools and confirms that an unrelated file survived.</p>
+<p>Outputs under <code>target/dist</code> are <code>GateKit-Tools.zip</code> and <code>GateKit-Tools.sha256</code>. Pass <code>--quick</code> for subsequent builds to reuse unchanged compressed members after checking the previous ZIP. Every new archive is verified in full. If a build stops unexpectedly, inspect <code>target/dist/.tools-package</code> and <code>.tools-package-retry</code> for an active writer or a <code>previous</code> rollback directory before reusing the output location.</p>
+<p>Add <code>--repository OWNER/REPO</code> to record an update repository in <code>gatekit-release.json</code>. The build never publishes artifacts.</p>
+</div></details></section></div></main></body></html>

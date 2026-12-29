@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["FIELD_CLAIM","FIELD_CURRENT","FIELD_ENTER","FIELD_LEAVE","FIELD_LIMIT","FIELD_RELEASE","FIELD_STORAGE"],"struct":["BindingPhase","FieldLease","FieldRange","FieldRequest","FieldSet","FieldToken","PhaseGuard"],"type":["Fields"]};

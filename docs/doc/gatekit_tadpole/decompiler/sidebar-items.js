@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Role"],"fn":["decompile","is_installation","jvm","packaged_ready","packaged_tools","worker"],"struct":["DecompileRequest","Markup","Reference"]};

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["WASM_LIMIT"],"fn":["archive_stem","artwork","id","manifest","validate_loader","wasm_entry"]};

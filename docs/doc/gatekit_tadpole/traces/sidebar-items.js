@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["differential","review_pair","summarize"],"struct":["Differential","Ranked","Scope","Summary"]};

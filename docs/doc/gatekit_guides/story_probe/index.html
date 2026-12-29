@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Story Probe"><title>gatekit_guides::story_probe - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module story_probe</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module story_<wbr>probe</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#story-probe" title="Story Probe">Story Probe</a><ul><li><a href="#build-and-isolate" title="Build and isolate">Build and isolate</a></li><li><a href="#read-a-launch" title="Read a launch">Read a launch</a></li><li><a href="#basic-level-equipment" title="Basic Level equipment">Basic Level equipment</a></li><li><a href="#scenes-and-the-tutorial" title="Scenes and the tutorial">Scenes and the tutorial</a></li><li><a href="#volo" title="Volo">Volo</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>story_<wbr>probe</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="story-probe"><a class="doc-anchor" href="#story-probe">§</a>Story Probe</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Run this private native probe in <a href="../developer/index.html">developer sessions</a>
+on the reference Steam build. The default build observes Osiris mappings and
+events and samples the local hero. Optional features can equip items,
+create a temporary actor, move characters or request dialogues.
+<code>volo-rehearsal</code> can also change global story flags.</p>
+<p><strong>Use a disposable save copy in an isolated single-player profile.</strong>
+Verify the copy’s SHA-256 and quickload destination before starting.
+Keep autosaves off and never save an experiment. Restore the copy after
+a partial result. A missing receipt, stale identity or timeout leaves
+the outcome unknown. Never repeat a grant, movement or story request.</p>
+<h3 id="build-and-isolate"><a class="doc-anchor" href="#build-and-isolate">§</a>Build and isolate</h3>
+<p>The <a href="../files/sdk/examples/story-probe/Cargo.toml">provider</a> and <a href="../files/sdk/examples/story-probe/catalog/Cargo.toml">offline verifier</a>
+have separate workspaces and lockfiles. Build from a GateKit checkout.
+Set <code>CARGO_TARGET_DIR</code> to a fresh absolute output directory. Keep
+journals and observations in a separate research directory.</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo fmt --check --manifest-path sdk/examples/story-probe/Cargo.toml
+cargo clippy --locked --offline --manifest-path sdk/examples/story-probe/Cargo.toml --all-targets -- -D warnings
+cargo test --locked --offline --manifest-path sdk/examples/story-probe/Cargo.toml
+cargo build --release --locked --offline --manifest-path sdk/examples/story-probe/Cargo.toml
+cargo test --locked --offline --manifest-path sdk/examples/story-probe/catalog/Cargo.toml
+cargo build --release --locked --offline --manifest-path sdk/examples/story-probe/catalog/Cargo.toml
+cargo build --release --locked --offline -p gatekit-session --features packages,cli --bin gatekit-validate</code></pre></div>
+<p>For a variant add <code>--features FEATURE</code> to the provider’s test, build and
+Clippy commands before any <code>--</code>. Select one top-level feature at a time.
+<code>equipment</code> is an internal dependency. Combining plans can prevent startup.</p>
+<p>Build the chosen feature plan with Cargo. From the project directory,
+create <code>package</code> and copy the selected release DLL into it as
+<code>Example_StoryProbe.dll</code>. <a href="../files/sdk/examples/story-probe/gatekit.toml">gatekit.toml</a> declares this
+externally compiled entry. Use the same directory for these commands.
+Replace <code>Lab</code> with the selected private profile.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit package
+gatekit validate dist/Example_StoryProbe-1.0.0.gkm
+gatekit -p Lab packages install dist/Example_StoryProbe-1.0.0.gkm
+gatekit -p Lab packages enable example/story-probe
+gatekit -p Lab --json run --renderer vulkan --develop --inactive --mute --continue
+gatekit -p Lab --json status</code></pre></div>
+<p>Use <code>--continue</code> only when it selects the verified copy. Choose <code>--menu</code>
+for required in-game module review. Compare with a disabled-package
+control and repeat separately on <code>--renderer dx11</code>. After each run,
+request <code>gatekit -p Lab stop</code>, verify actual process exit, inspect Host
+cleanup and compare the LSV hash. Disable the package after testing.</p>
+<p>To replace a build of the same version while the profile is stopped, use
+the following command in place of <code>packages install</code>.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit -p Lab packages redeploy example/story-probe --from dist/Example_StoryProbe-1.0.0.gkm</code></pre></div>
+<p>Activation errors distinguish ABI (1), launch, route or binary identity
+(2), import or call site (3), duplicate initialization (4), registration
+(5), trapped panic (6) and incompatible experiments or Host capabilities (7).</p>
+<h3 id="read-a-launch"><a class="doc-anchor" href="#read-a-launch">§</a>Read a launch</h3>
+<p>Find <code>GameView/Workspace/GateKit/Player/Mods/example/story-probe/plugin.log</code>
+in the selected profile. Match the <code>armed</code> record and
+<a href="../files/crates/session/fixtures/stock-bin-27290467.sha256">image hashes</a>
+to independent launch data. Pass the following keys in order.</p>
+<div class="example-wrap"><pre class="language-text"><code>story-catalog export DIRECTORY IMAGE TOKEN PROFILE PIN PID BORN
+story-catalog MODE LOG IMAGE TOKEN PROFILE PIN PID BORN</code></pre></div>
+<p><code>IMAGE</code> is <code>bg3.exe</code> or <code>bg3_dx11.exe</code>. Use the 32-digit hexadecimal
+Player token, profile ID, 64-digit package content SHA-256, decimal PID
+and exact decimal process creation FILETIME. The Manager run label is
+separate. <code>LOG</code> accepts the exported JSONL or the directory containing
+the journal. Directory input joins <code>plugin.previous.log</code> and <code>plugin.log</code>
+when necessary. Require a matching launch and consecutive complete
+records within 1 MiB. Check <code>reload_observed</code> and <code>observed_shutdown</code>
+separately. A final record alone cannot confirm exit.</p>
+<p>The provider reserves exclusive eight-byte <a href="../files/sdk/rust/bindings.rs">bindings</a>
+for <code>COsiris::GetFunctionMappings</code> and <code>COsiris::Event</code>. Deferred work
+also uses <code>ResetEventParaScratch</code> after the original returns. Confirm
+the renderer, loaded DLL, original export, call site, protection and
+owner. Forward the original once. Restore only a slot still owned by
+the provider. See <a href="../runtime_notes/index.html#story-dispatch">story dispatch</a>.</p>
+<ul>
+<li>Each mapping invalidates its predecessor, including on failure.
+Check name, handle, arity, tags, owner and mapping thread while the
+row is valid. Intermediate <code>loading_mappings</code> can precede one gameplay
+start. Host worlds and story mappings have independent counters.</li>
+<li>Event observations precede the original call. Up to eight samples per
+event and generation enter a queue of 128 owned records. Inspect
+<code>busy</code>, <code>stale</code>, <code>queue_full</code> and <code>closed</code> drops. <code>notify_deferred</code>
+leaves the record queued. Neither silence nor dispatch proves an effect.</li>
+<li>For <code>LevelGameplayStarted</code> require the exact two arguments, zero
+editor flag, matching thread and a zero result. Recheck owner, server,
+world, story data, adapter, registry and allocator before each query
+and after the sample. Accept one user, a host identifier ending in a
+nonzero UUID, <code>IsPlayer = 1</code>, a nonempty region and finite coordinates.
+The selected client actor may differ from this host.</li>
+<li>Copy borrowed outputs immediately. The <a href="../files/sdk/examples/story-probe/src/queries.rs">query adapter</a>
+restores owned arguments and unlinks each node before destruction,
+including after a failed query. See <a href="../runtime_notes/index.html#osiris-descriptors">descriptor ownership</a>.
+A declined result cannot stand in for zero or absence.</li>
+</ul>
+<h4 id="send-one-action"><a class="doc-anchor" href="#send-one-action">§</a>Send one action</h4>
+<p>Use the <a href="../reload/index.html#run-a-package-experiment">developer channel</a>
+for builds that accept selectors. Discover the target first.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;run&quot;,&quot;args&quot;:[&quot;example/story-probe&quot;]}
+{&quot;op&quot;:&quot;results&quot;}</code></pre></div>
+<p>Match the session, package ID, revision, package generation and local world.
+Call <code>run</code> again with the complete returned target object and the numeric
+selector as its two arguments. Check the ticket and <code>results</code> for delivery,
+then replay the provider journal for completion. A request has one
+opportunity at a qualified scratch reset and expires after ten seconds.
+Wait for the required observation before proceeding. End the experiment
+on withdrawal, refusal, a changed world or an incomplete step.</p>
+<h3 id="basic-level-equipment"><a class="doc-anchor" href="#basic-level-equipment">§</a>Basic Level equipment</h3>
+<p>Start with the <a href="../files/sdk/examples/story-probe/fixtures/basic-level.json">Basic Level fixture</a>.
+Run <code>story-catalog audit &lt;BG3 Data&gt;</code> against the original game files.
+Compare the pinned non-Honour banks, file digests, <a href="../files/sdk/examples/story-probe/src/kit.rs">17 templates</a>,
+inherited stats, GR2 assets and stock material. <code>scroll_sets</code> groups the
+scrolls by spell school. The audit rejects relevant patch overrides. Check actual ownership,
+equipment slots and rendered geometry in the session.</p>
+<p>Use the <code>inventory</code> feature and replay mode for the read-only control.
+The first mapping must match the player, region and signatures.
+Require <code>host.inventory.completed</code> separately from <code>host.completed</code>,
+all 17 counts and the original Dagger and Revivify instances. For each
+positive count the provider checks one representative, its template
+and top-level owner. Stack members and nested bag placement remain unresolved.</p>
+<div class="table"><table><thead><tr><th>Feature</th><th>Replay mode</th><th>Expected slots in order</th></tr></thead><tbody>
+<tr><td><code>shield-experiment</code></td><td><code>shield</code></td><td>Melee Offhand Weapon</td></tr>
+<tr><td><code>crossbows</code></td><td><code>crossbows</code></td><td>Ranged Main Weapon, Ranged Offhand Weapon</td></tr>
+<tr><td><code>shield-and-crossbows</code></td><td><code>shield-and-crossbows</code></td><td>Both ranged slots, then Melee Offhand Weapon</td></tr>
+</tbody></table>
+</div>
+<p>These builds start automatically on a matching first inventory. Before
+each <code>TemplateAddTo</code> require a zero count. Match <code>TemplateAddedTo</code> to
+the template and holder, then verify count one, instance and owner
+before <code>Equip</code>. Match <code>Equipped</code> and check the exact instance with
+<code>GetEquippedItem</code>. Only a matching event advances a pending command.
+Events can arrive inside a call. Require distinct ordinary and +1 hand
+crossbows and recheck both after the shield. The engine selects the slots.
+Compare actual transforms and frames separately.</p>
+<h4 id="scroll-sets"><a class="doc-anchor" href="#scroll-sets">§</a>Scroll sets</h4>
+<p>Build with <code>scrolls</code>. Use a fresh process per selector. Require <code>scrolls-ready</code> in world 1, local control and closed
+menus. Each group keeps the original Revivify.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th>Add once each</th><th>Spell schools</th></tr></thead><tbody>
+<tr><td>1</td><td>Fireball, Ray of Sickness, Feather Fall</td><td>Evocation, Necromancy, Transmutation</td></tr>
+<tr><td>2</td><td>Mage Armour, Grease, Detect Thoughts</td><td>Abjuration, Conjuration, Divination</td></tr>
+<tr><td>3</td><td>Charm Person, Invisibility</td><td>Enchantment, Illusion</td></tr>
+</tbody></table>
+</div>
+<p>Verify <code>scrolls-added</code> before changing inventory. Require distinct owned
+instances, one per added template. Quickload the original copy,
+replay <code>scrolls</code> and require the original inventory, <code>restored = true</code>,
+<code>ready = false</code> and removal of the added items.</p>
+<h4 id="temporary-actor"><a class="doc-anchor" href="#temporary-actor">§</a>Temporary actor</h4>
+<p>Use the <code>staging</code> feature and replay mode first. Verify the controlled
+host and a finite safe candidate
+within four horizontal units of the search origin. <code>actor-experiment</code>
+automatically requests one temporary <code>CreateAt</code>. Match the returned UUID
+to <code>EnteredLevel</code> and the private <code>EntityEvent</code> marker. Require <code>Verifying</code>
+for template, stage, level and placement. Quickload and use <code>actor</code> replay
+to check <code>Restored</code> with <code>Exists = 0</code> for that UUID. This establishes
+absence in the restored world only.</p>
+<h4 id="two-actors-with-the-same-dagger-template"><a class="doc-anchor" href="#two-actors-with-the-same-dagger-template">§</a>Two actors with the same dagger template</h4>
+<p>Use <code>paired-daggers</code> and check <code>daggers-ready</code>. The hero must already
+hold the original Dagger in the melee main hand. Issue selector 1 once.
+Verify the temporary actor as above and require a distinct, uncontrolled
+non-player character. Match the new Dagger’s grant and equip events to
+that actor. Require <code>daggers-equipped</code> and two distinct item UUIDs with
+the same template. Compare active sets and attachments with the
+<a href="../paired_gear/index.html">paired gear observer</a>.
+After quickload use <code>daggers</code> to check absence of both temporary UUIDs
+and restoration of the hero’s inventory and equipped Dagger.</p>
+<h3 id="scenes-and-the-tutorial"><a class="doc-anchor" href="#scenes-and-the-tutorial">§</a>Scenes and the tutorial</h3><div class="example-wrap"><pre class="language-text"><code>story-catalog scene SAVE
+story-catalog actors DATA
+story-catalog campaign DATA
+cargo run --offline --locked -p gatekit-tadpole --example portrait_trace -- snapshot SAVE</code></pre></div>
+<p>Supply the LSV copy for <code>SAVE</code>. Compare the campaign, party and digest.
+In a one-member party use <code>members[owner].actor_uuid</code> from the portrait
+snapshot for the gameplay UUID. Compare it with <code>GetHostCharacter</code>.
+A composition owner, template or portrait alone cannot select a player.</p>
+<p>Use <code>dialogue</code> to inspect Basic Level (<code>dialogue</code> replay) or
+<code>TUT_Avernus_C</code> (<code>tutorial</code> replay). For tutorial modes append the
+independently verified host UUID after <code>BORN</code>. This also applies to
+<code>staging</code> on the nautiloid and to <code>guide</code>, <code>entry-ready</code> and <code>entry</code>.</p>
+<ul>
+<li>Verify existence, character type, template and stage before reading
+region or position. Check <code>QRY_StartDialog/3</code> and its definition against
+the current nodes and identity adapter. A missing <code>shape_match</code> leaves
+the question open. A matching shape grants no permission to call it.</li>
+<li>Use <code>guide-check</code> with the <a href="../files/sdk/examples/story-probe/fixtures/nautiloid.json">nautiloid fixture</a>.
+Replay <code>guide</code> and require a living, mobile local player outside combat,
+forced turn-based mode and the trigger. Check the candidate is inside.
+Eligibility cannot establish that the one-shot story guard is unused.</li>
+<li>For <code>guide-entry</code> verify <code>entry-ready</code>, position, control and speaker
+availability. Selector 1 requests <code>TeleportToPosition</code> for the hero
+alone. Match <code>EnteredTrigger</code>, <code>DialogStarted</code>, <code>DialogActorJoined</code> and
+<code>DialogEnded</code> to the hero, trigger, resource and instance. Confirm
+trigger membership and actual movement separately. After quickload,
+verify <code>entry</code> and check the original position, control and release.
+A restored world can follow an interrupted dialogue.</li>
+</ul>
+<h4 id="story-query-entry"><a class="doc-anchor" href="#story-query-entry">§</a>Story query entry</h4>
+<p>For an existing Tadpole observation, join the single pre-call hit and its
+marker to the <code>entry-ready</code> report and mapping thread.</p>
+<div class="example-wrap"><pre class="language-text"><code>story-catalog query HIT MARKER PREFLIGHT THREAD</code></pre></div>
+<p>Verify launch identity independently. Inspect <code>mapping_thread_in_preflight</code>,
+<code>links_complete</code>, <code>coverage_complete</code> and <code>stack_complete</code> separately.
+The <a href="../files/sdk/examples/story-probe/catalog/src/replay/query.rs">verifier</a> follows only captured links.
+Never infer a list stride or follow a borrowed pointer after resume.
+See <a href="../runtime_notes/index.html#osiris-query-conversion">Osiris query conversion</a>.
+A pre-call record cannot establish the return value or a dialogue start.</p>
+<h3 id="volo"><a class="doc-anchor" href="#volo">§</a>Volo</h3><div class="example-wrap"><pre class="language-text"><code>story-catalog volo DATA
+story-catalog volo-route DATA
+story-catalog answers DATA</code></pre></div>
+<p>Check the two stock dialogue resources, graph IDs, timeline, speaker
+roles and flag conditions. The route resolves localized labels against
+the Russian base archive. Confirm current assignments in the actual
+world. A resource or global flag alone cannot establish a reachable
+branch. See <a href="../runtime_notes/index.html#dialog-signatures">dialog signatures</a>.</p>
+<h4 id="arrival-and-interaction"><a class="doc-anchor" href="#arrival-and-interaction">§</a>Arrival and interaction</h4>
+<p>For each Volo build use the same-named replay mode. Start with <code>volo-check</code>
+on the Basic Level copy. Verify both <a href="../files/sdk/examples/story-probe/fixtures/volo.json">original positions</a>,
+the campaign, 17 counts, stage, templates and two clear research flags.
+Confirm the hero is controlled, both actors mobile, out of combat and
+unreserved, and the nearby candidate valid. Volo starts in <code>WLD_Main_A</code>.
+Repeat the observation after quickload.</p>
+<p><code>volo-arrival</code> permits selector 1 after a positive preflight. Confirm
+<code>TeleportTo</code> and then both actors’ positions, templates and loaded
+region. Require both measured separation and game distance within the
+placement radius. Check <code>arrival.restored</code> after quickload.</p>
+<p>For <code>volo-interaction</code> replay each step before proceeding.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th>Required observation</th></tr></thead><tbody>
+<tr><td>1</td><td><code>Arrived</code> with the independent placement checks</td></tr>
+<tr><td>2</td><td><code>Scrolls</code> with group 1 and the original Revivify</td></tr>
+<tr><td>3</td><td><code>Before</code> with inventory, both speakers, flags, control and distance checked</td></tr>
+<tr><td>4</td><td><code>After</code> following one ordinary player interaction with the identified actor</td></tr>
+</tbody></table>
+</div>
+<p>Verify the input target independently. Check default and Osiris assignments,
+speaker reservations, current resources and roles separately. A declined
+query has no accepted output. Match <code>DialogStartRequested</code> to both UUIDs,
+then a start and both joins to one instance. Nested signals may return
+first. The <a href="../files/sdk/examples/story-probe/src/conversation.rs">event verifier</a> accepts at most 32
+signals. The fourth join argument is a speaker index. The fourth leave
+argument is <code>InstanceEnded</code>. Match exits by actor. Require an end signal
+and live release separately. Quickload and check <code>Restored</code>.</p>
+<h4 id="two-scenes"><a class="doc-anchor" href="#two-scenes">§</a>Two scenes</h4>
+<p><code>volo-dialog</code> asks the stock two-speaker query for fixed resources.
+It bypasses campaign selection. Follow selectors 1–3 above, skip the
+manual interaction and continue only after each condition is satisfied.</p>
+<div class="table"><table><thead><tr><th>Selector</th><th>When to send</th><th>Require</th></tr></thead><tbody>
+<tr><td>4</td><td><code>Before</code> with both actors and four scrolls</td><td><code>OrdinaryRequested</code> and a true story result</td></tr>
+<tr><td>5</td><td>Ordinary start and both joins</td><td><code>OrdinaryActive</code> with both live speakers on the same instance</td></tr>
+<tr><td>6</td><td>Natural end of ordinary dialogue</td><td><code>OrdinaryEnded</code> with control restored and both speakers released</td></tr>
+<tr><td>7</td><td>Following a verified release</td><td><code>OperationRequested</code> and a true story result</td></tr>
+<tr><td>8</td><td>Operation start and both joins</td><td><code>OperationActive</code> with both live speakers on the new resource</td></tr>
+<tr><td>9</td><td>Natural exit without surgery</td><td><code>OperationEnded</code> with both speakers released and control restored</td></tr>
+</tbody></table>
+</div>
+<p>Check the original and cinematic actors and four scrolls at
+each camera cut. Check retirement and return of world models after the
+scene. Never complete surgery. Quickload and verify both original actors,
+inventory, flags and positions. <code>Restored</code> can follow a failed request.
+<code>interaction.complete</code> requires both active scenes, both releases and
+the subsequent verified reload.</p>
+<h4 id="rehearse-the-guarded-branch"><a class="doc-anchor" href="#rehearse-the-guarded-branch">§</a>Rehearse the guarded branch</h4>
+<p>Only <code>volo-rehearsal</code> accepts selector 10, once between 6 and 7. It
+changes two global flags and can trigger other story effects. Require
+<code>Prepared</code> with <code>[0,0,0] → [1,0,0] → [1,1,0]</code> for Researching, Researched
+and the hero’s <code>GLO_Volo_StartON</code>. Check each flag name and value before
+and after each request and the unchanged digest of participants,
+inventory and dialogue checks. On a partial result reload the original
+copy. Never invert the flags or retry.</p>
+<p>Use <code>volo-route</code> to match each available answer to the graph. Stop at
+node prefix <code>18a5b916</code> (phase 46) and quickload before another answer.
+Continuing can reach <code>4a2835dc</code> and set StartON. After interrupting an
+active scene require <code>operation_active</code> and <code>flags_restored</code>, with
+<code>operation_released</code> and <code>complete</code> false. Do not send selector 9
+for an interruption.</p>
+<h4 id="check-the-dialogue-controls"><a class="doc-anchor" href="#check-the-dialogue-controls">§</a>Check the dialogue controls</h4>
+<p>The <code>answers</code> audit reads keyboard and controller pages and the shared
+template from stock <code>Game.pak</code>. Compare an inactive sample, two answer
+sets on one instance and a closed control. Verify the UI lock, owning
+player, speakers, instance, <code>ShowAnswers</code>, <code>ContinueAnswer</code>, source
+collection, row <code>Enabled</code> and actual visibility. A highlighted row,
+color or list index cannot identify an available choice. Compare with
+<a href="../host_ui/index.html#check-a-dialogue-answer">Host UI</a> and the
+<a href="../paired_gear/index.html#inspect-a-dialogue-answer-collection">Tadpole dialogue observer</a>.</p>
+<h4 id="match-a-recorded-answer-to-its-graph"><a class="doc-anchor" href="#match-a-recorded-answer-to-its-graph">§</a>Match a recorded answer to its graph</h4><div class="example-wrap"><pre class="language-text"><code>story-catalog answer DATA REPORT SAMPLE EXPORT NODE</code></pre></div>
+<p>Use the exact active <code>volo-dialog</code> or <code>volo-rehearsal</code> report bytes,
+the corresponding <code>paired_gear --dialogue</code> sample and the complete
+launch export. Derive the full node UUID from <code>volo-route</code>. Compare
+<code>b960876e-bf66-92fb-f55c-41c39152798b</code> and
+<code>bb90f8f8-d9df-4985-4c1b-3bd3c5604612</code> with their actual answer sets.</p>
+<p>Verify the journal prefix, world, hero, roles, resource and instance.
+The verifier compares exact Russian UTF-8 <code>BodyText</code> lengths and
+digests, preserving markup. Only <code>observed</code> identifies a unique enabled
+entry with <code>ShowAnswers</code>. A shared continue object takes precedence over
+<code>hidden</code>. Inspect <code>missing</code>, <code>disabled</code> and <code>ambiguous</code> separately.
+No result authorizes input or proves its effect.</p>
+<h4 id="wilderness-camp-control"><a class="doc-anchor" href="#wilderness-camp-control">§</a>Wilderness camp control</h4><div class="example-wrap"><pre class="language-text"><code>story-catalog camp DATA SAVE SHA256
+story-catalog camp-check LOG IMAGE TOKEN PROFILE PIN PID BORN DATA SAVE SHA256</code></pre></div>
+<p>Compare the independently hashed LSV with the stock GustavX module
+UUIDs, MD5s and Version64 values. Check mod markers separately. Compare
+active <code>StorySave.bin</code> facts for <code>story.members</code>, assignments and flags.
+Party membership, grove assignment and camp registration are independent.
+After rescue, confirm Volo’s actual camp assignment and dialogue.
+Researching also needs a qualifying long rest for Researched.</p>
+<p>Build <code>camp-check</code> for the read-only runtime comparison with one local
+Astarion in <code>WLD_Main_A</code>. Check the campaign, positions, roles, inventory,
+registrations and flag values before and after quickload. Eligibility
+alone cannot establish which dialogue a player will reach.</p>
+<h4 id="run-offline-fixtures"><a class="doc-anchor" href="#run-offline-fixtures">§</a>Run offline fixtures</h4><div class="example-wrap"><pre class="language-text"><code>cargo test --locked --offline --manifest-path sdk/examples/story-probe/catalog/Cargo.toml -- --ignored FILTER</code></pre></div>
+<p>Use a test name for <code>FILTER</code>. Set <code>GATEKIT_BG3_DATA</code> to the stock Data
+folder for <a href="../files/sdk/examples/story-probe/catalog/src/scene/answers.rs">answer controls</a>,
+<a href="../files/sdk/examples/story-probe/catalog/src/scene/controls.rs">scene roles</a> and
+<a href="../files/sdk/examples/story-probe/catalog/src/scene/route/labels.rs">localized guards</a>. The grove check
+also requires <code>GATEKIT_CAMP_A</code> and <code>GATEKIT_CAMP_A_SHA256</code>.
+<code>same_camp_state</code> compares that copy to <code>GATEKIT_CAMP_B</code> and
+<code>GATEKIT_CAMP_B_SHA256</code>. For <a href="../files/sdk/examples/story-probe/catalog/src/scene/route/observed.rs">captured_boundary</a>
+set <code>GATEKIT_DIALOGUE_REPLAY</code>, <code>GATEKIT_DIALOGUE_SAMPLE</code> and
+<code>GATEKIT_DIALOGUE_JOURNAL</code> to the paths of the report, sample and export.</p>
+</div></details></section></div></main></body></html>

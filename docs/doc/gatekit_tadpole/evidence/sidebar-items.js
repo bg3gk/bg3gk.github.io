@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["describe","manifest","verify"],"struct":["Entry","Manifest"]};

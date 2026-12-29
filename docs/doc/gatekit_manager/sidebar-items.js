@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["BUILD_WARNING"],"enum":["SaveImage"],"fn":["avatar","branding","check_profile","execute","execute_observed","main","mod_artwork","mod_banner","monogram","package_impact","recover_installation","resolve_profile","save_artwork","validate"],"mod":["desktop","layout","storage"],"struct":["Cancellation","SaveArtwork"]};

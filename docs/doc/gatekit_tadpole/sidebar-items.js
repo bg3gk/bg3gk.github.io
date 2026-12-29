@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["error"],"mod":["analysis","api","assembler","candlekeep","captures","codegen","conditions","debugger","decompiler","evidence","explain","exports","ffi","file","freeze","inspect","jobs","layouts","location","memory","numbers","pe","protocol","replacement","scalar","scanner","scans","signatures","stacks","symbols","traces"],"type":["Result"]};

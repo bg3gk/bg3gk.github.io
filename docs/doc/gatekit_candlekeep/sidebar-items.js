@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"mod":["research"],"struct":["Binding","BindingEvidence","Candidate","Change","Image","IndexReport","Location","Note","PortableSummary","RenameConflict","Store","Symbol"],"type":["Result"]};

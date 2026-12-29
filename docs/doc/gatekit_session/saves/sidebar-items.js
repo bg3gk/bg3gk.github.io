@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["PLAYER","VIEW"],"fn":["archive_digest","archive_path","campaign","local_data","metadata","previous","recovery","save_source","shared","slot","stamp"],"mod":["modules"],"struct":["Protection","SaveRevision","SaveSource"]};

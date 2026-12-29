@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["LIMIT"],"enum":["Channel"],"fn":["descriptor_identity","descriptor_name","identify"],"mod":["tasks"],"struct":["Client","Identity","Notifications","Server","Wake"]};

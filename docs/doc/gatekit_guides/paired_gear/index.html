@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Observe paired actors on a client"><title>gatekit_guides::paired_gear - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module paired_gear</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module paired_<wbr>gear</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#observe-paired-actors-on-a-client" title="Observe paired actors on a client">Observe paired actors on a client</a><ul><li><a href="#inspect-a-dialogue-answer-collection" title="Inspect a dialogue answer collection">Inspect a dialogue answer collection</a></li><li><a href="#inspect-local-players-and-input-assignments" title="Inspect local players and input assignments">Inspect local players and input assignments</a></li><li><a href="#compare-recorded-observations" title="Compare recorded observations">Compare recorded observations</a></li><li><a href="#evidence-and-limits" title="Evidence and limits">Evidence and limits</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>paired_<wbr>gear</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="observe-paired-actors-on-a-client"><a class="doc-anchor" href="#observe-paired-actors-on-a-client">§</a>Observe paired actors on a client</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><code>paired_gear</code> reads an isolated Steam 27290467 client. Run
+the <a href="../story_probe/index.html#two-actors-with-the-same-dagger-template">paired Dagger experiment</a>
+first. Use one of the complete JSON reports from <code>story-catalog</code> and
+the absolute path of the named profile. Never substitute a previous
+session’s report. A live renderer and its original private view are
+required for these reads.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>cargo test --offline --locked -p gatekit-tadpole --example paired_gear
+cargo build --offline --locked -p gatekit-tadpole --example paired_gear
+&amp; &quot;$env:CARGO_TARGET_DIR/debug/examples/paired_gear.exe&quot; $profile $equippedReport</code></pre></div>
+<ol>
+<li>With only Story Probe selected, use a <code>daggers-equipped</code> report
+before and after switching to melee, drawing and sheathing. Save the
+complete output for each state. Match observations to frames and
+the active camera separately.</li>
+<li>After quickloading the original archive, obtain the <code>daggers</code> report
+from the same process. Pass its path instead of <code>$equippedReport</code>.
+Require the hero and original Dagger UUIDs in the current client and
+neither temporary UUID in its occupied UUID rows.</li>
+<li>Repeat the experiment separately with the mod enabled. Resolve both
+actor and item UUIDs anew for every session.</li>
+</ol>
+<h3 id="inspect-a-dialogue-answer-collection"><a class="doc-anchor" href="#inspect-a-dialogue-answer-collection">§</a>Inspect a dialogue answer collection</h3>
+<p>The <a href="../files/crates/session/src/client/dialogue.rs">bounded client reader</a> also
+supports the Host’s <a href="../host_ui/index.html#retail-view-model">one-shot developer observation</a>.
+That surface needs no story package. The experiment below adds the
+independent story identity and journal checks for a specific dialogue.</p>
+<p>Use the <a href="../story_probe/index.html#check-the-dialogue-controls">Story Probe dialogue experiment</a>
+on an isolated copy. Save a complete <code>volo-dialog</code> or <code>volo-rehearsal</code>
+report from the current launch. Supply the absolute named profile
+and that report. The command never selects a reply.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>&amp; &quot;$env:CARGO_TARGET_DIR/debug/examples/paired_gear.exe&quot; --dialogue $profile $report</code></pre></div>
+<ul>
+<li>Use <code>Before</code> after selector 3, <code>OrdinaryEnded</code> after 6, <code>Prepared</code>
+after 10 or <code>OperationEnded</code> after 9 as quiet controls. They require
+an empty dialogue registry. A rejected control is inconclusive.</li>
+<li>Use <code>OrdinaryActive</code> after 5 or <code>OperationActive</code> after 8. Keep the same
+report only while the instance, mapping and participants remain current.
+Acquire a fresh observation after changing the answer set. Never repeat
+a story command to collect a second view of the same instance.</li>
+<li>The observer recovers the launch from the private two-file package
+journal. It checks the selector sequence, Host world, campaign, actor
+pair, dialogue signals, story generation and current speaker queries.
+Further interaction steps, a quickload or a changed journal during
+collection invalidate the window. Only the first mapping is supported.</li>
+<li>In the client, compare the current UUID rows and a unique dialogue map
+key with the instance number in both the ECS component and view model.
+The only local player’s <code>SelectedCharacter</code> must match the hero entry
+in the character registry and its entity handle. Its
+<code>PlayerCharacterProperties.ActiveDialogue</code> must match the independent
+dialogue registry, including absence for quiet controls.
+Both reads must agree. This is a bounded sample without the UI lock.
+It can miss intermediate changes and cannot prove thread ownership.</li>
+<li>In <code>client.dialogue.model</code>, compare <code>ShowAnswers</code>, the <code>Answers</code>
+collection, <code>AnswerIdx</code>, <code>Enabled</code>, highlights and <code>BoundEvent</code> with a
+contemporaneous frame. <code>ContinueAnswer.binding</code> can be <code>absent</code>,
+<code>separate</code> or <code>shared</code>. The last case records the collection index
+and marks the matching object with <code>is_continue</code>. Treat that reply as
+ambiguous even if the list still has enabled, numbered entries.</li>
+<li><code>body</code> records the byte length and SHA-256 of the UTF-8 BodyText
+property without its terminator. Only an exact localization handle
+appears as <code>body.handle</code>. For localized text, use the
+<a href="../story_probe/index.html#match-a-recorded-answer-to-its-graph">recorded graph check</a>.
+A highlighted row need not be enabled. No field here demonstrates
+active input ownership, effective visibility or a successful command.</li>
+</ul>
+<p>For offline verification set <code>GATEKIT_BG3_BIN</code> to a stock bin folder.
+The ignored <code>stock_dialogue_names</code> test resolves property registrations,
+getter instructions and constructor table pairs in both checked images.
+Set <code>GATEKIT_DIALOGUE_REPLAY</code> and <code>GATEKIT_DIALOGUE_JOURNAL</code> to absolute
+paths of an eligible report and a complete JSONL export. The ignored
+<code>replay_boundary</code> test checks the prefix ending at the corresponding
+observation and rejects later interaction or reload, changed participants
+and a different process lifetime. These tests open no running process.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>cargo test --offline --locked -p gatekit-session --lib client::dialogue
+cargo test --offline --locked -p gatekit-tadpole --example paired_gear stock_dialogue_names -- --ignored
+cargo test --offline --locked -p gatekit-tadpole --example paired_gear replay_boundary -- --ignored</code></pre></div><h3 id="inspect-local-players-and-input-assignments"><a class="doc-anchor" href="#inspect-local-players-and-input-assignments">§</a>Inspect local players and input assignments</h3>
+<p>Use <code>$tool</code> for the <code>paired_gear</code> executable built above. Use an isolated, developer-enabled retail Host and its existing
+<code>gatekit-dev</code> connection with a loaded local world. No story package or
+other mod is required. This experiment samples a local session with a
+server. It cannot establish a guest role or grant input ownership.</p>
+<ol>
+<li>
+<p>After the gameplay state of interest is observed, send these two
+commands. Save only the complete second reply to <code>$before</code>. Preserve
+the integer process creation time. Do not round-trip it through a
+floating-point JSON parser.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;eval&quot;,&quot;source&quot;:&quot;return dev.mark(&#39;players&#39;)&quot;}
+{&quot;op&quot;:&quot;results&quot;}</code></pre></div></li>
+<li>
+<p>Read from the target named by this receipt. Use the absolute named
+profile directory. Save the entire UTF-8 JSON output to <code>$sample</code>.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>&amp; $tool --players $profile $before &gt; $sample</code></pre></div></li>
+<li>
+<p>Immediately repeat both commands on the same developer connection
+and save the second reply to <code>$after</code>. Check the interval offline.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>&amp; $tool --players-check $before $sample $after</code></pre></div></li>
+</ol>
+<p>The reader checks the profile, session, executable, digest and process
+creation time and uses two bounded client copies. The separate check
+links the exact opening file to the result and requires enclosing
+performance counter marks, the same positive Host world generation,
+continuous retained sequence numbers and no increase in reported drops.
+If the first mark aged out, the generation changed, or either read
+failed, the window is inconclusive. This cannot exclude intermediate
+changes between copies or prove which pixels were presented.</p>
+<p>Compare these witnesses separately.</p>
+<ul>
+<li><code>client.roster.players</code> is keyed by opaque ECS registration handles.
+The local-player model inherits <code>IsLocalPlayer</code>, <code>IsHost</code>, <code>PeerId</code>,
+<code>PlayerId</code> and <code>UserId</code> from the base player. The selected character
+has an independent registration and a properties object with
+<code>OwnerUserID</code>, <code>IsListening</code> and <code>ActiveDialogue</code>. A non-null active
+dialogue must belong to the current dialogue registry and carry the
+same instance number as its client component. Compare
+<code>same_user_code</code> and <code>same_character_object</code> separately. A matching
+numeric code can include an unassigned default. Pointer equality with
+<code>DialogueCharacter</code> does not establish action permission. Treat
+<code>Layout</code> and <code>IsControllerCursorActive</code> as ordinary properties.</li>
+<li><code>client.input</code> records a global switch and four engine slots. The
+paired mode branches write 1 and 0. The slot assignment path indexes
+a vector of 16-bit device codes per slot, a separate 32-bit mode code
+and a 16-bit device code. The branches distinguish codes 0 and 1 from
+3 through 10. The device code and vector can disagree. Keep each raw
+value, including negative or unassigned modes. Do not join a slot to
+a player by array order, the slot number or a coincident identifier.</li>
+<li><code>client.input.ui.selector</code> is a separate value on the UI reached
+through the verified resource manager slot. The code path for 1 uses
+a 16-bit lookup key to select a signed input slot, then searches that
+slot’s members for a controller code. The diagnostic copies these
+bindings only on that branch. <code>primary_key</code> records a separate lookup
+used when the caller supplies a zero key. Compare actual keys and
+player codes across a change in the player roster. A matching number
+alone cannot prove a viewport mapping. A value of -1 is not a slot.</li>
+<li>Compare the server user count and client link count with the roster.
+Capture keyboard and mouse, one gamepad, a second connected but
+unaccepted gamepad, two accepted users, independent character
+selections, a conversation with a listener and a return to one user.
+Change one input source at a time. Record the source as physical,
+virtual or unknown, the independent displayed layout and screen
+regions, and which player visibly responded. Repeat after reloading
+and on the other renderer. Neither a mode switch nor a device
+assignment can distinguish virtual from physical input.</li>
+</ul>
+<p>For reproducible static checks, set <code>GATEKIT_BG3_BIN</code> and run the registration test for both
+verified images. It prints the named getter references, inherited
+constructor chain, device-selection branches and addressing operands.
+The ordinary fixtures additionally cover a pending second device,
+reordered assignments, a listening character, reused pointers, an
+incomplete event sequence and a changed world in the same process.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>cargo test --locked --offline -p gatekit-tadpole --example paired_gear stock_input_and_players -- --ignored --nocapture</code></pre></div><h3 id="compare-recorded-observations"><a class="doc-anchor" href="#compare-recorded-observations">§</a>Compare recorded observations</h3>
+<p>The offline command accepts 2–64 observations in acquisition order.
+Supply the original full <code>daggers-equipped</code> JSON file first. If the
+last observation follows a quickload, include the original <code>daggers</code>
+report with <code>--restored</code>. Keep the raw bytes of both reports. Their
+SHA-256 digests must match the references recorded by the observer.
+The comparison never opens a profile or process.</p>
+<div class="example-wrap"><pre class="language-powershell"><code>$observations = &#39;melee&#39;,&#39;draw&#39;,&#39;ranged&#39;,&#39;again&#39;,&#39;stowed&#39;,&#39;restored&#39; |
+    ForEach-Object { Join-Path $folder &quot;$_.json&quot; }
+&amp; &quot;$env:CARGO_TARGET_DIR/debug/examples/paired_gear.exe&quot; --compare $equippedReport @observations --restored $restoredReport</code></pre></div>
+<p>Check the two <code>subjects</code> at every step in the order hero, temporary
+actor. The top-level <code>actors</code> and <code>daggers</code> give their UUIDs in that
+order. Within each slot, <code>previous</code> on a part points to the last step
+with the same part handle or visual address. The two reference steps
+can differ. A change of <code>source</code> and <code>target</code> alone can be an ordinary
+draw. A <code>visual_reassigned</code> link records a different part handle at a
+previously observed visual address. Check the rig and skeleton slot
+even when the resource and bone storage match. An intervening
+<code>no_parts</code> sample leaves a gap in the evidence. Reuse of an address
+does not identify the exact moment of destruction or creation.</p>
+<p>The comparison rejects duplicate input files, a changed process,
+component registration or world within a mapping, and a restored
+observation without the corresponding report. It resets the part and
+address history at quickload. Verify the file order against the
+acquisition record separately. The input hashes identify files, not
+their chronological order or authenticity.</p>
+<h3 id="evidence-and-limits"><a class="doc-anchor" href="#evidence-and-limits">§</a>Evidence and limits</h3>
+<p>The tool checks the session token, PID, process creation FILETIME,
+workspace, private executable path, supported image and SDL before
+sampling. It uses only a query and read handle and calls no engine methods.
+Treat registration RVAs from the retail component tables as candidates.
+On each verified image, compare named component slots against the retail
+tables using read-only inspection. The client anchor follows the
+<a href="../runtime_notes/index.html#reproduce-the-system-observations">system observations</a>.
+Component IDs, directory entries, field indices and strides are read
+anew from the live world.</p>
+<p>The two observations must agree on the client state, ECS handles and
+generation salts, occupied rows, slot publication, model and skeleton
+identities and attachment records. Each UUID is first matched in its
+column and then independently resolved by handle. Labels come from the
+renderer’s FixedString table. A missing label leaves the numeric ID
+available. No socket is interpreted as a direct bone index.</p>
+<p>Slot keys 3 through 6 are the candidate melee main, melee offhand,
+ranged main and ranged offhand entries. The raw weapon set, unsheath
+byte, visibility and equipment tables are independent observations.
+<code>attached</code> requires a matching Dagger instance with an actual child
+visual and reciprocal parent link. <code>requested</code> has an outstanding
+request without a published part. <code>no_parts</code>, <code>visibility_only</code>,
+<code>different_visibility_owner</code> and <code>not_observed</code> cannot establish a
+visible model. A torn identity or incomplete page stops the reading.
+No missing observation is treated as proof of a hidden or deleted item.</p>
+<p>Absolute addresses apply to the recorded process lifetime only. A
+changed tuple of visual, scene, resource, rig, bone storage and count
+can expose a replacement. Equal addresses cannot exclude allocation
+reuse. The two sets of raw visual transforms may differ as animation
+advances. They are correlated by visual address after the identity
+checks and do not constitute a single atomic pose or proof of a draw.</p>
+</div></details></section></div></main></body></html>

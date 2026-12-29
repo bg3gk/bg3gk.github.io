@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"constant":["ATTACH","CLOSE_ON_EXIT","DETACH","EXCLUSIVE_RETAIN_ON_EXIT","LIMIT","OK","REJECTED","RETAINED","UNCERTAIN","VERIFY","VERIFY_GONE"],"struct":["Binding","Declaration","Instance","Observation"],"type":["Adapter","Notify","Observer","Replace"]};

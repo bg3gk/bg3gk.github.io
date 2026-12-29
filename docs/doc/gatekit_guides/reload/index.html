@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Test and replace packages"><title>gatekit_guides::reload - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module reload</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module reload</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#test-and-replace-packages" title="Test and replace packages">Test and replace packages</a><ul><li><a href="#run-a-package-experiment" title="Run a package experiment">Run a package experiment</a></li><li><a href="#reload-in-the-running-profile" title="Reload in the running profile">Reload in the running profile</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>reload</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="test-and-replace-packages"><a class="doc-anchor" href="#test-and-replace-packages">§</a>Test and replace packages</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p><a href="../developer/index.html">Developer sessions</a> · <a href="../developer/index.html#connect-to-the-game">Connect</a> · <a href="../developer/index.html#inapi-catalog">Live help</a></p>
+<h3 id="run-a-package-experiment"><a class="doc-anchor" href="#run-a-package-experiment">§</a>Run a package experiment</h3>
+<p>In a running local world, discover a native provider subscribed to
+<code>RESEARCH</code>. Discovery does not invoke the provider. Substitute its ID
+and consult its protocol for positive 32-bit action selectors.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;call&quot;,&quot;name&quot;:&quot;run&quot;,&quot;args&quot;:[&quot;example/probe&quot;]}
+{&quot;op&quot;:&quot;results&quot;}</code></pre></div>
+<ol>
+<li>Verify <code>session</code>, <code>package</code>, <code>revision</code> (package SHA-256), <code>generation</code> and
+Host <code>world</code>. Only an explicit command can dispatch an action. Call <code>run</code>
+with the complete returned object and the numeric selector. The inspector
+validates all arguments and permits one outstanding experiment or reload.</li>
+<li>Match the queue ticket to the <code>run</code> record. The event thread rechecks the
+target, client and server. Saving, changing worlds, replacing the revision
+or withdrawing the subscription can prevent delivery.</li>
+<li><code>delivered = true</code> means the single callback returned. Verify acceptance,
+completion and restoration with the provider. Host never retries. Inspect
+the session after a lost reply before issuing another command.</li>
+</ol>
+<h4 id="compare-two-published-views"><a class="doc-anchor" href="#compare-two-published-views">§</a>Compare two published views</h4>
+<p>Choose distinct items that appear in both views. Record the session,
+epoch, world and equipment generation before reading either view.
+Compare source IDs and order only for complete publications from the
+same owner. Recheck the session and generations before marking the
+result in the inspector. A snapshot describes the published frame and
+cannot establish whether a preview is still open.</p>
+<h3 id="reload-in-the-running-profile"><a class="doc-anchor" href="#reload-in-the-running-profile">§</a>Reload in the running profile</h3>
+<p>Use the connected tool’s <code>staging.code</code> or <code>staging.catalog</code> path. Place an
+unpacked, complete package below the corresponding directory, for example
+<code>example/rule/manifest.toml</code>. Keep the installed package intact.
+Publish a finished tree before issuing the command.</p>
+<div class="example-wrap"><pre class="language-jsonl"><code>{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;reload&quot;,&quot;args&quot;:[&quot;example/rule&quot;]}
+{&quot;op&quot;:&quot;action&quot;,&quot;name&quot;:&quot;reloadCatalog&quot;,&quot;args&quot;:[&quot;example/rule&quot;]}</code></pre></div>
+<p>Send one action at a time. For <code>result.event = action</code> match
+<code>result.receipt.details.ticket</code> to the initial reply. Check <code>committed</code>
+and the revision or error under <code>details</code>. An ordinary <code>call</code> requires
+reading event history. The action receipt survives eviction from <code>results</code>
+while connected. Disconnect drops the notice and preserves publication.
+Verify the active revision if the outcome is unknown.</p>
+<p>The inspector thread verifies the package and builds the catalog. Host
+publishes at an SDL boundary. World entry, exit or a catalog change during
+preparation invalidates the candidate. Recheck world and revision before
+restaging. With no arguments <code>reload</code> prepares active staged Wasm guests
+and data patches together.</p>
+<div class="table"><table><thead><tr><th>Wasm replacement</th><th>What to check</th></tr></thead><tbody>
+<tr><td><a href="../reputation/index.html">Provider</a></td><td>Preserve every schema, signedness, policy and event-query link. Rejection preserves tokens, state and readers. Save receipts before success clears state and receipts. Rediscover tokens and reopen readers.</td></tr>
+<tr><td><a href="../files/sdk/examples/courier/lib.rs">Caller</a></td><td>Provider receipts survive.</td></tr>
+<tr><td><a href="../reputation/index.html#follow-from-wasm">Listener</a></td><td>Check the start ticket, then query package status for later deliveries. Replacement retires pending waits. Rejection preserves the active generation and stream positions.</td></tr>
+<tr><td><a href="../files/sdk/examples/bonus/lib.rs">Transform participant</a></td><td>Keep the callback and schema. Disable registration to withdraw. The next action uses the new set.</td></tr>
+</tbody></table>
+</div>
+<p>If a call traps, returns a malformed response or fails to publish a staged
+fact, the group disappears from help and existing readers end. Check the
+provider’s <code>plugin.log</code>. Reload a corrected package to start a new group.
+Other isolated handlers keep running.</p>
+<p>For a data patch put one complete GKM in
+<code>staging.code/&lt;package-id&gt;/</code>. Keep its manifest, variant, dependencies,
+schema and file inventory unchanged. Only non-native record operations
+can change. A stale player choice or a changed input to a generator
+requires a fresh resolution before launch.</p>
+<p>Subscribers must collectively read all changed record sets and each must
+acknowledge the prepare event for that attempt. If a check fails before publication,
+Host aborts the proposal and retains the active group. After publication,
+a missing commit acknowledgement leaves the consumer result unknown.
+Check the revision in the error before retrying. Verify the effect in the
+world separately. Replacing a whole native plugin, physical assets,
+native game records, schemas or contracts requires a restart.</p>
+<h4 id="replace-a-native-responder"><a class="doc-anchor" href="#replace-a-native-responder">§</a>Replace a native responder</h4>
+<p>Declare exactly one replaceable handler in the installed package using
+<code>client.respond(import, gatekit_sdk::replaceable_handler!(lamp, adjust))</code>.
+Build a separate Rust cdylib using <code>gatekit_sdk::native_responder!(lamp, adjust)</code>.
+The function must be synchronous and pure. It cannot own tasks, engine
+registrations, GPU objects or persistent state. The installed plugin keeps
+its subscriptions and owns all resources. Native code runs with the game’s
+privileges. A matching descriptor cannot establish safety.</p>
+<p>Put the finished DLL at <code>staging.code/&lt;package-id&gt;/&lt;lowercase-sha256&gt;.dll</code>.
+Call <code>reloadResponder</code> with the package ID and the 64 hexadecimal digits.
+Use <code>installed</code> as the second argument to restore the original function.
+Check the ticket’s <code>reload</code> result for the image, target and committed
+revision. A change advances both the package generation and service revision.
+Reapplying the active image preserves both. Host checks
+the digest, sole entry point, ABI, operation, phase and both complete wire
+layouts before loading. Publication fails if a call is still executing or
+the session changed. Inspect the outcome before issuing another command.</p>
+<p>The process retains each distinct loaded responder DLL until exit. The
+result reports <code>retained_images</code> and <code>mapped_image_bytes</code> when available.
+The latter sums PE image sizes, excluding dependencies and private heap
+allocations. Limits are 32 MiB per file, 32 loaded images and 128 MiB
+of mapped images per process. Reusing a digest reuses the image. Restart
+before loading another distinct image past either session limit.</p>
+<p>For an offline check, run <code>cargo run --locked --offline --example verify</code>
+in the <a href="../files/crates/host/fixtures/transform/Cargo.toml">transform fixture</a>. It builds a native provider
+and Wasm guests, then tests batch handling, isolation and recovery.</p>
+<p>In a running profile, subscribe with <code>:on fit obs</code> before switching
+responders. Match the committed revision, contributor, generation and
+response digest to a fit event. Try an incompatible candidate, reapply
+the active digest and verify the revision stayed fixed. Restore
+<code>installed</code> and verify the observed effect separately.</p>
+<h4 id="replace-a-translation-catalog"><a class="doc-anchor" href="#replace-a-translation-catalog">§</a>Replace a translation catalog</h4>
+<p><code>reloadCatalog</code> replaces the translations and their private Wasm formatters
+together. Match the staging manifest to the installed package. A new module
+restores retired formatters for that package. Other packages keep their
+previously published edits and formatter instances. Host delivers
+<code>CATALOG_CHANGED</code> on commit.
+Failed or stale replacements leave the active catalog and revision intact.
+This updates Host message queries. Rebuild the game localization archives
+and restart to change already mounted native strings.</p>
+<h4 id="verify-a-visibility-conflict"><a class="doc-anchor" href="#verify-a-visibility-conflict">§</a>Verify a visibility conflict</h4>
+<p>Use a test profile with a visibility provider and a rule that initially
+agrees with it. Start with a visible stowed bow and no saved choice.
+Record its identity and view in the <a href="../desktop/index.html#equipment-decisions">equipment inspector</a>.</p>
+<p>Stage a variant that hides the bow. Reload the rule and check the
+committed revision. Find the new <code>RangedMainHand</code> disagreement for the
+same item. Preview the rule and verify the bow remains visible. Apply
+the choice and wait for an observation with
+reason <code>Player</code> and observed visibility false. Compare the frame, then
+reset using the new receipt. Check for a fresh disagreement, observed
+visibility true and a visible bow. An empty <code>applied</code> field gives no
+evidence of a write in that generation.</p>
+<p>Restore the original Wasm file in staging and reload it. Check the commit
+and renewed agreement in the same world.</p>
+<p>Repeat on DX11 and Vulkan. Keep the actor and item fixed through each
+sequence. If the game replaces the displayed model, select the new
+instance before comparing its state. Check that reset removed the saved
+choice and left unrelated rules intact.</p>
+</div></details></section></div></main></body></html>

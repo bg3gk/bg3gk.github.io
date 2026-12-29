@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["tadpole_abi_version","tadpole_buffer_free","tadpole_request","tadpole_session_free","tadpole_session_new"],"struct":["TadpoleBuffer","TadpoleSession"]};

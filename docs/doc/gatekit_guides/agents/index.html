@@ -1,0 +1,173 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="GateKit engineering rules"><title>gatekit_guides::agents - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module agents</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module agents</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#gatekit-engineering-rules" title="GateKit engineering rules">GateKit engineering rules</a><ul><li><a href="#game-context" title="Game context">Game context</a></li><li><a href="#working-with-a-running-game" title="Working with a running game">Working with a running game</a></li><li><a href="#architecture-and-design" title="Architecture and design">Architecture and design</a></li><li><a href="#code-and-contracts" title="Code and contracts">Code and contracts</a></li><li><a href="#data-safety-and-isolation" title="Data safety and isolation">Data safety and isolation</a></li><li><a href="#repository-content" title="Repository content">Repository content</a></li><li><a href="#required-skills" title="Required skills">Required skills</a></li><li><a href="#verification-and-publication" title="Verification and publication">Verification and publication</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>agents</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="gatekit-engineering-rules"><a class="doc-anchor" href="#gatekit-engineering-rules">§</a>GateKit engineering rules</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Build a simple, flexible Baldur’s Gate 3 ecosystem that serves players,
+mod authors and researchers across diverse workflows.</p>
+<p>Before starting or resuming work, including after context compaction, read
+these rules, the <a href="../architecture/index.html">architecture overview</a> and the
+sections relevant to your task.</p>
+<h3 id="game-context"><a class="doc-anchor" href="#game-context">§</a>Game context</h3>
+<p>Across all GateKit and BG3 work, including every skill and delegated task,
+establish game context before choosing how to perform, implement, test or
+review any game operation. Apply this rule again whenever a new operation
+arises, even as a prerequisite for another task.</p>
+<ul>
+<li>Consult <a href="https://bg3.wiki/">bg3.wiki</a>, relevant unpacked game files and
+other reliable online sources. Cross-check player-facing behavior against
+the target build and active overrides. Follow links between NPCs, items,
+templates, dialogue, timelines, scripts and flags as relevant. Reuse
+prior source checks while their scope and conditions still match.</li>
+<li>Identify the target, normal interaction, prerequisites, side effects and
+observable outcome. Compare ways to reach it before choosing the simplest
+reliable route. Verify it in the intended setting.</li>
+<li>Treat source descriptions as leads for runtime behavior. If sources are
+missing or disagree, use the remaining evidence, flag material gaps and
+<a href="#bg3-research">investigate</a> uncertain steps before relying on them.</li>
+</ul>
+<blockquote>
+<p><strong>Example — changing a character’s appearance outside camp.</strong>
+One possible investigation starts with the Magic Mirror. Check who can
+use it and under what conditions → locate its template in the game files
+→ test whether a nearby copy works or trace the interaction to see if
+it can be invoked directly → verify that the intended character’s
+appearance changes and persists.</p>
+</blockquote>
+<h3 id="working-with-a-running-game"><a class="doc-anchor" href="#working-with-a-running-game">§</a>Working with a running game</h3>
+<p>Start with <a href="../inapi/index.html">InAPI</a> for programmatic reads, subscriptions
+and actions. Check local control and execution phase. Use Vulkan by default
+and group DX11 checks at the end.</p>
+<p>Prefer semantic InAPI actions. Use <a href="../inapi/index.html#check-the-input-recipient">InAPI Input</a>
+to reproduce player input while discovering how an action works or when
+input itself is under study. Check current bindings and the recipient.
+Keep input simulation out of semantic commands.</p>
+<p>Subscribe before acting, dispatch once and confirm the effect on the same
+target with a separate read. Release readers and temporary rules.
+Use screenshots only to verify visuals or document a gap. If a read,
+signal or action is missing, follow <a href="#bg3-research">BG3 research</a>.</p>
+<h3 id="architecture-and-design"><a class="doc-anchor" href="#architecture-and-design">§</a>Architecture and design</h3>
+<ul>
+<li>Favor results and freedom to experiment. Every abstraction, restriction,
+procedure, approval, check, test or required artifact must solve a real problem.
+Weigh their combined cost. Remove redundant work, automate recurring
+checks and challenge rules that obstruct useful alternatives.</li>
+<li>Follow agreed decisions. Propose simpler or better designs, explaining
+benefits, trade-offs and affected components. Get explicit user approval
+before changing or departing from a decision. Update the design accordingly.
+Decide routine details independently.</li>
+<li>Design for current needs. Balance correctness, performance, reliability,
+maintenance and transition cost. Reuse working mechanisms.</li>
+<li>Replace retired interfaces directly. Remove obsolete branches, tests,
+fixtures, generated output and historical comparisons. Preserve user data,
+regression fixtures, machine code, build identities, access conditions,
+limits and supporting evidence.</li>
+</ul>
+<h4 id="shared-improvements"><a class="doc-anchor" href="#shared-improvements">§</a>Shared improvements</h4>
+<p>Agents can suggest improvements to InAPI (including Input), Tadpole and
+Candlekeep in the usual handoff. Describe the task, friction and expected
+gain. Weigh ease of use, speed, reliability and reuse across mods against
+maintenance. Prefer extending existing mechanisms.</p>
+<p>Evaluate suggestions during the work or at handoff. Implement and verify
+worthwhile changes without asking again. Briefly report the benefit and
+checks, or explain why a suggestion was declined.</p>
+<p>If the improvement needs a substantial investigation of its own or would
+displace the main goal, record it as a separate task and continue the main
+work. Flag any blocked requirement explicitly.</p>
+<h3 id="code-and-contracts"><a class="doc-anchor" href="#code-and-contracts">§</a>Code and contracts</h3>
+<ul>
+<li>Write all first-party executable code in Rust, including embedded code,
+guests, mods, UI, localization, tools, builds, generators, examples and
+tests. Keep data declarative. Remove superseded runtimes and scripts.
+Adding or retaining any non-Rust bridge requires explicit user approval.
+Explain why Rust falls short and how the bridge is limited.
+Preserve unmodified dependencies, required notices and game resources.</li>
+<li>Pin stable toolchains and dependencies. Verify external inputs. Keep
+Manager self-contained inside or outside the game folder and developer
+tools optional.</li>
+<li>Keep GateKit formats and schemas unversioned until the first stable
+release is published. Assign first versions then. Replace drafts directly
+without migrations or fallback readers. Retain required external fields
+and package versions. Keep a stable, versioned, language-neutral ABI with
+declarative headers and binary safety checks.</li>
+<li>Keep experiments and private typed operations local. Generate shared
+bindings and metadata from exported contracts when useful.</li>
+<li>Research may use temporary triggers, synthetic input and indirect
+observations. Key bindings can change. Verify effects independently and
+document uncertainty.</li>
+<li>Bind each production operation to verified engine commands, events and
+results. Check target, generation, lifecycle phase and outcome. Research
+missing commands or signals. Never ship experimental shortcuts or
+heuristic workarounds.</li>
+<li>Never infer completion from delays, frame counts, polling, retries or
+timeouts. Use bounded, non-blocking checks of authoritative state or
+completion as needed. Never block game or presentation threads waiting
+for progress.</li>
+<li>Report unavailable operations or unknown outcomes when evidence falls
+short. Update contracts and test missing, delayed and stale notifications.</li>
+</ul>
+<h3 id="data-safety-and-isolation"><a class="doc-anchor" href="#data-safety-and-isolation">§</a>Data safety and isolation</h3>
+<ul>
+<li>Explicit installation, deployment or enablement establishes intent.
+Prevent data loss, unsafe extraction, accidental replacement and corrupt
+downloads. Add no signatures, ownership proofs, repeated hash approvals
+or other trust workflows unless requested.</li>
+<li>Use physical paths. Confine mutable profile reads and writes to the selected
+folder on any supported volume. Never substitute drives or profiles, change parent
+permissions or scatter state across Windows, store or game directories.
+Share only verified immutable resources.</li>
+<li>Reuse a few named test profiles. Keep builds disposable. Measure allocated
+space including ignored files and shared links. Bound caches, logs and
+captures. Check ownership, paths, links and active writers before cleanup.</li>
+</ul>
+<h3 id="repository-content"><a class="doc-anchor" href="#repository-content">§</a>Repository content</h3>
+<ul>
+<li>Reserve <code>LICENSE</code> for the project. List dependencies, licenses and links
+where available in one <code>THIRD_PARTY.md</code> per project or distribution,
+appending required notices once when packaging.</li>
+<li>Keep GateKit rules and guides mod-independent. Keep product instructions,
+mod settings and shortcuts in their own projects. Reserve shared GPUI
+integration for the future Mod Configuration Menu.</li>
+<li>Write in English using game terminology. Preserve localization resources.
+Give each example one purpose,
+explicit inputs and self-contained sample data.</li>
+<li>Keep documentation concise and current. Explain each fact once at its source
+and link to it. Update or remove obsolete guidance when behavior changes.
+Keep plans and development history out of usage guides and API references.</li>
+<li>Omit private references, machine paths, session notes and development
+history. Use native editing and search tools. No disposable scripts.</li>
+</ul>
+<h3 id="required-skills"><a class="doc-anchor" href="#required-skills">§</a>Required skills</h3><h4 id="coordination"><a class="doc-anchor" href="#coordination">§</a>Coordination</h4>
+<p>Use <a href="../gatekit_coordinate/index.html">gatekit-coordinate</a> when
+starting a GateKit or BG3 mod initiative on explicit request or when major
+work spans sessions whose results determine the next steps. Resume existing
+coordination where it left off. Never start it mid-task or in a delegated session.</p>
+<h4 id="code-review"><a class="doc-anchor" href="#code-review">§</a>Code review</h4>
+<p>Offer <a href="../code_review/index.html">code-review</a> when changes are
+ready for review, including before publication. Never start or delegate
+it automatically. Run it only when the user explicitly invokes the skill
+or explicitly accepts the session’s offer for that scope. Approval to
+implement, verify or publish changes does not authorize a code review.</p>
+<h4 id="bg3-research"><a class="doc-anchor" href="#bg3-research">§</a>BG3 research</h4>
+<ul>
+<li>Apply the <a href="../bg3_research/index.html#before-changing-inapi">InAPI design check</a>
+before adding or changing an InAPI capability.</li>
+<li>Follow <a href="../bg3_research/index.html">bg3-research</a> on explicit
+invocation, for BG3 machine code coverage or whenever any subtask requires
+new game knowledge, including development, debugging and tests. Require
+the same of subagents.</li>
+<li>Keep research projects, notes, runs, captures and archives outside the
+checkout and distributions in a separate directory.</li>
+<li>Record reusable verified findings from any work, including routine tests,
+in Candlekeep without further approval. Coordinate one writer. Follow the
+<a href="../evidence/index.html#recording-a-finding">note format</a>, include build,
+renderer, evidence and limits, verify entries and report their IDs.</li>
+<li><a href="../evidence/index.html#one-knowledge-store">Reconcile evidence</a> before
+retiring any BG3 knowledge source. Preserve unresolved evidence everywhere.</li>
+</ul>
+<h3 id="verification-and-publication"><a class="doc-anchor" href="#verification-and-publication">§</a>Verification and publication</h3>
+<p>Coordinate edits, preserve unrelated work and record reproducible checkpoints.
+Verify behavior at its actual boundary. Distinguish live results, fixtures,
+untested cases and unsupported behavior. Fix root causes and add regression
+tests. Never publish without approval.</p>
+<p>After major releases, remove merged feature and temporary release branches
+locally and on the remote after verifying their tips against the release.
+Keep active work, unpublished changes, deployment branches and tags.</p>
+</div></details></section></div></main></body></html>

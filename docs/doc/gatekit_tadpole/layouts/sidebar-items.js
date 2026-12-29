@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["FieldType"],"fn":["decode","read","validate"],"struct":["Build","Dissection","Field","Layout","Value"],"type":["Catalogue"]};

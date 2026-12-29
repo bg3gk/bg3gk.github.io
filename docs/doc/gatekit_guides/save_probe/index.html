@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Save Probe"><title>gatekit_guides::save_probe - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../static.files/rustdoc-020b02a2.css"><meta name="rustdoc-vars" data-root-path="../../" data-static-root-path="../../static.files/" data-current-crate="gatekit_guides" data-themes="" data-resource-suffix="" data-rustdoc-version="1.101.0 (4fe83d837 2026-12-22)" data-channel="1.101.0" data-search-js="search-835b9732.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../static.files/storage-41dd4d93.js"></script><script defer src="../sidebar-items.js"></script><script defer src="../../static.files/main-b2682d9c.js"></script><noscript><link rel="stylesheet" href="../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../static.files/favicon-044be391.svg"></head><body class="rustdoc mod"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Module save_probe</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../../gatekit_guides/index.html">gatekit_<wbr>guides</a></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Module save_<wbr>probe</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#save-probe" title="Save Probe">Save Probe</a><ul><li><a href="#build-and-validate" title="Build and validate">Build and validate</a></li><li><a href="#check-save-and-reload" title="Check save and reload">Check save and reload</a></li></ul></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="../index.html">In crate gatekit_<wbr>guides</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="../index.html">gatekit_guides</a></div><h1>Module <span>save_<wbr>probe</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="save-probe"><a class="doc-anchor" href="#save-probe">§</a>Save Probe</h2>
+<p><a href="../architecture/index.html">Architecture</a> · <a href="../../gatekit_sdk/index.html">Native SDK</a> · <a href="../../../wasm32-unknown-unknown/doc/gatekit_sdk/index.html">Wasm SDK</a></p>
+<p>Use only a disposable copy of a local save.
+It observes two existing GateKit bindings and increments a counter in the
+package Save record during BEFORE_SAVE. It never creates a save, opens a game
+archive or accesses an engine pointer. Use the reference Steam build for DX11 or
+Vulkan image in the matching Manager profile.</p>
+<h3 id="build-and-validate"><a class="doc-anchor" href="#build-and-validate">§</a>Build and validate</h3>
+<p>From the extracted SDK root run</p>
+<div class="example-wrap"><pre class="language-text"><code>cargo test --locked --manifest-path sdk/examples/save-probe/Cargo.toml --target-dir target/save-probe
+cargo build --release --locked --manifest-path sdk/examples/save-probe/Cargo.toml --target-dir target/save-probe</code></pre></div>
+<p>Build and validate the archive with the matching Manager.</p>
+<div class="example-wrap"><pre class="language-text"><code>gatekit --project sdk/examples/save-probe/gatekit.toml package
+gatekit validate sdk/examples/save-probe/dist/Example_SaveProbe-1.0.0.gkm</code></pre></div><h3 id="check-save-and-reload"><a class="doc-anchor" href="#check-save-and-reload">§</a>Check save and reload</h3>
+<ol>
+<li>Install and enable the archive in an isolated profile. Keep a separate
+copy of the source slot and check quicksave retention before saving.
+Launch with <code>--develop</code> for Host verification receipts.</li>
+<li>Load an existing save without a probe record. Read
+<code>GateKit/Player/Mods/example/save-probe/plugin.log</code> in the selected
+profile’s game workspace.
+Expect <code>Overlapping claim rejected=true</code> and a binding diagnostic for
+the intentionally overlapping four-byte range. The observer’s adapter
+always declines attachment. Key 1 receives client state notifications
+and key 2 receives save protocol phases at the original revision.
+Confirm the campaign is present and the counter reads <code>Some(0)</code>.</li>
+<li>Save once with F5. Verify the new LSV carries the staged GateKit payload. Check one prepare and one finish with the same
+nonzero ID, unchanged world generation and <code>read=Some(1)</code>. A zero ID
+cancels the pending update. Verify the Host’s separate <code>plugin.log</code>
+receipt against the new archive digest.</li>
+<li>Reload with F8 and restart into the new slot. Each fresh world should
+see the same campaign and counter. Reopen the original slot and expect
+its own earlier counter. A failed lookup must not select a newer slot.
+Check <code>expired=true</code> at withdrawal.</li>
+<li>Disable this probe and repeat a save with the same profile and another
+active package. Re-enable the probe and check that the unclaimed
+record survived. Test slot replacement and cancellation separately.
+Never infer success from a subscription or a menu frame.</li>
+</ol>
+<p>See the <a href="../world/index.html#world-and-storage-events">SDK contract</a>
+for callback scope.</p>
+</div></details></section></div></main></body></html>

@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Root","Step"],"fn":["compare","watch_location"],"struct":["Comparison","Identity","Location","LocationWatch","LocationWatchSegment","Resolved"]};

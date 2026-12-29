@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["capture"],"static":["DBGHELP_LOCK"],"struct":["Frame","StackTrace"]};

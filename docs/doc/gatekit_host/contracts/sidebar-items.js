@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Access","Error","Failure","Location","Side"],"struct":["Activation","Batch","Binding","Claim","Collected","Context","Contract","Handle","Instance","Operation","Outcome","Overlap","Owner","Provider","Registry"],"trait":["Driver"]};

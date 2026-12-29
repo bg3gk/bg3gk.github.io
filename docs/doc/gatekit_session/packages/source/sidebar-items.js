@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ProjectFile"],"fn":["component","directory","regular","relative"],"struct":["Inventory","Layout","Source"]};

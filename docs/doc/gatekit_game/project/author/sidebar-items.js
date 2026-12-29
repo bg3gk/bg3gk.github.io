@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Capability","Target"],"fn":["capabilities","data_template","export","imported_manifest","inspect_pak","manifest_bytes","stage"],"struct":["Module"]};
